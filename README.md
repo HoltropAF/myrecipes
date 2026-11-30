@@ -14,6 +14,11 @@
 </p>
 
 <p align="center">
+  myrecipes is free. If you enjoy it, a coffee keeps it going.<br><br>
+  <a href="https://buymeacoffee.com/annuhfloor"><img src="https://img.shields.io/badge/Buy_me_a_coffee-%E2%98%95-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
+</p>
+
+<p align="center">
   <img src="docs/readme/home.png" alt="The Home tab: a recipe index with Can't decide? and Kitchen stats" width="150">
   <img src="docs/readme/recipes.png" alt="The Recipes tab with search, filters and recipe cards" width="150">
   <img src="docs/readme/ingredients.png" alt="A recipe's ingredients, with servings you can scale and a button to add them to the shopping list" width="150">

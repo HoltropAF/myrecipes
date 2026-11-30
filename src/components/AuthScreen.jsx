@@ -120,6 +120,11 @@ export default function AuthScreen({ onGuest }) {
             </>
           )}
         </div>
+        <div style={{ textAlign: 'center', marginTop: 16 }}>
+          <a href="https://buymeacoffee.com/annuhfloor" target="_blank" rel="noopener noreferrer"
+            style={{ fontSize: 12, fontFamily: 'var(--font-mono)', color: 'var(--tomato-deep)', textDecoration: 'none' }}
+          >{t('auth.coffee')}</a>
+        </div>
       </div>
     </div>
   )
