@@ -11,6 +11,7 @@ import {
   clearLocalCaches, clearServiceWorkerCaches, readInstanceInfo,
 } from '../../lib/storageInfo'
 import { useT } from '../../lib/i18n'
+import { useOnline } from '../../lib/useOnline'
 import { ALLERGEN_LABELS } from '../../lib/recipeTags'
 import './settings-view.css'
 import { useBackLayer } from '../../lib/useBackLayer'
@@ -65,7 +66,15 @@ export default function SettingsView({
     { id: 'backup',     label: t('settings.backup') },
   ]
 
-  const [activeSection, setActiveSection] = useState('general')
+  const [activeSection, setActiveSectionState] = useState(() => {
+    let saved = null
+    try { saved = localStorage.getItem('settings-section') } catch { /* private mode */ }
+    return SECTIONS.some(section => section.id === saved) ? saved : 'general'
+  })
+  const setActiveSection = id => {
+    setActiveSectionState(id)
+    try { localStorage.setItem('settings-section', id) } catch { /* private mode */ }
+  }
   const [tagsSubTab, setTagsSubTab] = useState('recipe')
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState(null)
@@ -126,11 +135,11 @@ export default function SettingsView({
           onJump={(sectionId) => setActiveSection(sectionId)}
         />
 
-        <nav className="settings-view__tabs">{SECTIONS.map(section => <button key={section.id} aria-selected={activeSection === section.id} onClick={() => setActiveSection(section.id)}>{section.label}</button>)}</nav>
+        <nav className="settings-view__tabs" role="tablist" aria-label={t('settings.title')}>{SECTIONS.map(section => <button key={section.id} type="button" role="tab" aria-selected={activeSection === section.id} onClick={() => setActiveSection(section.id)}>{section.label}</button>)}</nav>
       </div>
 
       {/* Content — background shade matches active tab */}
-      <div className="settings-view__body">
+      <div className="settings-view__body" role="tabpanel">
         {activeSection === 'general' && (
           <GeneralSection
             userEmail={userEmail}
@@ -142,7 +151,7 @@ export default function SettingsView({
 
         {activeSection === 'appearance' && (
           <>
-            <SectionLabel>Theme</SectionLabel>
+            <SectionLabel>{t('settings.themeLabel')}</SectionLabel>
             <div style={cardStyle}>
               <SegmentedControl
                 value={draft.theme}
@@ -154,11 +163,11 @@ export default function SettingsView({
                 ]}
               />
               <div style={hintStyle}>{t('settings.themeHint')}</div>
-              <RowLabel>Background palette</RowLabel>
+              <RowLabel>{t('settings.paletteLabel')}</RowLabel>
               <PaletteControl value={draft.palette || 'blush'} onChange={v => patch('palette', v)} />
             </div>
 
-            <SectionLabel>Navigation</SectionLabel>
+            <SectionLabel>{t('settings.navigationLabel')}</SectionLabel>
             <div style={cardStyle}>
               <RowLabel>{t('settings.homeIconChoice')}</RowLabel>
               <SegmentedControl
@@ -234,7 +243,7 @@ export default function SettingsView({
               <div style={hintStyle}>{t('settings.defaultCategoryHint')}</div>
             </div>
 
-            <SectionLabel>Shopping &amp; pantry</SectionLabel>
+            <SectionLabel>{t('settings.pantryLabel')}</SectionLabel>
             <AlwaysStockedEditor />
           </>
         )}
@@ -262,11 +271,11 @@ export default function SettingsView({
 
         {activeSection === 'backup' && (
           <>
-            <SectionLabel>Keep a copy</SectionLabel>
+            <SectionLabel>{t('settings.keepCopyLabel')}</SectionLabel>
             <div className="settings-backup-card" style={cardStyle}>
               <div><RowLabel>{t('settings.fullBackup')}</RowLabel><div style={hintStyle}>{t('settings.fullBackupDesc')}</div></div>
               <button onClick={handleExportBackup} disabled={exporting} style={secondaryBtnStyle}>
-                {exporting ? t('settings.exporting') : 'Download (JSON)'}
+                {exporting ? t('settings.exporting') : t('settings.downloadJson')}
               </button>
               {exportError && (
                 <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--tomato-deep)', marginTop: 6 }}>
@@ -275,7 +284,7 @@ export default function SettingsView({
               )}
 
               <div><RowLabel>{t('settings.printableCookbook')}</RowLabel><div style={hintStyle}>{t('settings.printableDesc')(recipes.length)}</div></div>
-              <button onClick={handleExportPDF} style={secondaryBtnStyle}>Export (PDF)</button>
+              <button onClick={handleExportPDF} style={secondaryBtnStyle}>{t('settings.exportPdf')}</button>
             </div>
 
             <SectionLabel>{t('settings.restoreLabel')}</SectionLabel>
@@ -855,19 +864,20 @@ function PdfFilterSheet({ recipes, onConfirm, onCancel }) {
 
 function GeneralSection({ userEmail, updateReady, onApplyUpdate, onCheckUpdate }) {
   const { t } = useT()
+  const online = useOnline()
   return (
     <>
-      <SectionLabel>Your kitchen</SectionLabel>
+      <SectionLabel>{t('settings.kitchenLabel')}</SectionLabel>
       <div className="settings-account-card" style={cardStyle}>
         <span className="settings-account-card__avatar">{userEmail?.slice(0, 1).toUpperCase() || 'A'}</span>
-        <span><b>Synced cookbook</b><small>{userEmail || 'Connected with Supabase'}</small></span>
-        <strong>Synced</strong>
+        <span><b>{t('settings.cookbookAccount')}</b><small>{userEmail || t('settings.signedIn')}</small></span>
+        <strong>{online ? t('settings.statusOnline') : t('settings.statusOffline')}</strong>
       </div>
 
-      <SectionLabel>App updates</SectionLabel>
+      <SectionLabel>{t('settings.updatesLabel')}</SectionLabel>
       <InstanceCard updateReady={updateReady} onApplyUpdate={onApplyUpdate} onCheckUpdate={onCheckUpdate} />
 
-      <SectionLabel>Account</SectionLabel>
+      <SectionLabel>{t('settings.accountLabel')}</SectionLabel>
       <button
         onClick={() => supabase.auth.signOut()}
         style={{
@@ -882,6 +892,7 @@ function GeneralSection({ userEmail, updateReady, onApplyUpdate, onCheckUpdate }
 }
 
 function AlwaysStockedEditor() {
+  const { t } = useT()
   const [items, setItems] = useState(() => [...getAlwaysStocked()])
   const [input, setInput] = useState('')
   const update = next => { setItems(next); saveAlwaysStocked(next) }
@@ -893,16 +904,16 @@ function AlwaysStockedEditor() {
   const reset = () => update([...ALWAYS_STOCKED])
 
   return <div style={cardStyle}>
-    <RowLabel>Always stocked</RowLabel>
-    <div style={hintStyle}>Ingredients you normally have at home. They appear as “probably have” and do not count as missing.</div>
+    <RowLabel>{t('settings.alwaysStocked')}</RowLabel>
+    <div style={hintStyle}>{t('settings.alwaysStockedHint')}</div>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '12px 0' }}>
-      {items.map(item => <button key={item} onClick={() => update(items.filter(value => value !== item))} title={`Remove ${item}`} style={stockedChipStyle}>{item} ×</button>)}
+      {items.map(item => <button key={item} onClick={() => update(items.filter(value => value !== item))} title={t('settings.removeItem')(item)} aria-label={t('settings.removeItem')(item)} style={stockedChipStyle}>{item} ×</button>)}
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 7 }}>
       <input aria-label="Add an ingredient" value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') add() }} placeholder="Add an ingredient" style={selectStyle} />
-      <button onClick={add} disabled={!input.trim()} style={secondaryBtnStyle}>Add</button>
+      <button onClick={add} disabled={!input.trim()} style={secondaryBtnStyle}>{t('settings.addBtn')}</button>
     </div>
-    <button onClick={reset} style={{ ...secondaryBtnStyle, marginTop: 9 }}>Restore defaults</button>
+    <button onClick={reset} style={{ ...secondaryBtnStyle, marginTop: 9 }}>{t('settings.restoreDefaults')}</button>
   </div>
 }
 
