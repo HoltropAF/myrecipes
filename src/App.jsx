@@ -346,7 +346,6 @@ function AppInner({ setLanguage }) {
   useBackLayer(showQuickLog, () => setShowQuickLog(false), 'quick-log')
   useBackLayer(showImport, () => setShowImport(false), 'recipe-import')
   useBackLayer(showFirstRun, () => setShowFirstRun(false), 'first-run')
-  useBackLayer(showAllergenDisclaimer, () => setShowAllergenDisclaimer(false), 'allergen-note')
 
   const selectedRecipeId = selectedRecipe?.id || null
   useEffect(() => {
@@ -686,33 +685,27 @@ function AppInner({ setLanguage }) {
           }}
         />
       )}
+      {/* The allergen note asks for an explicit "got it" once, but as a card at the top
+          rather than a pop-up, so it never blocks the cookbook behind it. */}
       {showAllergenDisclaimer && (
-        <div style={{
-          position: 'fixed', inset: 0, zIndex: 100,
-          background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          padding: 24,
+        <section role="note" aria-labelledby="allergen-note-title" style={{
+          margin: '10px 12px 0', background: 'var(--card)', border: '1px solid var(--tomato)', borderRadius: 12,
+          padding: '14px 16px',
         }}>
-          <div style={{
-            background: 'var(--card)', border: '1px solid var(--line)', borderRadius: 14,
-            padding: '22px 20px', maxWidth: 360, width: '100%',
-            boxShadow: '0 12px 32px rgba(0,0,0,0.3)',
-          }}>
-            <div style={{ fontSize: 28, marginBottom: 10 }}>⚠️</div>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 19, fontWeight: 600, color: 'var(--tomato-deep)', marginBottom: 10 }}>
-              {t('app.disclaimerTitle')}
-            </h2>
-            <p style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--charcoal)', lineHeight: 1.6, marginBottom: 18 }}>
-              {t('app.disclaimerBody')}
-            </p>
-            <button
-              onClick={dismissAllergenDisclaimer}
-              style={{
-                width: '100%', padding: '11px 0', borderRadius: 10, border: 'none', cursor: 'pointer',
-                background: 'var(--tomato)', color: '#fffdf9', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 14,
-              }}
-            >{t('app.disclaimerAck')}</button>
-          </div>
-        </div>
+          <h2 id="allergen-note-title" style={{ fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 600, color: 'var(--tomato-deep)', margin: '0 0 6px' }}>
+            {t('app.disclaimerTitle')}
+          </h2>
+          <p style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--charcoal)', lineHeight: 1.55, margin: '0 0 12px' }}>
+            {t('app.disclaimerBody')}
+          </p>
+          <button
+            onClick={dismissAllergenDisclaimer}
+            style={{
+              padding: '9px 14px', borderRadius: 9, border: 'none', cursor: 'pointer',
+              background: 'var(--tomato)', color: '#fffdf9', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 13,
+            }}
+          >{t('app.disclaimerAck')}</button>
+        </section>
       )}
       {/* Reading the cookbook still works offline — it is served from the
           cache. Saving does not. Say which, rather than letting a write fail

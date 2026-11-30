@@ -41,7 +41,7 @@ export default class ErrorBoundary extends Component {
       }}>
         <div style={{ fontSize: 40 }}>🍳</div>
         <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 600, color: 'var(--tomato-deep)' }}>
-          {this.props.title || 'Something went wrong here'}
+          {this.props.title || 'This screen stopped working'}
         </div>
         <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--charcoal-soft)', maxWidth: 320, lineHeight: 1.6 }}>
           {this.props.hint || 'The rest of the app still works — go back and try again.'}
