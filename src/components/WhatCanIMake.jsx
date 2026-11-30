@@ -52,7 +52,7 @@ export default function WhatCanIMake({ recipes, onSelect, defaultOpen = false })
 
       {open && (
         <div style={{ padding: '0 14px 14px' }}>
-          <input
+          <input aria-label={t('whatCanIMake.placeholder')}
             type="text" value={input} onChange={e => setInput(e.target.value)}
             placeholder={t('whatCanIMake.placeholder')}
             style={{

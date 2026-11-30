@@ -34,7 +34,7 @@ export default function StorageTab({ recipe, isGuest = false }) {
     <section style={{ ...cardStyle, marginTop: 12 }}>
       <div style={noteHeadStyle}><h3 style={noteTitleStyle}>Your storage note</h3>{!editing && <button onClick={() => setEditing(true)} style={textButtonStyle}>Edit note</button>}</div>
       {editing ? <>
-        <textarea value={note} onChange={event => setNote(event.target.value)} rows={4} placeholder="Add storage, reheating or freezer notes…" style={textareaStyle} />
+        <textarea aria-label="Add storage, reheating or freezer notes…" value={note} onChange={event => setNote(event.target.value)} rows={4} placeholder="Add storage, reheating or freezer notes…" style={textareaStyle} />
         {error && <div style={errorStyle}>{error}</div>}
         <div style={actionsStyle}><button onClick={() => { setNote(recipe.notes || ''); setEditing(false) }} style={textButtonStyle}>Cancel</button><button onClick={saveNote} disabled={saving} style={saveButtonStyle}>{saving ? 'Saving…' : 'Save note'}</button></div>
       </> : <p style={copyStyle}>{note || 'No personal storage note yet.'}</p>}

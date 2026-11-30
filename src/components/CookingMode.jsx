@@ -134,7 +134,7 @@ export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogg
         <div style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'rgba(253,248,240,0.55)', textAlign: 'center' }}>
           {t('cookingMode.endHint')}
         </div>
-        <textarea
+        <textarea aria-label={t('cookingMode.notesPlaceholder')}
           value={endNotes}
           onChange={e => setEndNotes(e.target.value)}
           placeholder={t('cookingMode.notesPlaceholder')}
@@ -143,7 +143,7 @@ export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogg
             width: '100%', maxWidth: 440, padding: '12px 14px', borderRadius: 10,
             border: '1px solid rgba(253,248,240,0.2)', background: 'rgba(253,248,240,0.07)',
             color: 'var(--parchment)', fontFamily: 'var(--font-body)', fontSize: 14,
-            resize: 'none', outline: 'none', lineHeight: 1.5,
+            resize: 'none', lineHeight: 1.5,
           }}
         />
         {error && (

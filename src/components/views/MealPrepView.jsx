@@ -207,7 +207,7 @@ function RecipePicker({ recipes, plannedIds, onChoose, onClose }) {
   return <div onMouseDown={event => event.target === event.currentTarget && onClose()} style={sheetBackdropStyle}>
     <section style={pickerSheetStyle} role="dialog" aria-modal="true" aria-labelledby="recipe-picker-title">
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ flex: 1 }}><h2 id="recipe-picker-title" style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 20, color: 'var(--tomato-deep)' }}>Add a recipe</h2><p style={{ margin: '4px 0 12px', ...monoStyle }}>Tap one, then choose its day.</p></div><button onClick={onClose} aria-label="Close" style={closeButtonStyle}>×</button></div>
-      <input autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder="Search recipes…" style={searchStyle} />
+      <input aria-label="Search recipes…" autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder="Search recipes…" style={searchStyle} />
       <div style={{ display: 'grid', gap: 6, marginTop: 10 }}>
         {shown.map(recipe => <button key={recipe.id} onClick={() => onChoose(recipe)} style={pickerRecipeStyle}>
           {recipe.photo_url ? <img src={recipe.photo_url} alt="" style={{ width: 46, height: 46, borderRadius: 8, objectFit: 'cover' }} /> : <span style={{ width: 46, height: 46, display: 'grid', placeItems: 'center', borderRadius: 8, background: 'var(--parchment-dim)' }}><FoodIcon /></span>}

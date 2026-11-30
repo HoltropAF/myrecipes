@@ -159,7 +159,7 @@ export default function DopamineShelf({
               </h2>
               <button onClick={closeAddPicker} aria-label={t('mealPrep.close')} style={{ width: 30, height: 30, border: 0, background: 'none', color: 'var(--charcoal-soft)', fontSize: 20, cursor: 'pointer' }}>×</button>
             </div>
-            <input
+            <input aria-label={t('recipesView.addToGroupSearch')}
               autoFocus type="text" value={addQuery} onChange={e => setAddQuery(e.target.value)}
               placeholder={t('recipesView.addToGroupSearch')}
               style={addSearchStyle}

@@ -59,11 +59,11 @@ button {
   font-family: inherit;
 }
 
-input, button {
+input, textarea, select, button {
   outline: none;
 }
 
-input:focus-visible, button:focus-visible, a:focus-visible {
+input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible, [role="button"]:focus-visible {
   outline: 2px solid var(--tomato);
   outline-offset: 2px;
 }

@@ -36,7 +36,7 @@ export default function CollectionForm({
         ))}
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
-        <input
+        <input aria-label={t('collections.namePlaceholder')}
           autoFocus
           value={name}
           onChange={e => setName(e.target.value)}
@@ -48,7 +48,7 @@ export default function CollectionForm({
           style={{
             flex: 1, padding: `${pad} 10px`, borderRadius: 8, border: '1px solid var(--line)',
             fontFamily: 'var(--font-body)', fontSize: 13,
-            background: 'var(--parchment)', color: 'var(--charcoal)', outline: 'none',
+            background: 'var(--parchment)', color: 'var(--charcoal)',
           }}
         />
         <button

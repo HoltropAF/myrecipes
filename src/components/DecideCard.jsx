@@ -265,7 +265,7 @@ export default function DecideCard({ recipes, cookStats = {}, onSelect, homeComp
 
       {showIngredients && (
         <div style={{ padding: '0 14px 12px' }}>
-          <input
+          <input aria-label={t('decide.usingPlaceholder')}
             type="text"
             value={ingredients}
             onChange={e => { setIngredients(e.target.value); setNoMatch(false) }}
@@ -273,7 +273,7 @@ export default function DecideCard({ recipes, cookStats = {}, onSelect, homeComp
             style={{
               width: '100%', padding: '8px 11px', borderRadius: 8, border: '1px solid var(--line)',
               background: 'var(--parchment)', color: 'var(--charcoal)',
-              fontFamily: 'var(--font-body)', fontSize: 13, boxSizing: 'border-box', outline: 'none',
+              fontFamily: 'var(--font-body)', fontSize: 13, boxSizing: 'border-box',
             }}
           />
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--charcoal-soft)', marginTop: 5 }}>

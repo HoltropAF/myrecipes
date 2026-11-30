@@ -34,7 +34,7 @@ export default function TagPicker({ tags, setTags, existingTags = [] }) {
         </div>
       )}
 
-      <input
+      <input aria-label={t('tagPicker.placeholder')}
         type="text" value={input} onChange={e => setInput(e.target.value)}
         onKeyDown={e => {
           if (e.key === 'Enter') { e.preventDefault(); addTag(input) }

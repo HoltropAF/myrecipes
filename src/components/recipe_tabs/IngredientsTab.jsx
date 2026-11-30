@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { scaleAmount } from '../../lib/ingredientParser'
 import { convertIngredient, formatConvertedAmount } from '../../lib/unitConverter'
 import { useT } from '../../lib/i18n'
+import { pressable } from '../../lib/pressable'
 
 export default function IngredientsTab({
   ingredients, baseServings, servings, unitSystem, onServingsChange,
@@ -99,7 +100,8 @@ export default function IngredientsTab({
                 return (
                   <div key={item.id} style={{ borderTop: '1px solid var(--line)' }}>
                   <div
-                    onClick={() => onToggleChecked(item.id)}
+                    {...pressable(() => onToggleChecked(item.id))}
+                    aria-pressed={isChecked}
                     style={{
                     display: 'flex', alignItems: 'center', gap: 8, minHeight: 38, padding: '6px 0', fontFamily: 'var(--font-body)', fontSize: 14,
                       color: isChecked ? 'var(--charcoal-soft)' : 'var(--charcoal)', cursor: 'pointer',

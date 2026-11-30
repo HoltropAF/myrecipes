@@ -323,7 +323,7 @@ function SettingsSearch({ sections, onJump }) {
 
   return (
     <div style={{ position: 'relative', marginBottom: 12 }}>
-      <input
+      <input aria-label={t('settings.searchPlaceholder')}
         type="search"
         value={query}
         onChange={e => setQuery(e.target.value)}
@@ -332,7 +332,7 @@ function SettingsSearch({ sections, onJump }) {
           width: '100%', padding: '8px 11px', borderRadius: 8,
           border: '1px solid var(--line)', background: 'var(--parchment)',
           color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 13.5,
-          boxSizing: 'border-box', outline: 'none',
+          boxSizing: 'border-box',
         }}
       />
       {results.length > 0 && (
@@ -648,7 +648,7 @@ function ImportBackupCard({ existingRecipes, onImported }) {
               <div style={{ fontFamily: 'var(--font-body)', fontSize: 12.5, color: 'var(--tomato-deep)', fontWeight: 600 }}>
                 {t('settings.importReplaceWarning')(summary.willDelete)}
               </div>
-              <input
+              <input aria-label={t('settings.importConfirmWord')}
                 type="text"
                 value={confirmText}
                 onChange={e => setConfirmText(e.target.value)}
@@ -899,7 +899,7 @@ function AlwaysStockedEditor() {
       {items.map(item => <button key={item} onClick={() => update(items.filter(value => value !== item))} title={`Remove ${item}`} style={stockedChipStyle}>{item} ×</button>)}
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 7 }}>
-      <input value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') add() }} placeholder="Add an ingredient" style={selectStyle} />
+      <input aria-label="Add an ingredient" value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') add() }} placeholder="Add an ingredient" style={selectStyle} />
       <button onClick={add} disabled={!input.trim()} style={secondaryBtnStyle}>Add</button>
     </div>
     <button onClick={reset} style={{ ...secondaryBtnStyle, marginTop: 9 }}>Restore defaults</button>

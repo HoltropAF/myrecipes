@@ -280,7 +280,7 @@ function PickOrNew({ value, onChange, options, placeholder, disabled = false, di
 
           {addingNew ? (
             <div style={{ display: 'flex', gap: 6, padding: '8px 10px' }}>
-              <input
+              <input aria-label="Type name…"
                 autoFocus
                 type="text"
                 value={draft}
@@ -290,7 +290,7 @@ function PickOrNew({ value, onChange, options, placeholder, disabled = false, di
                 style={{
                   flex: 1, padding: '7px 9px', borderRadius: 7, border: '1px solid var(--tomato)',
                   background: 'var(--card)', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 13,
-                  outline: 'none',
+
                 }}
               />
               <button

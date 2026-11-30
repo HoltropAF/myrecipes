@@ -7,7 +7,7 @@ export default function ComboInput({ value, onChange, suggestions = [], placehol
 
   return (
     <div style={{ position: 'relative' }}>
-      <input
+      <input aria-label={placeholder}
         type="text"
         value={value}
         onChange={e => onChange(e.target.value)}

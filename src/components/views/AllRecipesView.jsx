@@ -12,6 +12,7 @@ import CollectionForm from '../CollectionForm'
 import { DEFAULT_COLLECTION_EMOJI } from '../../lib/collectionEmojis'
 import { useBackLayer } from '../../lib/useBackLayer'
 import MergeRecipesSheet from '../MergeRecipesSheet'
+import { pressable } from '../../lib/pressable'
 
 
 
@@ -154,10 +155,10 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
         boxShadow: '0 5px 18px rgba(88, 31, 24, 0.07)', marginBottom: 10,
       }}>
         <SearchIcon />
-        <input
+        <input aria-label={searchMode === 'ingredient' ? t('recipesView.searchIngredientPlaceholder') : t('recipesView.searchPlaceholder')}
           type="text" value={query} onChange={e => setQuery(e.target.value)}
           placeholder={searchMode === 'ingredient' ? t('recipesView.searchIngredientPlaceholder') : t('recipesView.searchPlaceholder')}
-          style={{ minWidth: 0, flex: 1, padding: '8px 0', border: 0, outline: 0, background: 'transparent', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 15 }}
+          style={{ minWidth: 0, flex: 1, padding: '8px 0', border: 0, background: 'transparent', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 15 }}
         />
         {query && <button onClick={() => setQuery('')} aria-label={t('recipesView.clearSearch')} style={iconButtonStyle}><CloseIcon /></button>}
         <button onClick={() => setShowFilters(true)} style={{ ...filterButtonStyle, background: activeFilterCount ? 'var(--tomato)' : 'var(--parchment-dim)', color: activeFilterCount ? '#fffdf9' : 'var(--charcoal)' }}>
@@ -377,7 +378,7 @@ export function RecipeCard({ recipe: r, onClick, highlightIngredient, compactMod
 
   if (compactMode) {
     return (
-      <div onClick={onClick} style={{
+      <div {...pressable(onClick)} style={{
         background: 'var(--card)', borderRadius: 8, padding: '8px 12px', cursor: 'pointer',
         border: `1px solid ${mergeSelected ? 'var(--tomato)' : 'var(--line)'}`,
         display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8,
@@ -403,7 +404,7 @@ export function RecipeCard({ recipe: r, onClick, highlightIngredient, compactMod
   }
 
   return (
-    <div onClick={onClick} style={{
+    <div {...pressable(onClick)} style={{
       background: 'var(--card)', borderRadius: 10, padding: '14px 16px', cursor: 'pointer',
       border: `1px solid ${mergeSelected ? 'var(--tomato)' : 'var(--line)'}`,
       display: 'flex', gap: 12, alignItems: 'center',
@@ -465,7 +466,7 @@ function GroupCard({ group, members, onOpen }) {
   const { t } = useT()
   const photoMembers = members.filter(m => m.photo_url).slice(0, 3)
   return (
-    <div onClick={onOpen} style={{
+    <div {...pressable(onOpen)} style={{
       background: 'var(--card)', border: '1px solid var(--line)', borderRadius: 10, padding: '14px 16px', cursor: 'pointer',
       display: 'flex', gap: 12, alignItems: 'center',
     }}>
@@ -554,7 +555,7 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
 
         {showAddPicker ? (
           <>
-            <input
+            <input aria-label={t('recipesView.addToGroupSearch')}
               autoFocus type="text" value={addQuery} onChange={e => setAddQuery(e.target.value)}
               placeholder={t('recipesView.addToGroupSearch')}
               style={groupSearchInputStyle}
@@ -711,7 +712,7 @@ export function GridCard({ recipe: r, onClick, cookStat }) {
   const cookCount = cookStat?.count || 0
   const placeholderColor = GRID_PLACEHOLDER_COLORS[r.title.charCodeAt(0) % GRID_PLACEHOLDER_COLORS.length]
   return (
-    <div onClick={onClick} style={{ cursor: 'pointer', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--line)', background: 'var(--card)' }}>
+    <div {...pressable(onClick)} style={{ cursor: 'pointer', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--line)', background: 'var(--card)' }}>
       {r.photo_url ? (
         <img src={r.photo_url} alt="" style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', display: 'block' }} />
       ) : (

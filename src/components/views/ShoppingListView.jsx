@@ -199,7 +199,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
       </h1>
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-        <input
+        <input aria-label={t('shopping.addPlaceholder')}
           type="text" value={manualInput} onChange={e => setManualInput(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && addManualItem()}
           placeholder={t('shopping.addPlaceholder')}

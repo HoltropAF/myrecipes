@@ -75,7 +75,7 @@ export default function QuickLogCook({ recipes, onClose, onLogged }) {
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 600, color: 'var(--tomato-deep)', marginBottom: 14 }}>
               {t('quickLog.whichRecipe')}
             </h2>
-            <input
+            <input aria-label={t('quickLog.searchPlaceholder')}
               autoFocus
               type="text" value={query} onChange={e => setQuery(e.target.value)}
               placeholder={t('quickLog.searchPlaceholder')}
