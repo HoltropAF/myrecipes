@@ -3,6 +3,7 @@
 
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import packageInfo from './package.json'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
@@ -11,6 +12,7 @@ export default defineConfig({
   // update banner tells people a new version exists; this tells them which one
   // they're on, which is the other half of that conversation.
   define: {
+    __APP_VERSION__: JSON.stringify(packageInfo.version),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
   },
   plugins: [

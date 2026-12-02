@@ -474,6 +474,7 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
       <RowLabel>{t('settings.instanceLabel')}</RowLabel>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 4 }}>
         <StorageRow label={t('settings.instanceProject')} value={info.projectRef || t('settings.instanceUnknown')} />
+        <StorageRow label={t('settings.instanceVersion')} value={'v' + __APP_VERSION__} />
         {info.buildDate && (
           <StorageRow label={t('settings.instanceBuild')} value={info.buildDate.slice(0, 10)} />
         )}
@@ -831,7 +832,7 @@ function GeneralSection({ userEmail, updateReady, onApplyUpdate, onCheckUpdate }
           fontWeight: 600, fontSize: 15, cursor: 'pointer', marginTop: 4,
         }}
       >{t('settings.signOut')}</button>
-      <footer className="settings-footer-links"><div>Built by @AnnuhFloor</div><div><a href="https://github.com/HoltropAF/myrecipes">Repository</a><i>/</i><a href="https://github.com/HoltropAF/myrecipes/issues">Issues</a><i>/</i><a href="https://github.com/HoltropAF/myrecipes/wiki">Wiki</a><i>/</i><a href="https://instagram.com/AnnuhFloor">Instagram</a></div></footer>
+      <footer className="settings-footer-links"><div>Built by @AnnuhFloor</div><a className="settings-footer-coffee" href="https://buymeacoffee.com/annuhfloor" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a><div><a href="https://github.com/HoltropAF/myrecipes">Repository</a><i>/</i><a href="https://github.com/HoltropAF/myrecipes/issues">Issues</a><i>/</i><a href="https://github.com/HoltropAF/myrecipes/wiki">Wiki</a><i>/</i><a href="https://instagram.com/AnnuhFloor">Instagram</a></div></footer>
     </>
   )
 }
