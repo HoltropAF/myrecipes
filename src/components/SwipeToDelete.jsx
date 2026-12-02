@@ -29,11 +29,8 @@ export default function SwipeToDelete({ children, onDelete, deleteLabel }) {
   }
   const handleEnd = () => {
     setDragging(false)
-    if (dragX < THRESHOLD) {
-      onDelete()
-    } else {
-      setDragX(0)
-    }
+    setDragX(0)
+    if (dragX < THRESHOLD) onDelete()
   }
 
   return (

@@ -359,6 +359,10 @@ const en = {
     changeRecipe: '‹ Change recipe',
   },
   shopping: {
+    loadFailed: 'Could not load your shopping list.',
+    writeFailed: 'Could not save your change. Try again.',
+    retry: 'Try again',
+    saving: 'Saving your change…',
     grouping: { aisle: 'By type', recipe: 'By recipe', alpha: 'A–Z' },
     optional: 'optional',
     manualItems: 'Loose items',
@@ -1034,6 +1038,10 @@ const nl = {
     changeRecipe: '‹ Ander recept',
   },
   shopping: {
+    loadFailed: 'Je boodschappenlijst kon niet worden geladen.',
+    writeFailed: 'Je wijziging kon niet worden opgeslagen. Probeer het opnieuw.',
+    retry: 'Opnieuw proberen',
+    saving: 'Wijziging opslaan…',
     grouping: { aisle: 'Op soort', recipe: 'Op recept', alpha: 'A–Z' },
     optional: 'optioneel',
     manualItems: 'Losse items',
