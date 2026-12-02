@@ -832,7 +832,14 @@ function GeneralSection({ userEmail, updateReady, onApplyUpdate, onCheckUpdate }
           fontWeight: 600, fontSize: 15, cursor: 'pointer', marginTop: 4,
         }}
       >{t('settings.signOut')}</button>
-      <footer className="settings-footer-links"><div>Built by @AnnuhFloor</div><div><a href="https://buymeacoffee.com/annuhfloor" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a></div><div><a href="https://github.com/HoltropAF/myrecipes">Repository</a><i>/</i><a href="https://github.com/HoltropAF/myrecipes/issues">Issues</a><i>/</i><a href="https://github.com/HoltropAF/myrecipes/wiki">Wiki</a><i>/</i><a href="https://instagram.com/AnnuhFloor">Instagram</a></div></footer>
+      <footer className="settings-footer-links">
+        <div>Built by</div>
+        <div className="settings-footer-signature">AnnuhFloor</div>
+        <div><a href="https://github.com/HoltropAF/myrecipes">Repository</a><i>/</i><a href="https://github.com/HoltropAF/myrecipes/issues">Issues</a><i>/</i><a href="https://github.com/HoltropAF/myrecipes/wiki">Wiki</a><i>/</i><a href="https://instagram.com/AnnuhFloor">Instagram</a></div>
+        <p className="settings-footer-afterword">{t('settings.creatorThanks')}<br />
+          <a href="https://buymeacoffee.com/annuhfloor" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
+        </p>
+      </footer>
     </>
   )
 }
