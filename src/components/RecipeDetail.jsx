@@ -1,3 +1,4 @@
+import ModalSheet from './ModalSheet'
 // A single recipe: photo header, binder tabs (Info, Ingredients, Steps, Log,
 // Storage), scaling, units, the favourite heart, collections and adding to the
 // shopping list.
@@ -191,7 +192,7 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
               </button>
             )}
             {!isGuest && (
-              <button onClick={() => setShowCollectionPicker(true)} title={t('collections.title')} style={{ ...navBtnStyle, fontSize: 18, lineHeight: 1, padding: '4px 6px' }}>
+              <button onClick={() => setShowCollectionPicker(true)} aria-label={t('collections.title')} title={t('collections.title')} style={{ ...navBtnStyle, fontSize: 18, lineHeight: 1, padding: '4px 6px' }}>
                 {collections.some(c => (collectionRecipeMap[c.id] || new Set()).has(recipe.id)) ? '📚' : '🔖'}
               </button>
             )}
@@ -318,11 +319,11 @@ function CollectionPicker({ recipeId, collections, collectionRecipeMap, onChange
   }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(42,36,32,0.6)', display: 'flex', alignItems: 'flex-end' }}>
+    <ModalSheet label={t('collections.title')} onClose={onClose} backdropStyle={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(42,36,32,0.6)', display: 'flex', alignItems: 'flex-end' }}>
       <div style={{ background: 'var(--card)', width: '100%', borderRadius: '16px 16px 0 0', padding: '20px 20px 40px', maxHeight: '70dvh', overflowY: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: 17, fontWeight: 700, color: 'var(--charcoal)' }}>{t('collections.title')}</div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: 'var(--charcoal-soft)' }}>✕</button>
+          <button onClick={onClose} aria-label={t('common.close')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: 'var(--charcoal-soft)' }}>✕</button>
         </div>
 
         {collections.length === 0 && !creating && (
@@ -358,7 +359,7 @@ function CollectionPicker({ recipeId, collections, collectionRecipeMap, onChange
           </button>
         )}
       </div>
-    </div>
+    </ModalSheet>
   )
 }
 

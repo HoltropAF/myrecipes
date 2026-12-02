@@ -97,6 +97,7 @@ const en = {
     addRecipe: 'Add recipe',
   },
   common: {
+    close: 'Close',
     delete: 'Delete',
   },
   tagPicker: {
@@ -776,6 +777,7 @@ const nl = {
     addRecipe: 'Recept toevoegen',
   },
   common: {
+    close: 'Sluiten',
     delete: 'Verwijderen',
   },
   tagPicker: {

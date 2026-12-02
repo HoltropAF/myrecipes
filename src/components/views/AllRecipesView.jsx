@@ -1,3 +1,4 @@
+import ModalSheet from '../ModalSheet'
 // The Recipes tab: cookbook, list and grid views with search, filters
 // (including Favourites only), collections and linked recipe groups.
 
@@ -194,8 +195,8 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
       </div>
 
       {showFilters && (
-        <div onClick={() => setShowFilters(false)} style={sheetBackdropStyle}>
-          <div onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t('recipesView.filtersBtn')} style={sheetStyle}>
+        <ModalSheet label={t('recipesView.filtersBtn')} onClose={() => setShowFilters(false)} backdropStyle={sheetBackdropStyle}>
+          <div style={sheetStyle}>
             <div style={{ width: 38, height: 4, borderRadius: 99, background: 'var(--line)', margin: '0 auto 16px' }} />
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', color: 'var(--tomato-deep)', fontSize: 22 }}>{t('recipesView.filtersBtn')}</h2>
@@ -233,7 +234,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
               {translatedDietTags.map(opt => (
                 <button
                   key={opt.key}
-                  onClick={() => setDietFilter(dietFilter === opt.key ? null : opt.key)}
+                  onClick={() => setDietFilter(dietFilter === opt.key ? null : opt.key)} aria-pressed={dietFilter === opt.key}
                   style={{
                     padding: '5px 11px', borderRadius: 99,
                     border: `1px solid ${dietFilter === opt.key ? 'var(--tomato)' : 'var(--line)'}`,
@@ -250,7 +251,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
               <button onClick={() => setShowFilters(false)} style={showButtonStyle}>{t('recipesView.showResults')(visibleRecipes.length)}</button>
             </div>
           </div>
-        </div>
+        </ModalSheet>
       )}
 
       {loading ? (
