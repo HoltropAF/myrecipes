@@ -91,12 +91,18 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-
     animation: none;
   }
 
-  .pull-refresh-indicator,
-  .swipe-delete-content {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
     transition: none !important;
   }
 
   .pull-refresh-indicator > div {
     transform: none !important;
   }
+}
+
+.recipe-wizard :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 1rem !important;
 }

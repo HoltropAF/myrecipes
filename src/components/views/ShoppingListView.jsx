@@ -232,7 +232,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
           }}
         />
         <button disabled={saving || loading || loadFailed} onClick={addManualItem} style={{
-          padding: '0 16px', borderRadius: 9, border: 'none', background: 'var(--tomato)',
+          padding: '0 16px', borderRadius: 9, border: 'none', background: 'var(--tomato-deep)',
           color: 'var(--card)', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 15, cursor: 'pointer',
         }}>{t('shopping.addBtn')}</button>
       </div>
@@ -249,7 +249,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
               style={{
                 minHeight: 44, padding: '5px 8px', borderRadius: 99, cursor: 'pointer', whiteSpace: 'nowrap',
                 border: `1px solid ${grouping === mode ? 'var(--tomato)' : 'var(--line)'}`,
-                background: grouping === mode ? 'var(--tomato)' : 'var(--card)',
+                background: grouping === mode ? 'var(--tomato-deep)' : 'var(--card)',
                 color: grouping === mode ? 'var(--card)' : 'var(--charcoal-soft)',
                 fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600,
               }}
@@ -306,7 +306,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
                 {section.rows.map((g, i) => {
                   const sources = [...g.recipeIds].map(recipeTitle).filter(Boolean)
                   return (
-                    <SwipeToDelete key={g.key} onDelete={() => removeGroup(g.ids)}>
+                    <SwipeToDelete key={g.key} onDelete={() => removeGroup(g.ids)} hasVisibleAction>
                       <div style={{
                         display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px',
                         borderBottom: i < section.rows.length - 1 ? '1px solid var(--line)' : 'none',
@@ -327,9 +327,9 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
                           color: g.checked ? 'var(--charcoal-soft)' : 'var(--charcoal)',
                           textDecoration: g.checked ? 'line-through' : 'none',
                         }}>
-                          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--tomato-deep)', fontWeight: 600, minWidth: 44, flexShrink: 0, display: 'inline-block' }}>
-                              {g.amountLabel || ' '}
+                          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 6, overflowWrap: 'anywhere' }}>
+                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--tomato-deep)', fontWeight: 600, flexShrink: 0, display: 'inline-block' }}>
+                              {g.amountLabel}
                             </span>
                             <span>{g.displayName}</span>
                             {g.optional && <span style={optionalBadgeStyle}>{t('shopping.optional')}</span>}
@@ -346,6 +346,11 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
                             </div>
                           )}
                         </div>
+                        <button
+                          type="button" disabled={saving} aria-label={t('shopping.removeItem')(g.displayName)}
+                          onClick={() => removeGroup(g.ids)}
+                          style={{ width: 44, minHeight: 44, flexShrink: 0, border: 0, background: 'none', color: 'var(--tomato-deep)', cursor: 'pointer' }}
+                        ><span aria-hidden="true">×</span></button>
                       </div>
                     </SwipeToDelete>
                   )

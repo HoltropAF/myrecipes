@@ -5,7 +5,7 @@ import { useT } from '../lib/i18n'
  * Wraps a row in swipe-to-delete behavior. Swipe left to reveal a delete action,
  * tap the revealed button or swipe far enough to trigger onDelete.
  */
-export default function SwipeToDelete({ children, onDelete, deleteLabel }) {
+export default function SwipeToDelete({ children, onDelete, deleteLabel, hasVisibleAction = false }) {
   const { t } = useT()
   const label = deleteLabel || t('common.delete')
   const [dragX, setDragX] = useState(0)
@@ -39,10 +39,10 @@ export default function SwipeToDelete({ children, onDelete, deleteLabel }) {
         position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'flex-end',
         background: 'var(--tomato)', paddingRight: 18,
       }}>
-        <button
+        {hasVisibleAction ? <span aria-hidden="true" style={{ color: '#fffdf9', fontWeight: 700 }}>{label}</span> : <button
           onClick={onDelete}
           style={{ background: 'none', border: 'none', color: '#fffdf9', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
-        >{label}</button>
+        >{label}</button>}
       </div>
       <div
         className="swipe-delete-content"

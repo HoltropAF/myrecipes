@@ -162,7 +162,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
           style={{ minWidth: 0, flex: 1, padding: '8px 0', border: 0, background: 'transparent', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 15 }}
         />
         {query && <button onClick={() => setQuery('')} aria-label={t('recipesView.clearSearch')} style={iconButtonStyle}><CloseIcon /></button>}
-        <button onClick={() => setShowFilters(true)} style={{ ...filterButtonStyle, background: activeFilterCount ? 'var(--tomato)' : 'var(--parchment-dim)', color: activeFilterCount ? '#fffdf9' : 'var(--charcoal)' }}>
+        <button onClick={() => setShowFilters(true)} style={{ ...filterButtonStyle, background: activeFilterCount ? 'var(--tomato-deep)' : 'var(--parchment-dim)', color: activeFilterCount ? 'var(--card)' : 'var(--charcoal)' }}>
           <FilterIcon />
           <span>{t('recipesView.filtersBtn')}</span>
           {activeFilterCount > 0 && <span style={{ minWidth: 18, height: 18, borderRadius: 99, display: 'grid', placeItems: 'center', background: '#fffdf9', color: 'var(--tomato-deep)', fontSize: 10 }}>{activeFilterCount}</span>}
@@ -226,7 +226,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
                 style={{
                   display: 'flex', alignItems: 'center', gap: 5, padding: '5px 11px', borderRadius: 99,
                   border: `1px solid ${wishlistOnly ? 'var(--tomato)' : 'var(--line)'}`,
-                  background: wishlistOnly ? 'var(--tomato)' : 'var(--parchment-dim)',
+                  background: wishlistOnly ? 'var(--tomato-deep)' : 'var(--parchment-dim)',
                   color: wishlistOnly ? 'var(--card)' : 'var(--charcoal)',
                   fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 600, cursor: 'pointer',
                 }}
@@ -238,7 +238,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
                   style={{
                     padding: '5px 11px', borderRadius: 99,
                     border: `1px solid ${dietFilter === opt.key ? 'var(--tomato)' : 'var(--line)'}`,
-                    background: dietFilter === opt.key ? 'var(--tomato)' : 'var(--parchment-dim)',
+                    background: dietFilter === opt.key ? 'var(--tomato-deep)' : 'var(--parchment-dim)',
                     color: dietFilter === opt.key ? 'var(--card)' : 'var(--charcoal)',
                     fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 600, cursor: 'pointer',
                   }}
@@ -355,7 +355,7 @@ function FilterGroup({ label, options, active, onSelect }) {
             style={{
               padding: '5px 11px', borderRadius: 99,
               border: `1px solid ${active === opt.key ? 'var(--tomato)' : 'var(--line)'}`,
-              background: active === opt.key ? 'var(--tomato)' : 'var(--parchment-dim)',
+              background: active === opt.key ? 'var(--tomato-deep)' : 'var(--parchment-dim)',
               color: active === opt.key ? 'var(--card)' : 'var(--charcoal)',
               fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 600, cursor: 'pointer',
             }}

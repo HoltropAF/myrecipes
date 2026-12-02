@@ -170,6 +170,9 @@ const en = {
     taglineLabel: 'tagline (optional)',
   },
   ingredientsStep: {
+    amountField: 'Amount',
+    unitField: 'Unit',
+    nameField: 'Ingredient name',
     parseInto: 'into',
     groupFallback: 'Section',
     heading: 'What goes in it?',
@@ -362,6 +365,7 @@ const en = {
   shopping: {
     loadFailed: 'Could not load your shopping list.',
     writeFailed: 'Could not save your change. Try again.',
+    removeItem: name => 'Remove ' + name,
     retry: 'Try again',
     saving: 'Saving your change…',
     grouping: { aisle: 'By type', recipe: 'By recipe', alpha: 'A–Z' },
@@ -850,6 +854,9 @@ const nl = {
     taglineLabel: 'tagline (optioneel)',
   },
   ingredientsStep: {
+    amountField: 'Hoeveelheid',
+    unitField: 'Eenheid',
+    nameField: 'Naam ingrediënt',
     parseInto: 'naar',
     groupFallback: 'Onderdeel',
     heading: 'Wat gaat erin?',
@@ -1042,6 +1049,7 @@ const nl = {
   shopping: {
     loadFailed: 'Je boodschappenlijst kon niet worden geladen.',
     writeFailed: 'Je wijziging kon niet worden opgeslagen. Probeer het opnieuw.',
+    removeItem: name => 'Verwijder ' + name,
     retry: 'Opnieuw proberen',
     saving: 'Wijziging opslaan…',
     grouping: { aisle: 'Op soort', recipe: 'Op recept', alpha: 'A–Z' },
