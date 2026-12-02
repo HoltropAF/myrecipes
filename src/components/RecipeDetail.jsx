@@ -197,7 +197,7 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
               </button>
             )}
             {!isGuest && (
-              <button onClick={() => setShowPlanPicker(true)} title={t('collections.addToPlan')} style={{ ...navBtnStyle, fontSize: 18, lineHeight: 1, padding: '4px 6px' }}>📅</button>
+              <button onClick={() => setShowPlanPicker(true)} aria-label={t('collections.addToPlan')} title={t('collections.addToPlan')} style={{ ...navBtnStyle, fontSize: 18, lineHeight: 1, padding: '4px 6px' }}>📅</button>
             )}
             {onEdit && <button onClick={() => onEdit(recipe, activeTab)} style={navBtnStyle}>{t('recipeDetail.edit')}</button>}
             {onDelete && <button onClick={() => onDelete(recipe)} style={{ ...navBtnStyle, color: 'var(--tomato)' }}>{t('recipeDetail.delete')}</button>}
@@ -365,50 +365,74 @@ function CollectionPicker({ recipeId, collections, collectionRecipeMap, onChange
 
 function PlanPicker({ recipeId, onClose }) {
   const { t } = useT()
-  const [groups, setGroups] = useState([])
+  const [groups, setGroups] = useState(null)
   const [adding, setAdding] = useState(null)
   const [added, setAdded] = useState(null)
+  const [loadError, setLoadError] = useState(false)
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  const [saveError, setSaveError] = useState(false)
 
   useEffect(() => {
+    let active = true
     const load = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
-      const { data } = await supabase.from('meal_groups').select('id, name, recipe_ids').eq('user_id', user.id).order('created_at', { ascending: false })
-      setGroups(data || [])
+      try {
+        const { data: { user }, error: authError } = await supabase.auth.getUser()
+        if (authError || !user) throw authError || new Error('Sign in before choosing a plan')
+        const { data, error } = await supabase.from('meal_groups').select('id, name, recipe_ids').eq('user_id', user.id).order('created_at', { ascending: false })
+        if (error) throw error
+        if (active) setGroups(data)
+      } catch {
+        if (active) setLoadError(true)
+      }
     }
     load()
-  }, [])
+    return () => { active = false }
+  }, [loadAttempt])
 
   const addToGroup = async (group) => {
     if (adding) return
     setAdding(group.id)
-    // Re-read immediately before writing. The list in state can be seconds old,
-    // and writing the whole array back from stale state silently drops recipes
-    // another device added to the same week in the meantime.
-    const { data: fresh } = await supabase
-      .from('meal_groups').select('recipe_ids').eq('id', group.id).maybeSingle()
-    const current = fresh?.recipe_ids || group.recipe_ids || []
-    if (!current.includes(recipeId)) {
-      const next = [...current, recipeId]
-      await supabase.from('meal_groups').update({ recipe_ids: next }).eq('id', group.id)
-      setGroups(prev => prev.map(g => g.id === group.id ? { ...g, recipe_ids: next } : g))
+    setSaveError(false)
+    setAdded(null)
+    try {
+      const { data: fresh, error: readError } = await supabase
+        .from('meal_groups').select('recipe_ids').eq('id', group.id).single()
+      if (readError) throw readError
+      const current = fresh.recipe_ids || []
+      if (!current.includes(recipeId)) {
+        const next = [...current, recipeId]
+        const { error } = await supabase.from('meal_groups').update({ recipe_ids: next }).eq('id', group.id).select('id').single()
+        if (error) throw error
+        setGroups(prev => prev.map(item => item.id === group.id ? { ...item, recipe_ids: next } : item))
+      }
+      setAdded(group.id)
+    } catch {
+      setSaveError(true)
+    } finally {
+      setAdding(null)
     }
-    setAdded(group.id)
-    setAdding(null)
-    setTimeout(onClose, 800)
   }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(42,36,32,0.6)', display: 'flex', alignItems: 'flex-end' }}>
+    <ModalSheet label={t('collections.addToPlan')} onClose={onClose} backdropStyle={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(42,36,32,0.6)', display: 'flex', alignItems: 'flex-end' }}>
       <div style={{ background: 'var(--card)', width: '100%', borderRadius: '16px 16px 0 0', padding: '20px 20px 40px', maxHeight: '60dvh', overflowY: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: 17, fontWeight: 700, color: 'var(--charcoal)' }}>{t('collections.addToPlan')}</div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: 'var(--charcoal-soft)' }}>✕</button>
+          <button onClick={onClose} aria-label={t('common.close')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: 'var(--charcoal-soft)' }}>✕</button>
         </div>
 
-        {groups.length === 0 ? (
+        {saveError && <p role="alert" style={{ color: 'var(--tomato-deep)' }}>{t('collections.planSaveError')}</p>}
+        {added && <p role="status">{t('collections.planAdded')}</p>}
+        {loadError ? (
+          <div>
+            <p role="alert">{t('collections.planLoadError')}</p>
+            <button type="button" onClick={() => { setLoadError(false); setLoadAttempt(attempt => attempt + 1) }}>{t('shopping.retry')}</button>
+          </div>
+        ) : !groups ? (
+          <p role="status">{t('collections.planLoading')}</p>
+        ) : groups.length === 0 ? (
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--charcoal-soft)' }}>
-            No meal plan weeks yet — create one in the Meal Prep tab first.
+            {t('collections.planEmpty')}
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -426,14 +450,14 @@ function PlanPicker({ recipeId, onClose }) {
               >
                 <span style={{ fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--charcoal)', fontWeight: 600 }}>{group.name}</span>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--charcoal-soft)' }}>
-                  {added === group.id ? '✓ Added' : `${(group.recipe_ids || []).length} recipes`}
+                  {added === group.id ? t('collections.planAdded') : t('collections.planRecipeCount')((group.recipe_ids || []).length)}
                 </span>
               </button>
             ))}
           </div>
         )}
       </div>
-    </div>
+    </ModalSheet>
   )
 }
 
