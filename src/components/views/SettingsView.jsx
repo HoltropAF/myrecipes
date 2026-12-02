@@ -523,24 +523,19 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
   )
 }
 
-// Reading a backup back in. Deliberately three explicit stages — choose file,
-// look at what's in it, then commit — because "replace" deletes everything the
-// account currently has and that must never be one careless tap away.
 function ImportBackupCard({ existingRecipes, onImported }) {
   const { t } = useT()
   const fileRef = useRef(null)
   const [parsed, setParsed] = useState(null)
   const [summary, setSummary] = useState(null)
-  const [mode, setMode] = useState('merge')
-  const [confirmText, setConfirmText] = useState('')
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState(null)
   const [error, setError] = useState(null)
   const [done, setDone] = useState(null)
 
   const reset = () => {
-    setParsed(null); setSummary(null); setMode('merge')
-    setConfirmText(''); setError(null); setProgress(null); setDone(null)
+    setParsed(null); setSummary(null)
+    setError(null); setProgress(null); setDone(null)
     if (fileRef.current) fileRef.current.value = ''
   }
 
@@ -564,22 +559,20 @@ function ImportBackupCard({ existingRecipes, onImported }) {
       const { data: userData } = await supabase.auth.getUser()
       const userId = userData?.user?.id
       const report = await importBackup(supabase, userId, parsed, {
-        mode,
         onProgress: (step, i, total) => setProgress({ step, i, total }),
       })
       const restored = Object.values(report.inserted).reduce((a, b) => a + b, 0)
-      setDone({ restored, mode })
-      setParsed(null); setSummary(null); setConfirmText('')
+      setDone({ restored })
+      setParsed(null); setSummary(null)
       if (fileRef.current) fileRef.current.value = ''
       await onImported?.()
     } catch (err) {
-      setError(err instanceof ImportError ? err.message : t('settings.importGenericError'))
+      setError(t('settings.importInterrupted')(err instanceof ImportError ? err.message : t('settings.importGenericError')))
+      await onImported?.()
     } finally {
       setBusy(false); setProgress(null)
     }
   }
-
-  const replaceArmed = mode !== 'replace' || confirmText.trim().toUpperCase() === t('settings.importConfirmWord')
 
   return (
     <div style={cardStyle}>
@@ -636,40 +629,7 @@ function ImportBackupCard({ existingRecipes, onImported }) {
             ))}
           </div>
 
-          <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-            <ModeButton active={mode === 'merge'} onClick={() => setMode('merge')}>
-              {t('settings.importMerge')}
-            </ModeButton>
-            <ModeButton active={mode === 'replace'} onClick={() => setMode('replace')}>
-              {t('settings.importReplace')}
-            </ModeButton>
-          </div>
-
-          <div style={{ ...hintStyle, marginTop: 0 }}>
-            {mode === 'merge' ? t('settings.importMergeHint') : t('settings.importReplaceHint')}
-          </div>
-
-          {mode === 'replace' && summary.willDelete > 0 && (
-            <div style={{
-              marginTop: 10, padding: '10px 12px', borderRadius: 8,
-              background: 'var(--parchment-dim)', border: '1px solid var(--tomato)',
-            }}>
-              <div style={{ fontFamily: 'var(--font-body)', fontSize: 12.5, color: 'var(--tomato-deep)', fontWeight: 600 }}>
-                {t('settings.importReplaceWarning')(summary.willDelete)}
-              </div>
-              <input aria-label={t('settings.importConfirmWord')}
-                type="text"
-                value={confirmText}
-                onChange={e => setConfirmText(e.target.value)}
-                placeholder={t('settings.importConfirmWord')}
-                style={{
-                  width: '100%', marginTop: 8, padding: '8px 10px', borderRadius: 7,
-                  border: '1px solid var(--line)', background: 'var(--card)', color: 'var(--charcoal)',
-                  fontFamily: 'var(--font-mono)', fontSize: 13, boxSizing: 'border-box',
-                }}
-              />
-            </div>
-          )}
+          <div style={hintStyle}>{t('settings.importMergeHint')}</div>
 
           {progress && (
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--charcoal-soft)', marginTop: 10 }}>
@@ -683,34 +643,19 @@ function ImportBackupCard({ existingRecipes, onImported }) {
             </button>
             <button
               onClick={handleImport}
-              disabled={busy || !replaceArmed}
+              disabled={busy}
               style={{
                 flex: 2, padding: '11px 0', borderRadius: 9, border: 'none',
-                background: mode === 'replace' ? 'var(--tomato-deep)' : 'var(--tomato)',
+                background: 'var(--tomato)',
                 color: '#fffdf9', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 14,
-                cursor: busy || !replaceArmed ? 'default' : 'pointer',
-                opacity: busy || !replaceArmed ? 0.5 : 1,
+                cursor: busy ? 'default' : 'pointer',
+                opacity: busy ? 0.5 : 1,
               }}
             >{busy ? t('settings.importing') : t('settings.importStart')}</button>
           </div>
         </div>
       )}
     </div>
-  )
-}
-
-function ModeButton({ active, onClick, children }) {
-  return (
-    <button
-      onClick={onClick}
-      style={{
-        flex: 1, padding: '8px 0', borderRadius: 8, cursor: 'pointer',
-        border: `1px solid ${active ? 'var(--tomato)' : 'var(--line)'}`,
-        background: active ? 'var(--tomato)' : 'var(--card)',
-        color: active ? '#fffdf9' : 'var(--charcoal)',
-        fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: 13,
-      }}
-    >{children}</button>
   )
 }
 

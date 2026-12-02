@@ -4,7 +4,7 @@
 // screens are lazy-loaded from components/views/. Also shows the offline bar,
 // the 💤 bar when the database doesn't answer, and the update banner.
 
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { supabase } from './lib/supabase'
 import { useBackLayer } from './lib/useBackLayer'
 
@@ -557,30 +557,45 @@ function AppInner({ setLanguage }) {
   }
 
   const [setupBannerDismissed, setSetupBannerDismissed] = useState(false)
-  const [pendingDelete, setPendingDelete] = useState(null) // { recipe, timeoutId }
+  const [pendingDelete, setPendingDelete] = useState(null)
+  const [deleteNotice, setDeleteNotice] = useState(null)
+  const deleteTimer = useRef(null)
 
   const handleDelete = (recipe) => {
-    closeRecipe()
-    setRecipes(prev => prev.filter(r => r.id !== recipe.id))
-    if (isGuest) {
-      setPendingDelete({ recipe, timeoutId: setTimeout(() => setPendingDelete(null), 5000) })
+    if (deleteTimer.current !== null) {
+      setDeleteNotice('app.deleteBusy')
       return
     }
-    const timeoutId = setTimeout(async () => {
-      await supabase.from('recipes').delete().eq('id', recipe.id)
+    setDeleteNotice(null)
+    closeRecipe()
+    setPendingDelete(recipe)
+    if (isGuest) setRecipes(prev => prev.filter(row => row.id !== recipe.id))
+
+    deleteTimer.current = setTimeout(async () => {
+      deleteTimer.current = -1
       setPendingDelete(null)
+      try {
+        if (isGuest) return
+        const { data, error } = await supabase.from('recipes').delete().eq('id', recipe.id).select('id').maybeSingle()
+        if (error || !data) throw error || new Error('Recipe was not deleted')
+        setRecipes(prev => prev.filter(row => row.id !== recipe.id))
+        setDeleteNotice(null)
+      } catch {
+        setDeleteNotice('app.deleteFailed')
+      } finally {
+        deleteTimer.current = null
+      }
     }, 5000)
-    setPendingDelete({ recipe, timeoutId })
   }
 
   const undoDelete = () => {
-    if (!pendingDelete) return
-    clearTimeout(pendingDelete.timeoutId)
-    setRecipes(prev => [pendingDelete.recipe, ...prev])
+    if (!pendingDelete || deleteTimer.current === null || deleteTimer.current === -1) return
+    clearTimeout(deleteTimer.current)
+    deleteTimer.current = null
+    if (isGuest) setRecipes(prev => [pendingDelete, ...prev])
     setPendingDelete(null)
+    setDeleteNotice(null)
   }
-
-  const dismissPendingDelete = useCallback(() => setPendingDelete(null), [])
 
   if (session === undefined) {
     return (
@@ -903,11 +918,13 @@ function AppInner({ setLanguage }) {
         </LazyScreen>
       )}
 
+      {deleteNotice && !pendingDelete && (
+        <UndoToast key={deleteNotice} message={t(deleteNotice)} onDismiss={() => setDeleteNotice(null)} />
+      )}
       {pendingDelete && (
         <UndoToast
-          message={t('app.deleted')(pendingDelete.recipe.title)}
+          message={t(isGuest ? 'app.deleted' : 'app.deleteScheduled')(pendingDelete.title)}
           onUndo={undoDelete}
-          onDismiss={dismissPendingDelete}
         />
       )}
     </div>
