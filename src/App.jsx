@@ -812,7 +812,7 @@ function AppInner({ setLanguage }) {
           >×</button>
         </div>
       )}
-      <PullToRefresh onRefresh={loadRecipes} style={{ flex: 1, minHeight: 0, overflowY: activeTab === 'home' ? 'hidden' : 'auto', paddingTop: 20 }}>
+      <PullToRefresh onRefresh={loadRecipes} style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingTop: 20 }}>
         {activeTab === 'home' && (
           <HomeView recipes={recipes} cookStats={cookCounts} onSelectRecipe={openRecipe} onAddRecipe={openWizard} onImportRecipe={() => setShowImport(true)} onLogCook={() => setShowQuickLog(true)} onOpenStats={() => navigateTab('stats')} isGuest={isGuest} />
         )}

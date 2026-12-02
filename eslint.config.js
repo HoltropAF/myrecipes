@@ -18,7 +18,7 @@ export default defineConfig([
     ],
     languageOptions: {
       // __BUILD_DATE__ is injected by vite.config.js at build time.
-      globals: { ...globals.browser, __BUILD_DATE__: 'readonly' },
+      globals: { ...globals.browser, __BUILD_DATE__: 'readonly', __APP_VERSION__: 'readonly' },
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
