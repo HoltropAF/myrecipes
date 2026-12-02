@@ -351,6 +351,7 @@ function FilterGroup({ label, options, active, onSelect }) {
           <button
             key={opt.key}
             onClick={() => onSelect(active === opt.key ? null : opt.key)}
+            aria-pressed={active === opt.key}
             style={{
               padding: '5px 11px', borderRadius: 99,
               border: `1px solid ${active === opt.key ? 'var(--tomato)' : 'var(--line)'}`,

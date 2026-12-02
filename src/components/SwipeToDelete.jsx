@@ -45,6 +45,7 @@ export default function SwipeToDelete({ children, onDelete, deleteLabel }) {
         >{label}</button>
       </div>
       <div
+        className="swipe-delete-content"
         onTouchStart={e => handleStart(e.touches[0].clientX)}
         onTouchMove={e => handleMove(e.touches[0].clientX)}
         onTouchEnd={handleEnd}

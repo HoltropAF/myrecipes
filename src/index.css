@@ -90,4 +90,13 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-
   .loading-gyoza {
     animation: none;
   }
+
+  .pull-refresh-indicator,
+  .swipe-delete-content {
+    transition: none !important;
+  }
+
+  .pull-refresh-indicator > div {
+    transform: none !important;
+  }
 }

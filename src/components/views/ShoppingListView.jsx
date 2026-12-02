@@ -227,7 +227,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
           onKeyDown={e => e.key === 'Enter' && addManualItem()}
           placeholder={t('shopping.addPlaceholder')}
           style={{
-            flex: 1, padding: '11px 13px', borderRadius: 9, border: '1px solid var(--line)',
+            flex: 1, minWidth: 0, padding: '11px 13px', borderRadius: 9, border: '1px solid var(--line)',
             background: 'var(--card)', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 15,
           }}
         />
@@ -241,7 +241,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
       {saving && <p role="status">{t('shopping.saving')}</p>}
 
       {!loading && !loadFailed && (
-        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'nowrap', gap: 4, marginBottom: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
           {['aisle', 'recipe', 'alpha'].map(mode => (
             <button
               key={mode}
