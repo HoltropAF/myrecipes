@@ -126,11 +126,8 @@ export default function DecideCard({ recipes, cookStats = {}, onSelect, homeComp
       <>
         <button className="decide-home-row" onClick={() => { setShowMealTypes(true); setCompactSuggestion(null); setCompactAccepted(false) }}>
           <span className="decide-home-row__icon" aria-hidden="true"><DinnerBellIcon /></span>
-          <span className="decide-home-row__copy">
-            <b>{t('decide.compactTitle', "Can't decide?")}</b>
-            <small>{t('decide.compactHint', 'Let the cookbook choose for you')}</small>
-          </span>
-          <span className="decide-home-row__arrow" aria-hidden="true">&gt;</span>
+          <span>{t('decide.compactTitle', "Can't decide?")}</span>
+          <span className="decide-home-row__arrow" aria-hidden="true">›</span>
         </button>
         {showMealTypes && createPortal(
           <div className="decide-meal-picker" role="presentation" onClick={closeCompactPicker}>
