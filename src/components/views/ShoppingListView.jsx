@@ -1,7 +1,7 @@
 // The List tab: shopping list grouped by supermarket aisle, with merging of
 // duplicate items and a grace period before checked items vanish.
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { normalizeName, formatAmount } from '../../lib/ingredientParser'
 import { classifyAisle, isAlwaysStocked, AISLE_ORDER } from '../../lib/aisles'
@@ -26,6 +26,11 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
   useEffect(() => () => checkGrace.dispose(), [checkGrace])
   const [items, setItems] = useState(() => isGuest ? demoItems.map(item => ({ ...item })) : [])
   const [loaded, setLoaded] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  const [writeFailed, setWriteFailed] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const writePending = useRef(false)
   const [manualInput, setManualInput] = useState('')
   // Remembered because it's a standing preference about how you shop, not a
   // per-visit choice — but kept local rather than in user_preferences, which is
@@ -42,69 +47,87 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
     try { localStorage.setItem(GROUPING_KEY, next) } catch { /* storage disabled */ }
   }
 
-  const loading = !isGuest && !loaded
+  const loading = !isGuest && !loaded && !loadFailed
 
-  // Guests start with an empty list and can still add to it locally, so there
-  // is nothing to fetch.
   useEffect(() => {
     if (isGuest) return
     let cancelled = false
-    supabase.from('shopping_list').select('*').order('created_at', { ascending: true })
-      .then(({ data }) => {
+    async function loadList() {
+      try {
+        const { data, error } = await supabase.from('shopping_list').select('*').order('created_at', { ascending: true })
+        if (error) throw error
         if (cancelled) return
         setItems(data || [])
         setLoaded(true)
-      })
+      } catch {
+        if (!cancelled) setLoadFailed(true)
+      }
+    }
+    loadList()
     return () => { cancelled = true }
-  }, [isGuest])
+  }, [isGuest, userId, loadAttempt])
 
-  const addManualItem = async () => {
-    if (!manualInput.trim()) return
+  const saveChange = async (persist, apply) => {
     if (isGuest) {
-      setItems(prev => [...prev, { id: `guest-${Date.now()}`, name: manualInput.trim(), amount: null, unit: null, recipe_id: null, checked: false }])
-      setManualInput('')
+      apply()
       return
     }
-    const { data, error } = await supabase.from('shopping_list').insert({
-      user_id: userId, name: manualInput.trim(), amount: null, unit: null, recipe_id: null,
-    }).select().single()
-    if (!error) {
-      setItems(prev => [...prev, data])
-      setManualInput('')
+    if (!loaded || writePending.current) return
+    writePending.current = true
+    setSaving(true)
+    setWriteFailed(false)
+    try {
+      const { data, error } = await persist()
+      if (error) throw error
+      apply(data)
+    } catch {
+      setWriteFailed(true)
+    } finally {
+      writePending.current = false
+      setSaving(false)
     }
   }
 
-  const clearChecked = async () => {
-    const checkedIds = items.filter(i => i.checked).map(i => i.id)
-    if (checkedIds.length === 0) return
-    checkGrace.cancel(checkedIds)
-    setItems(prev => prev.filter(i => !i.checked))
-    if (isGuest) return
-    await supabase.from('shopping_list').delete().in('id', checkedIds)
+  const addManualItem = () => {
+    const name = manualInput.trim()
+    if (!name) return
+    const row = { name, amount: null, unit: null, recipe_id: null }
+    return saveChange(
+      () => supabase.from('shopping_list').insert({ ...row, user_id: userId }).select().single(),
+      (data = { ...row, id: 'guest-' + Date.now(), checked: false }) => {
+        setItems(prev => [...prev, data])
+        setManualInput(current => current === manualInput ? '' : current)
+      },
+    )
   }
 
-  // Delete a whole merged row in one request rather than one per underlying id.
-  const removeGroup = async (ids) => {
-    checkGrace.cancel(ids)
-    setItems(prev => prev.filter(i => !ids.includes(i.id)))
-    if (isGuest) return
-    await supabase.from('shopping_list').delete().in('id', ids)
+  const removeGroup = (ids) => {
+    if (!ids.length) return
+    return saveChange(
+      () => supabase.from('shopping_list').delete().in('id', ids),
+      () => {
+        checkGrace.cancel(ids)
+        setItems(prev => prev.filter(item => !ids.includes(item.id)))
+      },
+    )
   }
 
-  // Tick or untick every underlying item, driving them all to the same state.
-  // Toggling each one independently left mixed rows permanently unticked.
-  const setGroupChecked = async (ids, checked) => {
-    const affected = items.filter(i => ids.includes(i.id) && !!i.checked !== checked)
-    if (affected.length === 0) return
-    if (checked && (autoHide || hideChecked)) {
-      checkGrace.begin(ids)
-      if (autoHide) setHideChecked(true)
-    } else checkGrace.cancel(ids)
-    setItems(prev => prev.map(i => ids.includes(i.id) ? { ...i, checked } : i))
-    if (isGuest) return
-    await supabase.from('shopping_list').update({ checked }).in('id', affected.map(i => i.id))
-  }
+  const clearChecked = () => removeGroup(items.filter(item => item.checked).map(item => item.id))
 
+  const setGroupChecked = (ids, checked) => {
+    const affected = items.filter(item => ids.includes(item.id) && !!item.checked !== checked)
+    if (!affected.length) return
+    return saveChange(
+      () => supabase.from('shopping_list').update({ checked }).in('id', affected.map(item => item.id)),
+      () => {
+        if (checked && (autoHide || hideChecked)) {
+          checkGrace.begin(ids)
+          if (autoHide) setHideChecked(true)
+        } else checkGrace.cancel(ids)
+        setItems(prev => prev.map(item => ids.includes(item.id) ? { ...item, checked } : item))
+      },
+    )
+  }
   // Group + merge by normalized name. Amounts are totalled *per unit* — mixing
   // "200 g ui" with "2 ui" used to drop the second one entirely.
   const mergedList = useMemo(() => {
@@ -204,18 +227,21 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
           onKeyDown={e => e.key === 'Enter' && addManualItem()}
           placeholder={t('shopping.addPlaceholder')}
           style={{
-            flex: 1, padding: '11px 13px', borderRadius: 9, border: '1px solid var(--line)',
+            flex: 1, minWidth: 0, padding: '11px 13px', borderRadius: 9, border: '1px solid var(--line)',
             background: 'var(--card)', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 15,
           }}
         />
-        <button onClick={addManualItem} style={{
-          padding: '0 16px', borderRadius: 9, border: 'none', background: 'var(--tomato)',
+        <button disabled={saving || loading || loadFailed} onClick={addManualItem} style={{
+          padding: '0 16px', borderRadius: 9, border: 'none', background: 'var(--tomato-deep)',
           color: 'var(--card)', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 15, cursor: 'pointer',
         }}>{t('shopping.addBtn')}</button>
       </div>
 
-      {!loading && (
-        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'nowrap', gap: 4, marginBottom: 14 }}>
+      {writeFailed && <p role="alert">{t('shopping.writeFailed')}</p>}
+      {saving && <p role="status">{t('shopping.saving')}</p>}
+
+      {!loading && !loadFailed && (
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
           {['aisle', 'recipe', 'alpha'].map(mode => (
             <button
               key={mode}
@@ -223,7 +249,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
               style={{
                 minHeight: 44, padding: '5px 8px', borderRadius: 99, cursor: 'pointer', whiteSpace: 'nowrap',
                 border: `1px solid ${grouping === mode ? 'var(--tomato)' : 'var(--line)'}`,
-                background: grouping === mode ? 'var(--tomato)' : 'var(--card)',
+                background: grouping === mode ? 'var(--tomato-deep)' : 'var(--card)',
                 color: grouping === mode ? 'var(--card)' : 'var(--charcoal-soft)',
                 fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600,
               }}
@@ -242,7 +268,12 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
         </div>
       )}
 
-      {loading ? (
+      {loadFailed ? (
+        <div>
+          <p role="alert">{t('shopping.loadFailed')}</p>
+          <button type="button" onClick={() => { setLoadFailed(false); setLoadAttempt(attempt => attempt + 1) }}>{t('shopping.retry')}</button>
+        </div>
+      ) : loading ? (
         <LoadingGyoza label={t('shopping.loading')} />
       ) : mergedList.length === 0 ? (
         <Empty>{t('shopping.emptyState')}</Empty>
@@ -275,13 +306,14 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
                 {section.rows.map((g, i) => {
                   const sources = [...g.recipeIds].map(recipeTitle).filter(Boolean)
                   return (
-                    <SwipeToDelete key={g.key} onDelete={() => removeGroup(g.ids)}>
+                    <SwipeToDelete key={g.key} onDelete={() => removeGroup(g.ids)} hasVisibleAction>
                       <div style={{
                         display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px',
                         borderBottom: i < section.rows.length - 1 ? '1px solid var(--line)' : 'none',
                       }}>
                         <button
                           type="button" role="checkbox" aria-checked={g.checked} aria-label={g.displayName}
+                          disabled={saving}
                           onClick={() => setGroupChecked(g.ids, !g.checked)}
                           style={{
                             width: 22, height: 22, borderRadius: 6, flexShrink: 0, cursor: 'pointer',
@@ -295,9 +327,9 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
                           color: g.checked ? 'var(--charcoal-soft)' : 'var(--charcoal)',
                           textDecoration: g.checked ? 'line-through' : 'none',
                         }}>
-                          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--tomato-deep)', fontWeight: 600, minWidth: 44, flexShrink: 0, display: 'inline-block' }}>
-                              {g.amountLabel || ' '}
+                          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 6, overflowWrap: 'anywhere' }}>
+                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--tomato-deep)', fontWeight: 600, flexShrink: 0, display: 'inline-block' }}>
+                              {g.amountLabel}
                             </span>
                             <span>{g.displayName}</span>
                             {g.optional && <span style={optionalBadgeStyle}>{t('shopping.optional')}</span>}
@@ -314,6 +346,11 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
                             </div>
                           )}
                         </div>
+                        <button
+                          type="button" disabled={saving} aria-label={t('shopping.removeItem')(g.displayName)}
+                          onClick={() => removeGroup(g.ids)}
+                          style={{ width: 44, minHeight: 44, flexShrink: 0, border: 0, background: 'none', color: 'var(--tomato-deep)', cursor: 'pointer' }}
+                        ><span aria-hidden="true">×</span></button>
                       </div>
                     </SwipeToDelete>
                   )
@@ -323,7 +360,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
           ))}
 
           {checkedCount > 0 && (
-            <button type="button" onClick={clearChecked} style={{ ...checkedActionStyle, color: 'var(--tomato-deep)' }}>
+            <button type="button" disabled={saving} onClick={clearChecked} style={{ ...checkedActionStyle, color: 'var(--tomato-deep)' }}>
               {nl ? 'Alle aangevinkte items verwijderen' : 'Remove all checked items'}
             </button>
           )}

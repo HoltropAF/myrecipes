@@ -67,3 +67,42 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-
   outline: 2px solid var(--tomato);
   outline-offset: 2px;
 }
+
+.loading-gyoza--pulse {
+  animation: gyoza-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes gyoza-pulse {
+  0%, 100% { transform: scale(1) rotate(-3deg); opacity: 0.85; }
+  50% { transform: scale(1.12) rotate(3deg); opacity: 1; }
+}
+
+.loading-gyoza--spin {
+  animation: gyoza-spin 1.2s linear infinite;
+}
+
+@keyframes gyoza-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-gyoza {
+    animation: none;
+  }
+
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+
+  .pull-refresh-indicator > div {
+    transform: none !important;
+  }
+}
+
+.recipe-wizard :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 1rem !important;
+}

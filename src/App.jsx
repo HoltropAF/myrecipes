@@ -603,15 +603,9 @@ function AppInner({ setLanguage }) {
         minHeight: '100dvh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
         background: 'var(--parchment)', gap: 14,
       }}>
-        <div style={{ fontSize: 56, animation: 'gyoza-pulse 1.6s ease-in-out infinite' }}>🥟</div>
+        <div className="loading-gyoza loading-gyoza--pulse" aria-hidden="true" style={{ fontSize: 56 }}>🥟</div>
         <div style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 20, color: 'var(--tomato-deep)' }}>myrecipes</div>
         <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--charcoal-soft)', fontSize: 12 }}>{t('app.warmingUp')}</div>
-        <style>{`
-          @keyframes gyoza-pulse {
-            0%, 100% { transform: scale(1) rotate(-3deg); opacity: 0.85; }
-            50% { transform: scale(1.12) rotate(3deg); opacity: 1; }
-          }
-        `}</style>
       </div>
     )
   }

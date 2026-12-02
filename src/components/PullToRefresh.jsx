@@ -50,17 +50,15 @@ export default function PullToRefresh({ onRefresh, children, style }) {
       onTouchEnd={handleTouchEnd}
       style={{ position: 'relative', ...style }}
     >
-      <div style={{
+      <div className="pull-refresh-indicator" aria-hidden="true" style={{
         display: 'flex', justifyContent: 'center', alignItems: 'center',
         height: pullDistance, overflow: 'hidden', transition: refreshing ? 'none' : 'height 0.2s ease',
       }}>
-        <div style={{
+        <div className={refreshing ? 'loading-gyoza loading-gyoza--spin' : undefined} style={{
           fontSize: 20,
-          animation: refreshing ? 'gyoza-spin 1s linear infinite' : 'none',
           transform: refreshing ? 'none' : `rotate(${pullDistance * 3}deg)`,
           opacity: Math.min(pullDistance / THRESHOLD, 1),
         }}>🥟</div>
-        <style>{`@keyframes gyoza-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
       </div>
       {children}
     </div>
