@@ -104,35 +104,19 @@ export function prepareRows(table, rows, userId, groupIds = null) {
  *
  * mode 'merge'   — upsert; existing rows with the same id are overwritten,
  *                  everything else is left alone.
- * mode 'replace' — delete this user's rows first, then insert. Destructive by
- *                  design, and the caller is expected to have said so clearly.
  *
  * onProgress(step, done, total) is called so the UI can show what's happening;
  * a large cookbook takes a few seconds.
  */
 export async function importBackup(supabase, userId, parsed, { mode = 'merge', onProgress } = {}) {
   if (!userId) throw new ImportError('You need to be signed in to import a backup.')
-  if (mode !== 'merge' && mode !== 'replace') throw new ImportError(`Unknown import mode "${mode}".`)
+  if (mode !== 'merge') throw new ImportError(`Unknown import mode "${mode}".`)
 
-  const report = { inserted: {}, deleted: {}, mode }
+  const report = { inserted: {}, mode }
 
-  if (mode === 'replace') {
-    // Children first so nothing is orphaned mid-way. recipes cascades to
-    // cook_log and collection_recipes, but being explicit keeps the counts
-    // honest and the order obvious.
-    for (const table of ['shopping_list', 'meal_groups', 'cook_log', 'collections', 'recipes', 'recipe_groups']) {
-      onProgress?.(`clearing ${table}`, 0, 1)
-      const { error, count } = await supabase
-        .from(table).delete({ count: 'exact' }).eq('user_id', userId)
-      if (error) throw new ImportError(`Could not clear ${table}: ${error.message}`)
-      report.deleted[table] = count ?? 0
-    }
-  }
-
-  // Groups a recipe may link to: the file's own, plus any already in this
-  // account (after a 'replace' that is none).
   const groupIds = new Set((parsed.data.recipe_groups || []).map(group => group?.id).filter(Boolean))
-  const { data: existingGroups } = await supabase.from('recipe_groups').select('id')
+  const { data: existingGroups, error: groupsError } = await supabase.from('recipe_groups').select('id')
+  if (groupsError) throw new ImportError('Could not read the existing recipe groups. Try again before restoring.')
   for (const group of existingGroups || []) groupIds.add(group.id)
   for (const table of INSERT_ORDER) {
     const rows = prepareRows(table, parsed.data[table], userId, groupIds)
@@ -144,14 +128,11 @@ export async function importBackup(supabase, userId, parsed, { mode = 'merge', o
     for (let i = 0; i < rows.length; i += CHUNK) {
       const slice = rows.slice(i, i + CHUNK)
       onProgress?.(table, i, rows.length)
-      const query = supabase.from(table)
-      const { error } = mode === 'merge'
-        ? await query.upsert(slice, {
-            onConflict: table === 'collection_recipes' ? 'collection_id,recipe_id' : 'id',
-            ignoreDuplicates: false,
-          })
-        : await query.insert(slice)
-      if (error) throw new ImportError(`Could not import ${table}: ${error.message}`)
+      const { error } = await supabase.from(table).upsert(slice, {
+        onConflict: table === 'collection_recipes' ? 'collection_id,recipe_id' : 'id',
+        ignoreDuplicates: false,
+      })
+      if (error) throw new ImportError('Could not import ' + table + ': ' + error.message)
       report.inserted[table] += slice.length
     }
     onProgress?.(table, rows.length, rows.length)

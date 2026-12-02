@@ -16,7 +16,7 @@ export default function UndoToast({ message, onUndo, onDismiss, duration = 5000 
   }, [duration])
 
   return (
-    <div style={{
+    <div role="status" style={{
       position: 'fixed', bottom: 'calc(78px + env(safe-area-inset-bottom, 0px))', left: 16, right: 16, zIndex: 70,
       display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
       background: 'var(--charcoal)', color: 'var(--parchment)', borderRadius: 12, padding: '12px 16px',

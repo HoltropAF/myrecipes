@@ -67,3 +67,7 @@ Found a bug or have an idea? [Open an issue](https://github.com/HoltropAF/myreci
 <p align="center">
   Built by <a href="https://instagram.com/AnnuhFloor">@annuhfloor</a> with React, Vite, Supabase and Vercel. 🥟
 </p>
+
+## Maintainer quickstart
+
+[Local setup and release checks](docs/maintainer-quickstart.md)
