@@ -8,6 +8,8 @@ import { scaleAmount } from '../lib/ingredientParser'
 import { DEMO_COOK_LOG } from '../lib/demoData'
 import { useT } from '../lib/i18n'
 import CookingMode from './CookingMode'
+import FridgeShoppingOffer from './FridgeShoppingOffer'
+import { readNotebook } from '../lib/notebookPreferences'
 import CookLogSection from './CookLogSection'
 import InfoTab from './recipe_tabs/InfoTab'
 import IngredientsTab from './recipe_tabs/IngredientsTab'
@@ -33,7 +35,7 @@ function recipeRoute(tab) {
   return `${url.pathname}${url.search}${url.hash}`
 }
 
-export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSystem = 'metric', onToggleUnitSystem, isGuest = false, collections = [], collectionRecipeMap = {}, onCollectionsChanged, onCookLogged, onFavouriteChanged }) {
+export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSystem = 'metric', onToggleUnitSystem, isGuest = false, collections = [], collectionRecipeMap = {}, onCollectionsChanged, onCookLogged, onFavouriteChanged, catalog = [] }) {
   const { t } = useT()
   // Favourites are stored in the recipes.wishlist column (its name predates the
   // feature) and drive the "Favourites only" filter on the Recipes tab.
@@ -68,6 +70,7 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
   const [activeVariant, setActiveVariant] = useState('main')
   const [servings, setServings] = useState(recipe.servings || null)
   const [addedToList, setAddedToList] = useState(false)
+  const [fridgeOfferScope, setFridgeOfferScope] = useState(null)
   const [swappedIngredients, setSwappedIngredients] = useState(new Set())
   const [showCollectionPicker, setShowCollectionPicker] = useState(false)
   const [showPlanPicker, setShowPlanPicker] = useState(false)
@@ -143,7 +146,9 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
     const { data: userData } = await supabase.auth.getUser()
     const user_id = userData?.user?.id
     if (!user_id) return
-    await supabase.from('shopping_list').insert(rows.map(r => ({ ...r, user_id, recipe_id: recipe.id })))
+    const { error } = await supabase.from('shopping_list').insert(rows.map(r => ({ ...r, user_id, recipe_id: recipe.id })))
+    if (error) return
+    if (!readNotebook(user_id).recipeIds.includes(recipe.id)) setFridgeOfferScope(user_id)
     await rememberRecipesForPlanning([recipe.id])
     setAddedToList(true)
     setTimeout(() => setAddedToList(false), 2000)
@@ -259,6 +264,7 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
         )}
       </div>
 
+      {fridgeOfferScope && <FridgeShoppingOffer recipe={recipe} recipes={catalog} scope={fridgeOfferScope} onClose={() => setFridgeOfferScope(null)} />}
       {showCollectionPicker && (
         <CollectionPicker
           recipeId={recipe.id}

@@ -5,6 +5,7 @@ import { MAX_FRIDGE_RECIPES, readNotebook, saveNotebook } from '../../lib/notebo
 import { recipeArt } from '../../lib/recipeArt'
 import { supabase } from '../../lib/supabase'
 
+const recentPlans = new Map()
 const illustrations = import.meta.glob('../../assets/notebook/*.png', { eager: true, import: 'default' })
 
 export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelectRecipe, onOpenPlanner, onCreateFridgeRecipe }) {
@@ -14,24 +15,36 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
   const [foodItems, setFoodItems] = useState(() => readNotebook(scope).foodItems)
   const [fridgeMode, setFridgeMode] = useState('')
   const [dinnerOpen, setDinnerOpen] = useState(false)
-  const [plannedGroup, setPlannedGroup] = useState(null)
   const now = new Date()
   const today = dateKey(now)
   const week = weekName(startOfWeek(now))
+  const planKey = scope + ":" + week
+  const [planResult, setPlanResult] = useState(() => {
+    const cached = recentPlans.get(planKey)
+    const notes = cached?.group?.notes
+    const assignments = readAssignments(notes)
+    const hasPlan = readDayNotes(notes)[today] || recipes.some(recipe => mealOnDay(assignments, recipe.id, today))
+    return hasPlan ? cached : undefined
+  })
 
   useEffect(() => {
     if (demoMealGroups) return undefined
     let cancelled = false
     async function loadPlan() {
-      const { data } = await supabase.from('meal_groups').select('name, notes')
+      const { data, error } = await supabase.from('meal_groups').select('name, notes')
         .eq('user_id', scope).eq('name', week).order('created_at', { ascending: false })
-      if (!cancelled) setPlannedGroup((data || []).find(isPlannerWeek) || null)
+      if (cancelled) return
+      const result = error ? { key: planKey, error: true } : { key: planKey, group: (data || []).find(isPlannerWeek) }
+      if (!error) recentPlans.set(planKey, result)
+      setPlanResult(result)
     }
     loadPlan()
     return () => { cancelled = true }
-  }, [scope, week, demoMealGroups])
+  }, [scope, week, planKey, demoMealGroups])
 
-  const group = demoMealGroups?.find(item => item.name === week && isPlannerWeek(item)) || plannedGroup
+  const currentPlan = planResult?.key === planKey ? planResult : undefined
+  const planLoading = !demoMealGroups && !currentPlan
+  const group = demoMealGroups ? demoMealGroups.find(item => item.name === week && isPlannerWeek(item)) : currentPlan?.group
   const planNote = readDayNotes(group?.notes)[today]
   const assignments = group?.name === week ? readAssignments(group.notes) : {}
   const planned = Object.keys(assignments)
@@ -56,10 +69,19 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
     <h1 className="notebook-title" id="recipe-index-title"><span>{t('home.indexTitle', 'Recipe index')}</span></h1>
     <div className="notebook-content">
       <h3 className="notebook-label">{nl ? 'Vanavond' : 'Tonight'}</h3>
-      <button className="notebook-tonight" type="button" onClick={() => { if (tonight) onSelectRecipe(tonight); else if (planNote) onOpenPlanner(); else setDinnerOpen(true) }}>
-        <span>{tonight?.title || planNote || (nl ? 'Kies iets om te koken' : 'Pick something to cook')}</span><span aria-hidden="true">›</span>
+      <button className="notebook-tonight" type="button" disabled={planLoading} aria-busy={planLoading} onClick={() => { if (tonight) onSelectRecipe(tonight); else if (planNote || currentPlan?.error) onOpenPlanner(); else setDinnerOpen(true) }}>
+        <span>{tonight?.title || planNote || (planLoading ? '' : currentPlan?.error ? (nl ? 'Open maaltijdplanner' : 'Open meal planner') : (nl ? 'Kies iets om te koken' : 'Pick something to cook'))}</span>{!planLoading && <span aria-hidden="true">›</span>}
       </button>
-      <h3 className="notebook-label notebook-fridge-heading">{heading}</h3>
+      <div className="notebook-fridge-heading">
+        <h3 className="notebook-label">{heading} <span className="notebook-fridge-count">({entries.length})</span></h3>
+        {entries.length > 0 && <button className="notebook-edit" type="button" onClick={() => setFridgeMode('edit')}
+          aria-label={nl ? 'Lijst bewerken' : 'Edit list'}>
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.1"
+            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m3 10.1-.7 3.6 3.6-.7 7-7a1.5 1.5 0 0 0 0-2.1l-.8-.8a1.5 1.5 0 0 0-2.1 0zM9 4.1 11.9 7" />
+          </svg>
+        </button>}
+      </div>
       {entries.length ? <ol className="notebook-fridge" role="list">
         {entries.map((recipe, index) => <li key={recipe.id}>
           {index < fridge.length ? <button type="button" onClick={() => onSelectRecipe(recipe)}>
@@ -68,7 +90,6 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
         </li>)}
       </ol> : <p className="notebook-fridge notebook-empty">{nl ? 'Nog niets gekoppeld' : 'Nothing linked yet'}</p>}
       <div className="notebook-links">
-        {entries.length > 0 && <button className="notebook-edit" type="button" onClick={() => setFridgeMode('edit')}>{nl ? 'Lijst bewerken' : 'Edit list'}</button>}
         <button type="button" onClick={() => setFridgeMode('choose')}>{nl ? '+ Recept toevoegen' : '+ Add recipe'}</button>
       </div>
     </div>
@@ -149,13 +170,13 @@ function FridgePicker({ recipes, selected, foods, onSave, onClose, nl, editing }
 function FridgeAddMenu({ full, onChoose, onCreateRecipe, onClose, nl }) {
   const dialog = useRef(null)
   useEffect(() => { dialog.current.showModal() }, [])
-  return <dialog ref={dialog} onClose={onClose} className="notebook-dialog" aria-labelledby="fridge-add-title">
+  return <dialog ref={dialog} onClose={onClose} className="notebook-dialog notebook-action-sheet" aria-labelledby="fridge-add-title">
     <h2 id="fridge-add-title">{nl ? 'Recept toevoegen' : 'Add recipe'}</h2>
     {full && <p>{nl ? 'Haal eerst iets uit de lijst. Er passen maximaal zes items in.' : 'Remove an item first. The list has room for six.'}</p>}
-    <div className="notebook-dinner-choices">
-      <button type="button" onClick={() => onChoose('link')}>{nl ? 'Bestaand recept koppelen' : 'Link an existing recipe'}</button>
-      {onCreateRecipe && <button type="button" disabled={full} onClick={onCreateRecipe}>{nl ? 'Nieuw recept maken' : 'Create a new recipe'}</button>}
-      <button type="button" disabled={full} onClick={() => onChoose('food')}>{nl ? 'Los item toevoegen' : 'Add a food item'}</button>
+    <div className="notebook-action-menu">
+      <button type="button" onClick={() => onChoose('link')}><span>{nl ? 'Bestaand recept koppelen' : 'Link an existing recipe'}</span><span aria-hidden="true">›</span></button>
+      {onCreateRecipe && <button type="button" disabled={full} onClick={onCreateRecipe}><span>{nl ? 'Nieuw recept maken' : 'Create a new recipe'}</span><span aria-hidden="true">›</span></button>}
+      <button type="button" disabled={full} onClick={() => onChoose('food')}><span>{nl ? 'Los item toevoegen' : 'Add a food item'}</span><span aria-hidden="true">›</span></button>
     </div>
     <div className="notebook-dialog-actions"><button type="button" onClick={onClose}>{nl ? 'Sluiten' : 'Close'}</button></div>
   </dialog>

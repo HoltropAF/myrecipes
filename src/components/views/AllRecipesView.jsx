@@ -98,7 +98,11 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
     }
     const sorted = [...base]
     if (sortBy === 'name') sorted.sort((a, b) => a.title.localeCompare(b.title))
-    else if (sortBy === 'category') sorted.sort((a, b) => (a.category || '').localeCompare(b.category || ''))
+    else if (sortBy === 'category') sorted.sort((a, b) => {
+      const first = a.category?.trim() || ''
+      const second = b.category?.trim() || ''
+      return Number(!first) - Number(!second) || first.localeCompare(second) || a.title.localeCompare(b.title)
+    })
     else if (sortBy === 'last-cooked') sorted.sort((a, b) => (cookCounts[b.id]?.lastCooked || '').localeCompare(cookCounts[a.id]?.lastCooked || ''))
     else if (sortBy === 'time') sorted.sort((a, b) => (a.total_minutes || Number.MAX_SAFE_INTEGER) - (b.total_minutes || Number.MAX_SAFE_INTEGER))
     else sorted.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))

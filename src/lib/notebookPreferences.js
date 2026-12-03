@@ -23,3 +23,14 @@ export function saveNotebook(scope, changes) {
     return false
   }
 }
+
+export function addRecipeToNotebook(scope, recipeId, replacementId) {
+  const { recipeIds, foodItems } = readNotebook(scope)
+  if (recipeIds.includes(recipeId)) return 'saved'
+  const full = recipeIds.length + foodItems.length >= MAX_FRIDGE_RECIPES
+  if (full && ![...recipeIds, ...foodItems.map(item => item.id)].includes(replacementId)) return 'full'
+
+  const nextIds = full ? recipeIds.filter(id => id !== replacementId) : recipeIds
+  const nextFoods = full ? foodItems.filter(item => item.id !== replacementId) : foodItems
+  return saveNotebook(scope, { recipeIds: [...nextIds, recipeId], foodItems: nextFoods }) ? 'saved' : 'error'
+}
