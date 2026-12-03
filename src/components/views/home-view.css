@@ -115,7 +115,7 @@
 .notebook-title {
   flex: none;
   height: 32px;
-  margin: 0 0 32px;
+  margin: 0 0 64px;
   color: var(--notebook-ink);
   text-align: center;
   font: 700 29px/1 var(--notebook-hand);
@@ -200,6 +200,7 @@
   font: 700 13px/1 var(--notebook-hand);
 }
 .notebook-links button { padding: 6px 3px 0; }
+.notebook-links .notebook-edit { margin-right: auto; }
 .notebook-tools-trigger {
   position: absolute;
   top: 0;
@@ -269,7 +270,7 @@
 [data-theme="dark"] .recipe-home__notebook { --notebook-ink: #e5aaa8; }
 @container (max-height: 690px) {
   .recipe-home__notebook.recipe-home__index { margin-top: 18px; }
-  .notebook-title { margin-bottom: 0; }
+  .notebook-title { margin-bottom: 32px; }
 }
 
 .notebook-empty { min-height: 32px; padding: 10px 3px 0; }
@@ -281,5 +282,22 @@
   border-radius: 7px;
   color: var(--tomato-deep);
   background: var(--card);
+  cursor: pointer;
+}
+
+.notebook-dinner-list { list-style: none; padding: 0; margin: 12px 0; }
+.notebook-dinner-list button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--charcoal);
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }

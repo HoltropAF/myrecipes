@@ -3,12 +3,11 @@ import { useT } from '../../lib/i18n'
 import { dateKey, isPlannerWeek, mealOnDay, readAssignments, readDayNotes, startOfWeek, weekName } from '../../lib/mealAssignments'
 import { MAX_FRIDGE_RECIPES, readNotebook, saveNotebook } from '../../lib/notebookPreferences'
 import { recipeArt } from '../../lib/recipeArt'
-import { shufflePick, suggestForNow } from '../../lib/suggest'
 import { supabase } from '../../lib/supabase'
 
 const illustrations = import.meta.glob('../../assets/notebook/*.png', { eager: true, import: 'default' })
 
-export default function RecipeNotebook({ recipes, cookStats, scope, demoMealGroups, onSelectRecipe, onOpenPlanner, onCreateFridgeRecipe }) {
+export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelectRecipe, onOpenPlanner, onCreateFridgeRecipe }) {
   const { t, lang } = useT()
   const nl = lang === 'nl'
   const [linkedIds, setLinkedIds] = useState(() => readNotebook(scope).recipeIds)
@@ -69,56 +68,42 @@ export default function RecipeNotebook({ recipes, cookStats, scope, demoMealGrou
         </li>)}
       </ol> : <p className="notebook-fridge notebook-empty">{nl ? 'Nog niets gekoppeld' : 'Nothing linked yet'}</p>}
       <div className="notebook-links">
+        {entries.length > 0 && <button className="notebook-edit" type="button" onClick={() => setFridgeMode('edit')}>{nl ? 'Lijst bewerken' : 'Edit list'}</button>}
         <button type="button" onClick={() => setFridgeMode('choose')}>{nl ? '+ Recept toevoegen' : '+ Add recipe'}</button>
       </div>
     </div>
     <div className="notebook-art" aria-hidden="true"><img src={art} alt="" /></div>
-    {dinnerOpen && <DinnerPicker recipes={recipes} cookStats={cookStats} onChoose={onOpenPlanner} onClose={() => setDinnerOpen(false)} nl={nl} />}
+    {dinnerOpen && <DinnerPicker entries={entries} recipeCount={fridge.length} onChoose={onOpenPlanner} onAdd={() => { setDinnerOpen(false); setFridgeMode('choose') }} onClose={() => setDinnerOpen(false)} nl={nl} />}
     {fridgeMode === 'choose' && <FridgeAddMenu full={entries.length >= MAX_FRIDGE_RECIPES} onChoose={setFridgeMode}
       onCreateRecipe={onCreateFridgeRecipe} onClose={() => setFridgeMode('')} nl={nl} />}
-    {fridgeMode === 'link' && <FridgePicker recipes={recipes} selected={fridge.map(recipe => recipe.id)}
+    {(fridgeMode === 'link' || fridgeMode === 'edit') && <FridgePicker editing={fridgeMode === 'edit'} recipes={fridgeMode === 'edit' ? fridge : recipes} selected={fridge.map(recipe => recipe.id)}
       foods={foodItems} onSave={saveFridge} onClose={() => setFridgeMode('')} nl={nl} />}
     {fridgeMode === 'food' && <FridgeFoodForm onSave={title => saveFridge(fridge.map(recipe => recipe.id),
       [...foodItems, { id: crypto.randomUUID(), title }])} onClose={() => setFridgeMode('')} nl={nl} />}
   </>
 }
 
-function DinnerPicker({ recipes, cookStats, onChoose, onClose, nl }) {
+function DinnerPicker({ entries, recipeCount, onChoose, onAdd, onClose, nl }) {
   const dialog = useRef(null)
-  const [pick, setPick] = useState(null)
-  const [tried, setTried] = useState(false)
   useEffect(() => { dialog.current.showModal() }, [])
 
-  function choose(mode) {
-    let candidate
-    if (mode === 'quick') {
-      candidate = suggestForNow(recipes.filter(recipe => recipe.total_minutes > 0 && recipe.total_minutes <= 30), cookStats)?.recipe
-    } else if (mode === 'comfort') {
-      const favorites = recipes.filter(recipe => (cookStats[recipe.id]?.up || 0) > (cookStats[recipe.id]?.down || 0))
-      candidate = suggestForNow(favorites.length ? favorites : recipes, cookStats)?.recipe
-    } else {
-      candidate = shufflePick(recipes, { exclude: pick?.id }).recipe
-    }
-    setPick(candidate || null)
-    setTried(true)
-  }
-
   return <dialog ref={dialog} onClose={onClose} className="notebook-dialog" aria-labelledby="dinner-picker-title">
-    <h2 id="dinner-picker-title">{nl ? 'Waar heb je zin in?' : 'What feels good today?'}</h2>
-    <div className="notebook-dinner-choices">
-      <button type="button" onClick={() => choose('quick')}>{nl ? 'Snel' : 'Quick'}</button>
-      <button type="button" onClick={() => choose('comfort')}>Comfort</button>
-      <button type="button" onClick={() => choose('surprise')}>{nl ? 'Verras me' : 'Surprise me'}</button>
-    </div>
-    <p role="status">{pick?.title || (tried && (nl ? 'Geen passend recept gevonden.' : 'No matching recipe found.'))}</p>
+    <h2 id="dinner-picker-title">{nl ? 'Wat eet je vanavond?' : 'What are you having tonight?'}</h2>
+    {entries.length ? <ul className="notebook-dinner-list">
+      {entries.map((item, index) => <li key={item.id}>
+        <button type="button" onClick={() => onChoose(index < recipeCount ? item : { foodTitle: item.title })}>
+          <span>{item.title}</span><span aria-hidden="true">›</span>
+        </button>
+      </li>)}
+    </ul> : <p>{nl ? 'Er staat nog niets op je koelkastlijst.' : 'Your fridge list is empty.'}</p>}
     <div className="notebook-dialog-actions">
-      <button type="button" onClick={() => dialog.current.close()}>{nl ? 'Sluiten' : 'Close'}</button>
-      {pick && <button type="button" onClick={() => onChoose(pick)}>{nl ? 'Plan voor vanavond' : 'Plan for tonight'}</button>}
+      <button type="button" onClick={onClose}>{nl ? 'Sluiten' : 'Close'}</button>
+      {!entries.length && <button type="button" onClick={onAdd}>{nl ? 'Recept toevoegen' : 'Add recipe'}</button>}
     </div>
   </dialog>
 }
 
-function FridgePicker({ recipes, selected, foods, onSave, onClose, nl }) {
+function FridgePicker({ recipes, selected, foods, onSave, onClose, nl, editing }) {
   const dialog = useRef(null)
   const [ids, setIds] = useState(selected)
   const [keptFoods, setKeptFoods] = useState(foods)
@@ -137,7 +122,8 @@ function FridgePicker({ recipes, selected, foods, onSave, onClose, nl }) {
 
   return <dialog ref={dialog} onClose={onClose} className="notebook-dialog" aria-labelledby="fridge-picker-title">
     <form onSubmit={event => { event.preventDefault(); setSaveError(!onSave(ids, keptFoods)) }}>
-      <h2 id="fridge-picker-title">{nl ? 'Recepten koppelen' : 'Link recipes'}</h2>
+      <h2 id="fridge-picker-title">{editing ? (nl ? 'Lijst bewerken' : 'Edit list') : (nl ? 'Recepten koppelen' : 'Link recipes')}</h2>
+      {editing && <p>{nl ? 'Vink uit wat weg mag.' : 'Uncheck anything you want to remove.'}</p>}
       <p role="status">{count} / {MAX_FRIDGE_RECIPES}</p>
       <input type="search" value={query} onChange={event => setQuery(event.target.value)} aria-label={nl ? 'Zoek recepten' : 'Search recipes'} placeholder={nl ? 'Zoek recepten' : 'Search recipes'} />
       <div className="notebook-picker-list">
