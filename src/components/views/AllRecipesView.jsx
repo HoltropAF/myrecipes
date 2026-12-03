@@ -289,8 +289,24 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
               <GroupCard key={group.id} group={group} members={members} showMembers selected={targetGroupId === group.id} onOpen={() => setTargetGroupId(current => current === group.id ? null : group.id)} />
             ))}
           </section>}
-          {displaySections.map(([category, items]) => <section key={category} style={{ display: 'grid', gap: 10 }}>
-            {sortBy === 'category' && <h2 style={{ margin: '8px 0 0', color: 'var(--tomato-deep)', fontFamily: 'var(--font-display)', fontSize: 17 }}>
+          {sortBy === 'category' && !mergeMode && displaySections.some(([category]) => category) && (
+            <nav aria-label={lang === 'nl' ? 'Ga naar categorie' : 'Jump to category'}
+              style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '0 0 6px' }}>
+              {displaySections.map(([category], index) => {
+                if (!category) return null
+                return <button key={category} type="button" onClick={() => {
+                  const heading = document.getElementById('recipe-category-' + index)
+                  heading?.focus({ preventScroll: true })
+                  heading?.scrollIntoView({ block: 'start' })
+                }} style={{ minHeight: 36, padding: '4px 11px', borderRadius: 99, border: '1px solid var(--line)',
+                  background: 'var(--card)', color: 'var(--tomato-deep)', fontFamily: 'var(--font-body)', fontSize: 13, cursor: 'pointer' }}>
+                  {category}
+                </button>
+              })}
+            </nav>
+          )}
+          {displaySections.map(([category, items], index) => <section key={category} style={{ display: 'grid', gap: 10 }}>
+            {sortBy === 'category' && <h2 id={'recipe-category-' + index} tabIndex={-1} style={{ scrollMarginTop: 12, margin: '8px 0 0', color: 'var(--tomato-deep)', fontFamily: 'var(--font-display)', fontSize: 17 }}>
               {category || (lang === 'nl' ? 'Zonder categorie' : 'Uncategorized')}
             </h2>}
             {items.map(item => item.group ? (
