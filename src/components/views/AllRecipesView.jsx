@@ -368,13 +368,13 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
           allRecipes={recipes}
           onClose={() => setOpenGroupId(null)}
           onOpenRecipe={recipe => {
+            const closingGroupLayer = history.state?.mrLayers?.at(-1)?.startsWith('mr-group-members-')
+            if (closingGroupLayer) {
+              // Wait until closing the group consumes its history entry.
+              window.addEventListener('popstate', () => onSelect(recipe), { once: true })
+            }
             setOpenGroupId(null)
-            // useBackLayer's cleanup calls history.back() to consume this
-            // sheet's history entry, but that navigation is asynchronous.
-            // Opening the recipe pushes its own entry synchronously, so
-            // without this delay the deferred back() lands afterward and
-            // immediately pops the recipe's entry right back off.
-            setTimeout(() => onSelect(recipe), 0)
+            if (!closingGroupLayer) onSelect(recipe)
           }}
           onUngrouped={async () => { setOpenGroupId(null); await onRecipesChanged?.() }}
           onMembersAdded={onRecipesChanged}
@@ -567,6 +567,7 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
   const { t, lang } = useT()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [editing, setEditing] = useState(false)
   const [showAddPicker, setShowAddPicker] = useState(false)
   const [addQuery, setAddQuery] = useState('')
   const [addSelectedIds, setAddSelectedIds] = useState(new Set())
@@ -637,10 +638,14 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
       <section style={sheetStyle} role="dialog" aria-modal="true" aria-labelledby="group-members-title">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
           <h2 id="group-members-title" style={{ margin: 0, flex: 1, fontFamily: 'var(--font-display)', fontSize: 20, color: 'var(--tomato-deep)' }}>{group.name}</h2>
+          {!showAddPicker && <button type="button" disabled={busy} aria-pressed={editing} style={ungroupButtonStyle}
+            onClick={() => { setEditing(value => !value); setError('') }}>
+            {editing ? (nl ? 'Gereed' : 'Done') : (nl ? 'Bewerken' : 'Edit')}
+          </button>}
           <button onClick={onClose} aria-label={t('recipesView.closeFilters')} style={iconButtonStyle}><CloseIcon /></button>
         </div>
 
-        {!showAddPicker && <form onSubmit={event => {
+        {editing && !showAddPicker && <form onSubmit={event => {
           event.preventDefault()
           if (name.trim()) editGroup(() => supabase.from('recipe_groups').update({ name: name.trim() }).eq('id', group.id))
         }} style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
@@ -686,30 +691,30 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
               {members.map(m => (
                 <div key={m.id} style={{ display: 'flex', gap: 6 }}>
-                  <button onClick={() => onOpenRecipe(m)} style={{ ...groupMemberButtonStyle, flex: 1, minWidth: 0 }}>
+                  <button type="button" onClick={() => onOpenRecipe(m)} style={{ ...groupMemberButtonStyle, flex: 1, minWidth: 0, minHeight: 54, textAlign: 'start' }}>
                     {m.photo_url ? (
                       <img src={m.photo_url} alt="" style={{ width: 46, height: 46, borderRadius: 8, objectFit: 'cover' }} />
                     ) : (
                       <span style={{ width: 46, height: 46, display: 'grid', placeItems: 'center', borderRadius: 8, background: 'var(--parchment-dim)', fontSize: 20 }}>🍽</span>
                     )}
                     <b style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'var(--font-display)', fontSize: 14, fontWeight: 600, color: 'var(--charcoal)' }}>{m.title}</b>
-                    <span style={{ color: 'var(--tomato-deep)', fontSize: 20 }}>&gt;</span>
+                    <span aria-hidden="true" style={{ color: 'var(--tomato-deep)', fontSize: 20 }}>›</span>
                   </button>
-                  <button type="button" disabled={busy} style={ungroupButtonStyle}
+                  {editing && <button type="button" disabled={busy} style={ungroupButtonStyle}
                     aria-label={(nl ? 'Verwijder ' : 'Remove ') + m.title}
                     onClick={() => editGroup(() => supabase.from('recipes').update({ group_id: null }).eq('id', m.id).eq('group_id', group.id))}>
                     {nl ? 'Losmaken' : 'Unlink'}
-                  </button>
+                  </button>}
                 </div>
               ))}
             </div>
-            <button onClick={() => setShowAddPicker(true)} style={{ ...groupMemberButtonStyle, justifyContent: 'center', color: 'var(--tomato-deep)', fontWeight: 700, marginBottom: 14 }}>
+            {editing && <button onClick={() => setShowAddPicker(true)} style={{ ...groupMemberButtonStyle, justifyContent: 'center', color: 'var(--tomato-deep)', fontWeight: 700, marginBottom: 14 }}>
               {t('recipesView.addToGroupBtn')}
-            </button>
+            </button>}
             {error && <div role="alert" style={{ fontSize: 12.5, color: 'var(--tomato-deep)', marginBottom: 10 }}>{error}</div>}
-            <button onClick={handleUngroup} disabled={busy} style={{ ...ungroupButtonStyle, opacity: busy ? 0.6 : 1 }}>
+            {editing && <button onClick={handleUngroup} disabled={busy} style={{ ...ungroupButtonStyle, opacity: busy ? 0.6 : 1 }}>
               {busy ? t('recipesView.ungrouping') : t('recipesView.ungroupBtn')}
-            </button>
+            </button>}
           </>
         )}
       </section>
