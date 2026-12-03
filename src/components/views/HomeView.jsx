@@ -11,7 +11,7 @@ import { supabase } from '../../lib/supabase'
 import { useBackLayer } from '../../lib/useBackLayer'
 import './home-view.css'
 
-export default function HomeView({ recipes, cookStats, onSelectRecipe, onAddRecipe, onImportRecipe, onLogCook, onOpenStats, onOpenPlanner, isGuest, scope, demoMealGroups }) {
+export default function HomeView({ recipes, cookStats, onSelectRecipe, onAddRecipe, onCreateFridgeRecipe, onImportRecipe, onLogCook, onOpenStats, onOpenPlanner, isGuest, scope, demoMealGroups }) {
   const { t, lang } = useT()
   const [reportOpen, setReportOpen] = useState(false)
   const [toolsOpen, setToolsOpen] = useState(false)
@@ -28,7 +28,7 @@ export default function HomeView({ recipes, cookStats, onSelectRecipe, onAddReci
       <div className="recipe-home__landscape" aria-hidden="true"><i /><i /><i /></div>
       <section className="recipe-home__index recipe-home__notebook" aria-labelledby="recipe-index-title">
         <RecipeNotebook key={scope} recipes={recipes} cookStats={cookStats} scope={scope} demoMealGroups={demoMealGroups}
-          onSelectRecipe={onSelectRecipe} onOpenPlanner={onOpenPlanner} />
+          onSelectRecipe={onSelectRecipe} onOpenPlanner={onOpenPlanner} onCreateFridgeRecipe={onCreateFridgeRecipe} />
       </section>
       <button className="notebook-tools-trigger" type="button" onClick={() => setToolsOpen(true)} aria-label={lang === 'nl' ? 'Keukenopties' : 'Kitchen tools'}>⋯</button>
       {toolsOpen && createPortal(
@@ -103,7 +103,7 @@ function FeedbackSheet({ onClose }) {
       kind,
       message: message.trim(),
       page: 'home',
-      app_version: import.meta.env.VITE_APP_VERSION || null,
+      app_version: __APP_VERSION__,
       context: {
         path: window.location.pathname,
         viewport: { width: window.innerWidth, height: window.innerHeight },

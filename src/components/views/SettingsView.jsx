@@ -478,7 +478,7 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
         <StorageRow label={t('settings.instanceProject')} value={info.projectRef || t('settings.instanceUnknown')} />
         <StorageRow label={t('settings.instanceVersion')} value={'v' + __APP_VERSION__} />
         {info.buildDate && (
-          <StorageRow label={t('settings.instanceBuild')} value={info.buildDate.slice(0, 10)} />
+          <StorageRow label={t('settings.instanceBuild')} value={info.buildDate.replace('T', ' ').slice(0, 19) + ' UTC'} />
         )}
       </div>
 

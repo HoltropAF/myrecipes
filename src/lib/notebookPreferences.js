@@ -5,12 +5,13 @@ export function readNotebook(scope) {
     const saved = JSON.parse(localStorage.getItem('mr-notebook-v1:' + scope))
     return {
       heading: typeof saved?.heading === 'string' ? saved.heading : '',
+      foodItems: Array.isArray(saved?.foodItems) ? saved.foodItems.filter(item => typeof item?.id === 'string' && typeof item?.title === 'string').slice(0, MAX_FRIDGE_RECIPES) : [],
       recipeIds: Array.isArray(saved?.recipeIds)
         ? [...new Set(saved.recipeIds.filter(id => typeof id === 'string'))].slice(0, MAX_FRIDGE_RECIPES)
         : [],
     }
   } catch {
-    return { heading: '', recipeIds: [] }
+    return { heading: '', recipeIds: [], foodItems: [] }
   }
 }
 

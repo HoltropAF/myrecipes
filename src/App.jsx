@@ -135,6 +135,7 @@ import BottomNav from './components/BottomNav'
 import FloatingActionButton from './components/FloatingActionButton'
 import AllRecipesView from './components/views/AllRecipesView'
 import HomeView from './components/views/HomeView'
+import { MAX_FRIDGE_RECIPES, readNotebook, saveNotebook } from './lib/notebookPreferences'
 import NotebookSettings from './components/views/NotebookSettings'
 import UndoToast from './components/UndoToast'
 import PullToRefresh from './components/PullToRefresh'
@@ -171,6 +172,7 @@ function AppInner({ setLanguage }) {
   const [recipes, setRecipes] = useState(() => readCachedRecipes(session?.user?.id))
   const [cookCounts, setCookCounts] = useState({})
   const [showWizard, setShowWizard] = useState(false)
+  const [addToFridge, setAddToFridge] = useState(false)
   const [editingRecipe, setEditingRecipe] = useState(null)
   const [editInitialStep, setEditInitialStep] = useState(0)
   // True until the first fetch resolves. With a warm cache there is something
@@ -344,6 +346,7 @@ function AppInner({ setLanguage }) {
     setSelectedRecipe(null)
   }
   const closeWizard = () => {
+    setAddToFridge(false)
     setShowWizard(false)
     setEditingRecipe(null)
     setPrefillCategory(null)
@@ -652,13 +655,20 @@ function AppInner({ setLanguage }) {
           initialStep={editingRecipe ? editInitialStep : 0}
           prefillCategory={prefillCategory}
           onClose={closeWizard}
-          onSwitchToImport={() => {
+          onSwitchToImport={addToFridge ? null : () => {
             closeWizard()
             // Let the wizard's deferred history.back() run before the import
             // screen pushes its own history entry (same race as DecideCard).
             setTimeout(() => setShowImport(true), 0)
           }}
           onSaved={async (updated) => {
+            if (addToFridge && updated?.id && session?.user?.id) {
+              const scope = session.user.id
+              const { recipeIds, foodItems } = readNotebook(scope)
+              if (recipeIds.length + foodItems.length < MAX_FRIDGE_RECIPES) {
+                saveNotebook(scope, { recipeIds: [...new Set([...recipeIds, updated.id])] })
+              }
+            }
             closeWizard()
             // The row returned by .select().single() has no allergen_tags/diet
             // flags — those are merged in from recipe_computed_tags during
@@ -822,7 +832,7 @@ function AppInner({ setLanguage }) {
       )}
       <PullToRefresh onRefresh={loadRecipes} style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingTop: activeTab === 'home' ? 0 : 20, containerType: activeTab === 'home' ? 'size' : undefined }}>
         {activeTab === 'home' && (
-          <HomeView recipes={recipes} cookStats={cookCounts} onSelectRecipe={openRecipe} onAddRecipe={openWizard} onImportRecipe={() => setShowImport(true)} onLogCook={() => setShowQuickLog(true)} onOpenStats={() => navigateTab('stats')} onOpenPlanner={(recipe = null) => { setRecipeToPlan(recipe); navigateTab('mealprep') }} isGuest={isGuest} scope={isGuest ? 'guest' : session?.user?.id} demoMealGroups={isGuest ? guestMealGroups : null} />
+          <HomeView recipes={recipes} cookStats={cookCounts} onSelectRecipe={openRecipe} onAddRecipe={openWizard} onImportRecipe={() => setShowImport(true)} onLogCook={() => setShowQuickLog(true)} onCreateFridgeRecipe={isGuest ? undefined : () => { openWizard(); setAddToFridge(true) }} onOpenStats={() => navigateTab('stats')} onOpenPlanner={(recipe = null) => { setRecipeToPlan(recipe); navigateTab('mealprep') }} isGuest={isGuest} scope={isGuest ? 'guest' : session?.user?.id} demoMealGroups={isGuest ? guestMealGroups : null} />
         )}
         {activeTab === 'recipes' && (
           <AllRecipesView
