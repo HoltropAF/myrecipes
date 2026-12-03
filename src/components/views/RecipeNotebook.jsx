@@ -90,6 +90,9 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
           <span aria-hidden="true">4.</span><span>{nl ? 'Open volledige lijst' : 'Open full list'}</span><span aria-hidden="true">›</span>
         </button></li>}
       </ol> : <p className="notebook-fridge notebook-empty">{nl ? 'Nog niets gekoppeld' : 'Nothing linked yet'}</p>}
+      <div className="notebook-links">
+        <button type="button" onClick={() => setFridgeMode('choose')}>{nl ? '+ Recept toevoegen' : '+ Add recipe'}</button>
+      </div>
       <div className="notebook-section-heading notebook-almost-heading">
         <h3 className="notebook-label">{nl ? 'Bijna klaar' : 'Almost ready'}</h3>
         <NotebookEditButton label={nl ? 'Bijna klaar bewerken' : 'Edit almost ready'} onClick={() => setFridgeMode('almost')} />
@@ -102,9 +105,6 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
         </li>)}
       </ul> : <p className="notebook-fridge notebook-empty">{nl ? 'Nog geen recepten ingevuld.' : 'No recipes added yet.'}</p>}
       <div className="notebook-footer">
-        <div className="notebook-links">
-          <button type="button" onClick={() => setFridgeMode('choose')}>{nl ? '+ Recept toevoegen' : '+ Add recipe'}</button>
-        </div>
         <div className="notebook-art" aria-hidden="true"><img src={art} alt="" /></div>
       </div>
     </div>
