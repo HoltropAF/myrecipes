@@ -127,11 +127,16 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
   }
   const seenGroups = new Set()
   const sections = new Map()
+  const existingGroups = []
   for (const recipe of visibleRecipes) {
     const group = showGrouped && groupMap.get(recipe.group_id)
     if (group && seenGroups.has(group.id)) continue
     if (group) seenGroups.add(group.id)
     const members = group ? groupedMembers.get(group.id) || [] : []
+    if (mergeMode && group) {
+      existingGroups.push({ group, members })
+      continue
+    }
     const category = sortBy !== 'category' ? '' : group
       ? groupCategory(members)
       : recipe.category?.trim() || ''
@@ -272,12 +277,20 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
         <Empty>{query || activeFilterCount > 0 || activeCollection ? t('recipesView.noMatch') : t('recipesView.noRecipes')}</Empty>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {existingGroups.length > 0 && <section style={{ display: 'grid', gap: 10 }}>
+            <h2 style={{ margin: '8px 0 0', color: 'var(--tomato-deep)', fontFamily: 'var(--font-display)', fontSize: 17 }}>
+              {lang === 'nl' ? 'Al gegroepeerd' : 'Already grouped'}
+            </h2>
+            {existingGroups.map(({ group, members }) => (
+              <GroupCard key={group.id} group={group} members={members} showMembers onOpen={() => setOpenGroupId(group.id)} />
+            ))}
+          </section>}
           {displaySections.map(([category, items]) => <section key={category} style={{ display: 'grid', gap: 10 }}>
             {sortBy === 'category' && <h2 style={{ margin: '8px 0 0', color: 'var(--tomato-deep)', fontFamily: 'var(--font-display)', fontSize: 17 }}>
               {category || (lang === 'nl' ? 'Zonder categorie' : 'Uncategorized')}
             </h2>}
             {items.map(item => item.group ? (
-              <GroupCard key={item.group.id} group={item.group} members={item.members} showMembers={mergeMode}
+              <GroupCard key={item.group.id} group={item.group} members={item.members}
                 onOpen={() => setOpenGroupId(item.group.id)} />
             ) : (
               <RecipeCard key={item.recipe.id} recipe={item.recipe}
