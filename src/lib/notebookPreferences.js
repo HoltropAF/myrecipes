@@ -1,9 +1,15 @@
 export const MAX_FRIDGE_RECIPES = 6
+export const MAX_ALMOST_READY_RECIPES = 2
 
 export function readNotebook(scope) {
   try {
     const saved = JSON.parse(localStorage.getItem('mr-notebook-v1:' + scope))
     return {
+      almostReady: Array.isArray(saved?.almostReady) ? saved.almostReady
+        .filter(item => typeof item?.recipeId === 'string' && Array.isArray(item.missing))
+        .slice(0, MAX_ALMOST_READY_RECIPES)
+        .map(item => ({ recipeId: item.recipeId, missing: item.missing.filter(value => typeof value === 'string' && value.trim()).slice(0, 2) }))
+        .filter(item => item.missing.length) : [],
       ingredients: typeof saved?.ingredients === 'string' ? saved.ingredients : '',
       heading: typeof saved?.heading === 'string' ? saved.heading : '',
       foodItems: Array.isArray(saved?.foodItems) ? saved.foodItems.filter(item => typeof item?.id === 'string' && typeof item?.title === 'string').slice(0, MAX_FRIDGE_RECIPES) : [],
@@ -12,7 +18,7 @@ export function readNotebook(scope) {
         : [],
     }
   } catch {
-    return { heading: '', ingredients: '', recipeIds: [], foodItems: [] }
+    return { heading: '', ingredients: '', recipeIds: [], foodItems: [], almostReady: [] }
   }
 }
 

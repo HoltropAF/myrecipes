@@ -195,25 +195,18 @@
   text-align: left;
   padding: 7px 3px 0;
 }
-.notebook-footer {
-  display: grid;
-  position: relative;
-  flex: 1;
-  grid-template-columns: minmax(0, 1fr) min(55%, 185px);
-  align-items: start;
-  min-height: 56px;
-}
+.notebook-footer { position: relative; flex: 1; min-height: 84px; }
 .notebook-links {
   display: grid;
-  justify-items: start;
+  justify-items: end;
   color: var(--notebook-ink);
   font: 700 13px/18px var(--notebook-hand);
 }
 .notebook-links button { min-height: var(--notebook-rule); padding: 7px 3px 0; text-align: left; }
 .notebook-art {
   position: absolute;
-  inset: 5px -8px 12px auto;
-  width: min(55%, 185px);
+  inset: var(--notebook-rule) -8px 12px auto;
+  width: min(100%, 185px);
   pointer-events: none;
 }
 .notebook-art img {
@@ -223,19 +216,21 @@
   object-position: right bottom;
   transform: rotate(-4deg);
 }
-.notebook-almost-heading {
-  margin-top: var(--notebook-rule);
+.notebook-section-heading {
   display: flex;
-  justify-content: space-between;
   align-items: flex-start;
-  gap: 5px;
+  height: var(--notebook-rule);
 }
-.notebook-almost-heading button {
-  min-height: 28px;
-  padding: 5px 3px 0;
+.notebook-section-heading .notebook-edit {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: var(--notebook-rule);
+  padding: 5px 0 0;
   color: var(--notebook-ink);
-  font: 400 12px/18px var(--notebook-hand);
+  opacity: .8;
 }
+.notebook-almost-heading { margin-top: var(--notebook-rule); }
 .notebook-almost { list-style: none; margin: 0; padding: 0; color: var(--notebook-ink); }
 .notebook-almost button {
   display: grid;
@@ -254,17 +249,25 @@
   white-space: nowrap;
 }
 .notebook-almost small { color: var(--charcoal-soft); font-size: 11px; }
-.notebook-dialog textarea {
-  display: block;
+.notebook-almost-slot { margin: 0 0 12px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.notebook-almost-slot label { display: block; margin-top: 6px; font-size: 13px; }
+.notebook-almost-slot select {
   width: 100%;
-  margin-top: 6px;
-  padding: 8px;
+  min-height: 42px;
+  padding: 6px;
   border: 1px solid var(--line);
   border-radius: 7px;
-  background: var(--parchment);
+  background: var(--card);
   color: var(--charcoal);
   font: inherit;
-  resize: vertical;
+}
+.notebook-almost-slot button {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tomato-deep);
+  cursor: pointer;
 }
 .home-tools { max-height: 85dvh; overflow-y: auto; }
 .notebook-dialog {
