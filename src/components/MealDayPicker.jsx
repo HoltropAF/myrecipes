@@ -6,10 +6,10 @@ import { useT } from '../lib/i18n'
 
 const keyFor = day => `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
 
-export default function MealDayPicker({ recipe, days, assignedDate, initialDate, saving, onChoose, onClose, error }) {
+export default function MealDayPicker({ recipe, days, assignedDate, initialDate, includeInitialDate = false, saving, onChoose, onClose, error }) {
   const { lang } = useT()
   const nl = lang === 'nl'
-  const [selected, setSelected] = useState(() => new Set(assignmentDates(assignedDate || initialDate)))
+  const [selected, setSelected] = useState(() => new Set(includeInitialDate ? [...assignmentDates(assignedDate), initialDate] : assignmentDates(assignedDate || initialDate)))
   const dates = [...selected].sort()
   return <div onMouseDown={event => event.target === event.currentTarget && !saving && onClose()} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(42,36,32,.58)', display: 'flex', alignItems: 'flex-end' }}>
     <section role="dialog" aria-modal="true" aria-labelledby="meal-days-title" style={{ width: '100%', maxHeight: '85dvh', overflowY: 'auto', padding: '18px 20px 0', borderRadius: '18px 18px 0 0', background: 'var(--card)' }}>

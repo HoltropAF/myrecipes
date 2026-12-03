@@ -183,6 +183,13 @@ function AppInner({ setLanguage }) {
   const [activeTab, setActiveTab] = useState(readLastAppTab)
   const [unitSystem, setUnitSystem] = useState('metric')
   const [showQuickLog, setShowQuickLog] = useState(false)
+  const [recipeToPlan, setRecipeToPlan] = useState(null)
+  const [guestMealGroups, setGuestMealGroups] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('mr-guest-meal-groups'))
+      return Array.isArray(saved) && saved.length ? [...saved, ...DEMO_MEAL_GROUPS.filter(group => !saved.some(item => item.name === group.name))] : DEMO_MEAL_GROUPS
+    } catch { return DEMO_MEAL_GROUPS }
+  })
   const [showImport, setShowImport] = useState(false)
   const [theme, setTheme] = useState('auto') // 'light' | 'dark' | 'auto'
   const [palette, setPalette] = useState(() => {
@@ -815,7 +822,7 @@ function AppInner({ setLanguage }) {
       )}
       <PullToRefresh onRefresh={loadRecipes} style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingTop: activeTab === 'home' ? 0 : 20, containerType: activeTab === 'home' ? 'size' : undefined }}>
         {activeTab === 'home' && (
-          <HomeView recipes={recipes} cookStats={cookCounts} onSelectRecipe={openRecipe} onAddRecipe={openWizard} onImportRecipe={() => setShowImport(true)} onLogCook={() => setShowQuickLog(true)} onOpenStats={() => navigateTab('stats')} onOpenPlanner={() => navigateTab('mealprep')} isGuest={isGuest} scope={isGuest ? 'guest' : session?.user?.id} demoMealGroups={isGuest ? DEMO_MEAL_GROUPS : null} />
+          <HomeView recipes={recipes} cookStats={cookCounts} onSelectRecipe={openRecipe} onAddRecipe={openWizard} onImportRecipe={() => setShowImport(true)} onLogCook={() => setShowQuickLog(true)} onOpenStats={() => navigateTab('stats')} onOpenPlanner={(recipe = null) => { setRecipeToPlan(recipe); navigateTab('mealprep') }} isGuest={isGuest} scope={isGuest ? 'guest' : session?.user?.id} demoMealGroups={isGuest ? guestMealGroups : null} />
         )}
         {activeTab === 'recipes' && (
           <AllRecipesView
@@ -853,10 +860,16 @@ function AppInner({ setLanguage }) {
         {activeTab === 'mealprep' && (
           <LazyScreen>
             <MealPrepView
+              initialRecipe={recipeToPlan}
+              onInitialRecipeOpened={() => setRecipeToPlan(null)}
+              onGuestMealGroupsChanged={groups => {
+                setGuestMealGroups(groups)
+                try { localStorage.setItem('mr-guest-meal-groups', JSON.stringify(groups)) } catch { /* unavailable storage */ }
+              }}
               recipes={recipes}
               onSelectRecipe={openRecipe}
               isGuest={isGuest}
-              demoMealGroups={isGuest ? DEMO_MEAL_GROUPS : null}
+              demoMealGroups={isGuest ? guestMealGroups : null}
               demoShoppingRecipeIds={isGuest ? [...new Set(DEMO_SHOPPING_LIST.map(item => item.recipe_id).filter(Boolean))] : []}
               cookStats={cookCounts}
               collections={isGuest ? [] : collections}

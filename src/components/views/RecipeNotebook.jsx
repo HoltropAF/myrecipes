@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../lib/i18n'
 import { dateKey, isPlannerWeek, mealOnDay, readAssignments, readDayNotes, startOfWeek, weekName } from '../../lib/mealAssignments'
 import { MAX_FRIDGE_RECIPES, readNotebook, saveNotebook } from '../../lib/notebookPreferences'
 import { recipeArt } from '../../lib/recipeArt'
-import { suggestForNow } from '../../lib/suggest'
+import { shufflePick, suggestForNow } from '../../lib/suggest'
 import { supabase } from '../../lib/supabase'
 
 const illustrations = import.meta.glob('../../assets/notebook/*.png', { eager: true, import: 'default' })
@@ -13,6 +13,7 @@ export default function RecipeNotebook({ recipes, cookStats, scope, demoMealGrou
   const nl = lang === 'nl'
   const [linkedIds, setLinkedIds] = useState(() => readNotebook(scope).recipeIds)
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [dinnerOpen, setDinnerOpen] = useState(false)
   const [plannedGroup, setPlannedGroup] = useState(null)
   const now = new Date()
   const today = dateKey(now)
@@ -31,13 +32,12 @@ export default function RecipeNotebook({ recipes, cookStats, scope, demoMealGrou
   }, [scope, week, demoMealGroups])
 
   const group = demoMealGroups?.find(item => item.name === week && isPlannerWeek(item)) || plannedGroup
-  const suggestions = useMemo(() => suggestForNow(recipes, cookStats), [recipes, cookStats])
   const planNote = readDayNotes(group?.notes)[today]
   const assignments = group?.name === week ? readAssignments(group.notes) : {}
   const planned = Object.keys(assignments)
     .map(id => ({ recipe: recipes.find(recipe => recipe.id === id), meal: mealOnDay(assignments, id, today) }))
     .filter(item => item.recipe && item.meal)
-  const tonight = (planned.find(item => !item.meal.leftover) || planned[0])?.recipe || (!planNote && suggestions?.recipe)
+  const tonight = (planned.find(item => !item.meal.leftover) || planned[0])?.recipe
   const fridge = linkedIds.map(id => recipes.find(recipe => recipe.id === id)).filter(Boolean)
   const heading = readNotebook(scope).heading || (nl ? 'In de koelkast' : 'In the fridge')
   const art = illustrations['../../assets/notebook/' + recipeArt(tonight) + '.png']
@@ -53,25 +53,61 @@ export default function RecipeNotebook({ recipes, cookStats, scope, demoMealGrou
     <h1 className="notebook-title" id="recipe-index-title">{t('home.indexTitle', 'Recipe index')}</h1>
     <div className="notebook-content">
       <h3 className="notebook-label">{nl ? 'Vanavond' : 'Tonight'}</h3>
-      <button className="notebook-tonight" type="button" onClick={() => tonight ? onSelectRecipe(tonight) : onOpenPlanner()}>
-        <span>{tonight?.title || planNote || (nl ? 'Plan een recept' : 'Plan a recipe')}</span><span aria-hidden="true">›</span>
+      <button className="notebook-tonight" type="button" onClick={() => { if (tonight) onSelectRecipe(tonight); else if (planNote) onOpenPlanner(); else setDinnerOpen(true) }}>
+        <span>{tonight?.title || planNote || (nl ? 'Kies iets om te koken' : 'Pick something to cook')}</span><span aria-hidden="true">›</span>
       </button>
       <h3 className="notebook-label notebook-fridge-heading">{heading}</h3>
-      <ol className="notebook-fridge" role="list">
+      {fridge.length ? <ol className="notebook-fridge" role="list">
         {fridge.map((recipe, index) => <li key={recipe.id}>
           <button type="button" onClick={() => onSelectRecipe(recipe)}>
             <span aria-hidden="true">{index + 1}.</span><span>{recipe.title}</span><span aria-hidden="true">›</span>
           </button>
         </li>)}
-      </ol>
+      </ol> : <p className="notebook-fridge notebook-empty">{nl ? 'Nog niets gekoppeld' : 'Nothing linked yet'}</p>}
       <div className="notebook-links">
         <button type="button" onClick={onOpenTools}>{nl ? 'Keukenopties' : 'Kitchen tools'}</button>
         <button type="button" onClick={() => setPickerOpen(true)}>{nl ? '+ Recept koppelen' : '+ Link a recipe'}</button>
       </div>
     </div>
     <div className="notebook-art" aria-hidden="true"><img src={art} alt="" /></div>
+    {dinnerOpen && <DinnerPicker recipes={recipes} cookStats={cookStats} onChoose={onOpenPlanner} onClose={() => setDinnerOpen(false)} nl={nl} />}
     {pickerOpen && <FridgePicker recipes={recipes} selected={fridge.map(recipe => recipe.id)} onSave={saveLinks} onClose={() => setPickerOpen(false)} nl={nl} />}
   </>
+}
+
+function DinnerPicker({ recipes, cookStats, onChoose, onClose, nl }) {
+  const dialog = useRef(null)
+  const [pick, setPick] = useState(null)
+  const [tried, setTried] = useState(false)
+  useEffect(() => { dialog.current.showModal() }, [])
+
+  function choose(mode) {
+    let candidate
+    if (mode === 'quick') {
+      candidate = suggestForNow(recipes.filter(recipe => recipe.total_minutes > 0 && recipe.total_minutes <= 30), cookStats)?.recipe
+    } else if (mode === 'comfort') {
+      const favorites = recipes.filter(recipe => (cookStats[recipe.id]?.up || 0) > (cookStats[recipe.id]?.down || 0))
+      candidate = suggestForNow(favorites.length ? favorites : recipes, cookStats)?.recipe
+    } else {
+      candidate = shufflePick(recipes, { exclude: pick?.id }).recipe
+    }
+    setPick(candidate || null)
+    setTried(true)
+  }
+
+  return <dialog ref={dialog} onClose={onClose} className="notebook-dialog" aria-labelledby="dinner-picker-title">
+    <h2 id="dinner-picker-title">{nl ? 'Waar heb je zin in?' : 'What feels good today?'}</h2>
+    <div className="notebook-dinner-choices">
+      <button type="button" onClick={() => choose('quick')}>{nl ? 'Snel' : 'Quick'}</button>
+      <button type="button" onClick={() => choose('comfort')}>Comfort</button>
+      <button type="button" onClick={() => choose('surprise')}>{nl ? 'Verras me' : 'Surprise me'}</button>
+    </div>
+    <p role="status">{pick?.title || (tried && (nl ? 'Geen passend recept gevonden.' : 'No matching recipe found.'))}</p>
+    <div className="notebook-dialog-actions">
+      <button type="button" onClick={() => dialog.current.close()}>{nl ? 'Sluiten' : 'Close'}</button>
+      {pick && <button type="button" onClick={() => onChoose(pick)}>{nl ? 'Plan voor vanavond' : 'Plan for tonight'}</button>}
+    </div>
+  </dialog>
 }
 
 function FridgePicker({ recipes, selected, onSave, onClose, nl }) {
