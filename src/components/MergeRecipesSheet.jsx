@@ -10,7 +10,7 @@ import { useT } from '../lib/i18n'
 //    tagged with a shared recipe_groups row so the list can optionally
 //    collapse them into one card. Unlinking just clears group_id again.
 export default function MergeRecipesSheet({ recipes, onClose, onMerged }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [mode, setMode] = useState('link')
   const [baseId, setBaseId] = useState(recipes[0]?.id)
   const [combinedName, setCombinedName] = useState(recipes[0]?.title || '')
@@ -84,8 +84,8 @@ export default function MergeRecipesSheet({ recipes, onClose, onMerged }) {
         </div>
 
         <div style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
-          <ModeButton active={mode === 'merge'} onClick={() => setMode('merge')}>{t('mergeRecipes.modeMerge')}</ModeButton>
-          <ModeButton active={mode === 'link'} onClick={() => setMode('link')}>{t('mergeRecipes.modeLink')}</ModeButton>
+          <ModeButton active={mode === 'link'} onClick={() => setMode('link')}>{lang === 'nl' ? 'Groep maken' : 'Create group'}</ModeButton>
+          <ModeButton active={mode === 'merge'} onClick={() => setMode('merge')}>{lang === 'nl' ? 'Samenvoegen als varianten' : 'Merge into variants'}</ModeButton>
         </div>
         <p style={hintStyle}>{mode === 'merge' ? t('mergeRecipes.description') : t('mergeRecipes.linkDescription')}</p>
 

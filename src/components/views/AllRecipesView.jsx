@@ -54,7 +54,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
       return next
     })
   }
-  const mergeSelectedRecipes = recipes.filter(r => mergeSelectedIds.has(r.id))
+  const mergeSelectedRecipes = recipes.filter(r => !r.group_id && mergeSelectedIds.has(r.id))
 
   const allTags = useMemo(
     () => [...new Set(recipes.flatMap(r => Array.isArray(r.tags) ? r.tags : []))].sort(),
@@ -116,25 +116,34 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
     ? filtered.filter(r => (collectionRecipeMap[activeCollection] || new Set()).has(r.id))
     : filtered
 
-  // Grouping is purely a display arrangement — recipes are always fully
-  // independent rows; this just clusters ones sharing a group_id into one
-  // card. Skipped while merge-mode's own selection UI is active.
-  const showGrouped = groupedView && !mergeMode
-  const displayItems = useMemo(() => {
-    if (!showGrouped) return visibleRecipes.map(r => ({ type: 'recipe', recipe: r }))
-    const groupMap = new Map(recipeGroups.map(g => [g.id, g]))
-    const seenGroups = new Set()
-    const items = []
-    for (const r of visibleRecipes) {
-      const group = r.group_id && groupMap.get(r.group_id)
-      if (!group) { items.push({ type: 'recipe', recipe: r }); continue }
-      if (seenGroups.has(group.id)) continue
-      seenGroups.add(group.id)
-      items.push({ type: 'group', group, members: visibleRecipes.filter(x => x.group_id === group.id) })
-    }
-    return items
-  }, [visibleRecipes, showGrouped, recipeGroups])
-  const openGroup = openGroupId ? displayItems.find(item => item.type === 'group' && item.group.id === openGroupId) : null
+  const showGrouped = groupedView || sortBy === 'category' || mergeMode
+  const groupMap = new Map(recipeGroups.map(group => [group.id, group]))
+  const groupedMembers = new Map()
+  for (const recipe of recipes) {
+    if (!recipe.group_id) continue
+    const members = groupedMembers.get(recipe.group_id) || []
+    members.push(recipe)
+    groupedMembers.set(recipe.group_id, members)
+  }
+  const seenGroups = new Set()
+  const sections = new Map()
+  for (const recipe of visibleRecipes) {
+    const group = showGrouped && groupMap.get(recipe.group_id)
+    if (group && seenGroups.has(group.id)) continue
+    if (group) seenGroups.add(group.id)
+    const members = group ? groupedMembers.get(group.id) || [] : []
+    const category = sortBy !== 'category' ? '' : group
+      ? groupCategory(members)
+      : recipe.category?.trim() || ''
+    const items = sections.get(category) || []
+    items.push(group ? { group, members } : { recipe })
+    sections.set(category, items)
+  }
+  const displaySections = [...sections].sort(([first], [second]) =>
+    Number(!first) - Number(!second) || first.localeCompare(second)
+  )
+  const activeGroup = groupMap.get(openGroupId)
+  const openGroup = activeGroup ? { group: activeGroup, members: groupedMembers.get(openGroupId) || [] } : null
 
   const translatedMealTypes = MEAL_TYPES.map(m => ({ ...m, label: t(`mealTypes.${m.key}`) }))
   const translatedDietTags = DIET_TAGS.map(d => ({ ...d, label: t(`diet.${d.key}`) }))
@@ -263,32 +272,39 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
         <Empty>{query || activeFilterCount > 0 || activeCollection ? t('recipesView.noMatch') : t('recipesView.noRecipes')}</Empty>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {displayItems.map(item => item.type === 'group' ? (
-            <GroupCard key={`group-${item.group.id}`} group={item.group} members={item.members} onOpen={() => setOpenGroupId(item.group.id)} />
-          ) : (
-            <RecipeCard
-              key={item.recipe.id} recipe={item.recipe}
-              onClick={() => mergeMode ? toggleMergeSelected(item.recipe.id) : onSelect(item.recipe)}
-              highlightIngredient={searchMode === 'ingredient' ? query : null}
-              compactMode={compactMode} cookStat={cookCounts[item.recipe.id]}
-              mergeMode={mergeMode} mergeSelected={mergeSelectedIds.has(item.recipe.id)}
-            />
-          ))}
+          {displaySections.map(([category, items]) => <section key={category} style={{ display: 'grid', gap: 10 }}>
+            {sortBy === 'category' && <h2 style={{ margin: '8px 0 0', color: 'var(--tomato-deep)', fontFamily: 'var(--font-display)', fontSize: 17 }}>
+              {category || (lang === 'nl' ? 'Zonder categorie' : 'Uncategorized')}
+            </h2>}
+            {items.map(item => item.group ? (
+              <GroupCard key={item.group.id} group={item.group} members={item.members}
+                onOpen={() => setOpenGroupId(item.group.id)} />
+            ) : (
+              <RecipeCard key={item.recipe.id} recipe={item.recipe}
+                onClick={() => {
+                  if (!mergeMode) onSelect(item.recipe)
+                  else if (!item.recipe.group_id) toggleMergeSelected(item.recipe.id)
+                }}
+                highlightIngredient={searchMode === 'ingredient' ? query : null}
+                compactMode={compactMode} cookStat={cookCounts[item.recipe.id]}
+                mergeMode={mergeMode} mergeSelected={mergeSelectedIds.has(item.recipe.id)} />
+            ))}
+          </section>)}
         </div>
       )}
 
       {mergeMode && (
         <div role="group" aria-label={lang === 'nl' ? 'Receptselectie' : 'Recipe selection'} style={selectionBarStyle}>
           <div role="status" style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--charcoal-soft)', marginBottom: 8 }}>
-            {mergeSelectedIds.size < 2
+            {mergeSelectedRecipes.length < 2
               ? (lang === 'nl' ? 'Selecteer minstens 2 recepten' : 'Select at least 2 recipes')
-              : (lang === 'nl' ? `${mergeSelectedIds.size} recepten geselecteerd` : `${mergeSelectedIds.size} recipes selected`)}
+              : (lang === 'nl' ? `${mergeSelectedRecipes.length} recepten geselecteerd` : `${mergeSelectedRecipes.length} recipes selected`)}
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={toggleMergeMode} style={selectionCancelStyle}>{t('recipesView.cancelMerge')}</button>
-            <button type="button" disabled={mergeSelectedIds.size < 2} onClick={() => setShowMergeSheet(true)}
-              style={{ ...selectionConfirmStyle, opacity: mergeSelectedIds.size < 2 ? 0.5 : 1, cursor: mergeSelectedIds.size < 2 ? 'default' : 'pointer' }}>
-              {lang === 'nl' ? 'Groeperen / samenvoegen' : 'Group or merge'} ({mergeSelectedIds.size})
+            <button type="button" disabled={mergeSelectedRecipes.length < 2} onClick={() => setShowMergeSheet(true)}
+              style={{ ...selectionConfirmStyle, opacity: mergeSelectedRecipes.length < 2 ? 0.5 : 1, cursor: mergeSelectedRecipes.length < 2 ? 'default' : 'pointer' }}>
+              {lang === 'nl' ? 'Groeperen / samenvoegen' : 'Group or merge'} ({mergeSelectedRecipes.length})
             </button>
           </div>
         </div>
@@ -495,27 +511,53 @@ function GroupCard({ group, members, onOpen }) {
   )
 }
 
+function groupCategory(members) {
+  const counts = new Map()
+  for (const recipe of members) {
+    const category = recipe.category?.trim()
+    if (category) counts.set(category, (counts.get(category) || 0) + 1)
+  }
+  return [...counts].sort(([first, countFirst], [second, countSecond]) =>
+    countSecond - countFirst || first.localeCompare(second)
+  )[0]?.[0] || ''
+}
+
 function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRecipe, onUngrouped, onMembersAdded }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [showAddPicker, setShowAddPicker] = useState(false)
   const [addQuery, setAddQuery] = useState('')
   const [addSelectedIds, setAddSelectedIds] = useState(new Set())
 
-  const memberIds = new Set(members.map(m => m.id))
+  const nl = lang === 'nl'
+  const [name, setName] = useState(group.name)
   const addCandidates = allRecipes
-    .filter(r => !memberIds.has(r.id))
+    .filter(r => !r.group_id)
     .filter(r => !addQuery.trim() || r.title.toLowerCase().includes(addQuery.trim().toLowerCase()))
     .slice(0, 60)
+
+  async function editGroup(change) {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const { error: editError } = await change()
+      if (editError) throw editError
+      await onMembersAdded?.()
+    } catch (issue) {
+      setError(issue.message || (nl ? 'Wijziging opslaan is niet gelukt.' : 'Could not save your change.'))
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const handleUngroup = async () => {
     setBusy(true)
     setError('')
     try {
-      const { error: updateError } = await supabase.from('recipes').update({ group_id: null }).in('id', members.map(m => m.id))
-      if (updateError) throw updateError
-      await supabase.from('recipe_groups').delete().eq('id', group.id)
+      const { error: deleteError } = await supabase.from('recipe_groups').delete().eq('id', group.id)
+      if (deleteError) throw deleteError
       await onUngrouped?.()
     } catch (err) {
       setError(err.message || t('recipesView.ungroupError'))
@@ -536,7 +578,7 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
     setBusy(true)
     setError('')
     try {
-      const { error: updateError } = await supabase.from('recipes').update({ group_id: group.id }).in('id', [...addSelectedIds])
+      const { error: updateError } = await supabase.from('recipes').update({ group_id: group.id }).in('id', [...addSelectedIds]).is('group_id', null)
       if (updateError) throw updateError
       setShowAddPicker(false)
       setAddQuery('')
@@ -557,6 +599,13 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
           <button onClick={onClose} aria-label={t('recipesView.closeFilters')} style={iconButtonStyle}><CloseIcon /></button>
         </div>
 
+        {!showAddPicker && <form onSubmit={event => {
+          event.preventDefault()
+          if (name.trim()) editGroup(() => supabase.from('recipe_groups').update({ name: name.trim() }).eq('id', group.id))
+        }} style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+          <input aria-label={nl ? 'Groepsnaam' : 'Group name'} value={name} onChange={event => setName(event.target.value)} style={groupSearchInputStyle} />
+          <button type="submit" disabled={busy || !name.trim() || name.trim() === group.name} style={confirmAddButtonStyle}>{nl ? 'Opslaan' : 'Save name'}</button>
+        </form>}
         {showAddPicker ? (
           <>
             <input aria-label={t('recipesView.addToGroupSearch')}
@@ -595,15 +644,22 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
           <>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
               {members.map(m => (
-                <button key={m.id} onClick={() => onOpenRecipe(m)} style={groupMemberButtonStyle}>
-                  {m.photo_url ? (
-                    <img src={m.photo_url} alt="" style={{ width: 46, height: 46, borderRadius: 8, objectFit: 'cover' }} />
-                  ) : (
-                    <span style={{ width: 46, height: 46, display: 'grid', placeItems: 'center', borderRadius: 8, background: 'var(--parchment-dim)', fontSize: 20 }}>🍽</span>
-                  )}
-                  <b style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'var(--font-display)', fontSize: 14, fontWeight: 600, color: 'var(--charcoal)' }}>{m.title}</b>
-                  <span style={{ color: 'var(--tomato-deep)', fontSize: 20 }}>&gt;</span>
-                </button>
+                <div key={m.id} style={{ display: 'flex', gap: 6 }}>
+                  <button onClick={() => onOpenRecipe(m)} style={{ ...groupMemberButtonStyle, flex: 1, minWidth: 0 }}>
+                    {m.photo_url ? (
+                      <img src={m.photo_url} alt="" style={{ width: 46, height: 46, borderRadius: 8, objectFit: 'cover' }} />
+                    ) : (
+                      <span style={{ width: 46, height: 46, display: 'grid', placeItems: 'center', borderRadius: 8, background: 'var(--parchment-dim)', fontSize: 20 }}>🍽</span>
+                    )}
+                    <b style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'var(--font-display)', fontSize: 14, fontWeight: 600, color: 'var(--charcoal)' }}>{m.title}</b>
+                    <span style={{ color: 'var(--tomato-deep)', fontSize: 20 }}>&gt;</span>
+                  </button>
+                  <button type="button" disabled={busy} style={ungroupButtonStyle}
+                    aria-label={(nl ? 'Verwijder ' : 'Remove ') + m.title}
+                    onClick={() => editGroup(() => supabase.from('recipes').update({ group_id: null }).eq('id', m.id).eq('group_id', group.id))}>
+                    {nl ? 'Losmaken' : 'Unlink'}
+                  </button>
+                </div>
               ))}
             </div>
             <button onClick={() => setShowAddPicker(true)} style={{ ...groupMemberButtonStyle, justifyContent: 'center', color: 'var(--tomato-deep)', fontWeight: 700, marginBottom: 14 }}>

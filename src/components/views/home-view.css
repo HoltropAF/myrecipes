@@ -110,7 +110,7 @@
   flex: 1;
   min-height: 0;
   margin-top: clamp(18px, 8cqh, 52px);
-  padding: var(--notebook-top) 17px 0 39px;
+  padding: calc(var(--notebook-top) + var(--notebook-rule)) 17px 0 39px;
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -195,7 +195,7 @@
   text-align: left;
   padding: 7px 3px 0;
 }
-.notebook-footer { position: relative; flex: 1; min-height: 84px; }
+.notebook-footer { position: relative; flex: 1; min-height: 56px; }
 .notebook-links {
   display: grid;
   justify-items: end;
