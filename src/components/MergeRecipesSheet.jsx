@@ -9,7 +9,7 @@ import { useT } from '../lib/i18n'
 //  - link: reversible. Every recipe stays exactly as it is; they're just
 //    tagged with a shared recipe_groups row so the list can optionally
 //    collapse them into one card. Unlinking just clears group_id again.
-export default function MergeRecipesSheet({ recipes, existingGroups = [], onClose, onMerged }) {
+export default function MergeRecipesSheet({ recipes, existingGroups = [], targetGroup, onClose, onMerged }) {
   const { t, lang } = useT()
   const [mode, setMode] = useState('link')
   const [baseId, setBaseId] = useState(recipes[0]?.id)
@@ -20,7 +20,7 @@ export default function MergeRecipesSheet({ recipes, existingGroups = [], onClos
 
   const base = recipes.find(r => r.id === baseId)
   const others = recipes.filter(r => r.id !== baseId)
-  const canConfirm = combinedName.trim().length > 0 && !saving
+  const canConfirm = (targetGroup ? recipes.length > 0 : combinedName.trim().length > 0) && !saving
 
   const handleMerge = async () => {
     if (!base) return
@@ -45,6 +45,16 @@ export default function MergeRecipesSheet({ recipes, existingGroups = [], onClos
   }
 
   const handleLink = async () => {
+    if (targetGroup) {
+      const { data, error: linkError } = await supabase.from('recipes')
+        .update({ group_id: targetGroup.id }).in('id', recipes.map(recipe => recipe.id))
+        .is('group_id', null).select('id')
+      if (linkError) throw linkError
+      if (data.length !== recipes.length) {
+        throw new Error(lang === 'nl' ? 'De selectie is gewijzigd. Open de lijst opnieuw om de groepen bij te werken.' : 'The selection changed. Reopen the list to refresh the groups.')
+      }
+      return
+    }
     const { data: userData } = await supabase.auth.getUser()
     const user_id = userData?.user?.id
     if (!user_id) throw new Error('Not signed in')
@@ -64,7 +74,7 @@ export default function MergeRecipesSheet({ recipes, existingGroups = [], onClos
     setSaving(true)
     setError('')
     try {
-      if (mode === 'merge') await handleMerge()
+      if (!targetGroup && mode === 'merge') await handleMerge()
       else await handleLink()
       await onMerged?.()
     } catch (err) {
@@ -78,16 +88,18 @@ export default function MergeRecipesSheet({ recipes, existingGroups = [], onClos
       <section style={sheetStyle} role="dialog" aria-modal="true" aria-labelledby="merge-recipes-title">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
           <h2 id="merge-recipes-title" style={{ margin: 0, flex: 1, fontFamily: 'var(--font-display)', fontSize: 20, color: 'var(--tomato-deep)' }}>
-            {t('mergeRecipes.title')}
+            {targetGroup ? (lang === 'nl' ? 'Koppelen aan ' : 'Link to ') + targetGroup.name : t('mergeRecipes.title')}
           </h2>
           <button onClick={onClose} aria-label={t('mergeRecipes.close')} style={closeButtonStyle}>×</button>
         </div>
 
+        {!targetGroup && <>
         <div style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
           <ModeButton active={mode === 'link'} onClick={() => setMode('link')}>{lang === 'nl' ? 'Groep maken' : 'Create group'}</ModeButton>
           <ModeButton active={mode === 'merge'} onClick={() => setMode('merge')}>{lang === 'nl' ? 'Samenvoegen als varianten' : 'Merge into variants'}</ModeButton>
         </div>
         <p style={hintStyle}>{mode === 'merge' ? t('mergeRecipes.description') : t('mergeRecipes.linkDescription')}</p>
+        </>}
         {existingGroups.length > 0 && <details style={{ marginBottom: 14, color: 'var(--charcoal)' }}>
           <summary style={{ cursor: 'pointer', color: 'var(--tomato-deep)' }}>
             {lang === 'nl' ? 'Al gekoppelde recepten' : 'Already linked recipes'}
@@ -100,6 +112,7 @@ export default function MergeRecipesSheet({ recipes, existingGroups = [], onClos
           </section>)}
         </details>}
 
+        {!targetGroup &&
         <label style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 16 }}>
           <span style={labelTextStyle}>{mode === 'merge' ? t('mergeRecipes.nameLabel') : t('mergeRecipes.groupNameLabel')}</span>
           <input
@@ -107,9 +120,9 @@ export default function MergeRecipesSheet({ recipes, existingGroups = [], onClos
             placeholder={t('mergeRecipes.namePlaceholder')}
             style={inputStyle}
           />
-        </label>
+        </label>}
 
-        {mode === 'merge' ? (
+        {!targetGroup && mode === 'merge' ? (
           <>
             <div style={{ ...labelTextStyle, marginBottom: 8 }}>{t('mergeRecipes.pickBase')}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 8 }}>
@@ -157,7 +170,8 @@ export default function MergeRecipesSheet({ recipes, existingGroups = [], onClos
         <button onClick={handleConfirm} disabled={!canConfirm} style={{ ...confirmButtonStyle, opacity: canConfirm ? 1 : 0.5, cursor: canConfirm ? 'pointer' : 'default' }}>
           {saving
             ? t('mergeRecipes.merging')
-            : mode === 'merge' ? t('mergeRecipes.confirmBtn')(recipes.length) : t('mergeRecipes.confirmLinkBtn')(recipes.length)}
+            : targetGroup ? (lang === 'nl' ? 'Koppelen' : 'Link recipes')
+              : mode === 'merge' ? t('mergeRecipes.confirmBtn')(recipes.length) : t('mergeRecipes.confirmLinkBtn')(recipes.length)}
         </button>
       </section>
     </div>

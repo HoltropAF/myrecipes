@@ -36,6 +36,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
   const [showFilters, setShowFilters] = useState(false)
   const [wishlistOnly, setWishlistOnly] = useState(false)
   const [activeCollection, setActiveCollection] = useState(null)
+  const [targetGroupId, setTargetGroupId] = useState(null)
   const [mergeSelectedIds, setMergeSelectedIds] = useState(new Set())
   const [showMergeSheet, setShowMergeSheet] = useState(false)
   const [openGroupId, setOpenGroupId] = useState(null)
@@ -44,6 +45,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
   useBackLayer(!!openGroupId, () => setOpenGroupId(null), 'group-members')
 
   const toggleMergeMode = () => {
+    setTargetGroupId(null)
     onMergeModeChange?.(!mergeMode)
     setMergeSelectedIds(new Set())
   }
@@ -147,6 +149,8 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
   const displaySections = [...sections].sort(([first], [second]) =>
     Number(!first) - Number(!second) || first.localeCompare(second)
   )
+  const targetGroup = groupMap.get(targetGroupId)
+  const minimumSelected = targetGroup ? 1 : 2
   const activeGroup = groupMap.get(openGroupId)
   const openGroup = activeGroup ? { group: activeGroup, members: groupedMembers.get(openGroupId) || [] } : null
 
@@ -282,7 +286,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
               {lang === 'nl' ? 'Al gegroepeerd' : 'Already grouped'}
             </h2>
             {existingGroups.map(({ group, members }) => (
-              <GroupCard key={group.id} group={group} members={members} showMembers onOpen={() => setOpenGroupId(group.id)} />
+              <GroupCard key={group.id} group={group} members={members} showMembers selected={targetGroupId === group.id} onOpen={() => setTargetGroupId(current => current === group.id ? null : group.id)} />
             ))}
           </section>}
           {displaySections.map(([category, items]) => <section key={category} style={{ display: 'grid', gap: 10 }}>
@@ -309,15 +313,17 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
       {mergeMode && (
         <div role="group" aria-label={lang === 'nl' ? 'Receptselectie' : 'Recipe selection'} style={selectionBarStyle}>
           <div role="status" style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--charcoal-soft)', marginBottom: 8 }}>
-            {mergeSelectedRecipes.length < 2
+            {targetGroup
+              ? (lang === 'nl' ? 'Koppelen aan ' : 'Link to ') + targetGroup.name
+              : mergeSelectedRecipes.length < minimumSelected
               ? (lang === 'nl' ? 'Selecteer minstens 2 recepten' : 'Select at least 2 recipes')
               : (lang === 'nl' ? `${mergeSelectedRecipes.length} recepten geselecteerd` : `${mergeSelectedRecipes.length} recipes selected`)}
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={toggleMergeMode} style={selectionCancelStyle}>{t('recipesView.cancelMerge')}</button>
-            <button type="button" disabled={mergeSelectedRecipes.length < 2} onClick={() => setShowMergeSheet(true)}
-              style={{ ...selectionConfirmStyle, opacity: mergeSelectedRecipes.length < 2 ? 0.5 : 1, cursor: mergeSelectedRecipes.length < 2 ? 'default' : 'pointer' }}>
-              {lang === 'nl' ? 'Groeperen / samenvoegen' : 'Group or merge'} ({mergeSelectedRecipes.length})
+            <button type="button" disabled={mergeSelectedRecipes.length < minimumSelected} onClick={() => setShowMergeSheet(true)}
+              style={{ ...selectionConfirmStyle, opacity: mergeSelectedRecipes.length < minimumSelected ? 0.5 : 1, cursor: mergeSelectedRecipes.length < minimumSelected ? 'default' : 'pointer' }}>
+              {targetGroup ? (lang === 'nl' ? 'Recepten koppelen' : 'Link recipes') : (lang === 'nl' ? 'Groeperen / samenvoegen' : 'Group or merge')} ({mergeSelectedRecipes.length})
             </button>
           </div>
         </div>
@@ -326,10 +332,12 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
       {showMergeSheet && (
         <MergeRecipesSheet
           recipes={mergeSelectedRecipes}
+          targetGroup={targetGroup}
           existingGroups={recipeGroups.map(group => ({ ...group, members: groupedMembers.get(group.id) || [] })).filter(group => group.members.length > 0)}
           onClose={() => setShowMergeSheet(false)}
           onMerged={async () => {
             setShowMergeSheet(false)
+            setTargetGroupId(null)
             onMergeModeChange?.(false)
             setMergeSelectedIds(new Set())
             await onRecipesChanged?.()
@@ -496,12 +504,12 @@ export function RecipeCard({ recipe: r, onClick, highlightIngredient, compactMod
   )
 }
 
-function GroupCard({ group, members, onOpen, showMembers = false }) {
+function GroupCard({ group, members, onOpen, showMembers = false, selected }) {
   const { t } = useT()
   const photoMembers = members.filter(m => m.photo_url).slice(0, 3)
   return (
-    <div {...pressable(onOpen)} style={{
-      background: 'var(--card)', border: '1px solid var(--line)', borderRadius: 10, padding: '14px 16px', cursor: 'pointer',
+    <div {...pressable(onOpen)} aria-pressed={selected} style={{
+      background: selected ? 'var(--sage-light)' : 'var(--card)', border: selected ? '1px solid var(--tomato)' : '1px solid var(--line)', borderRadius: 10, padding: '14px 16px', cursor: 'pointer',
       display: 'flex', gap: 12, alignItems: 'center',
     }}>
       <div style={{ position: 'relative', width: 48, height: 48, flexShrink: 0 }}>
@@ -523,7 +531,7 @@ function GroupCard({ group, members, onOpen, showMembers = false }) {
           {members.map(member => <li key={member.id}>{member.title}</li>)}
         </ul>}
       </div>
-      <span style={{ color: 'var(--tomato-deep)', fontSize: 20 }}>&gt;</span>
+      {selected === undefined ? <span style={{ color: 'var(--tomato-deep)', fontSize: 20 }}>&gt;</span> : <MergeCheckbox selected={selected} />}
     </div>
   )
 }
