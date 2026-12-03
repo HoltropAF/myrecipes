@@ -277,7 +277,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
               {category || (lang === 'nl' ? 'Zonder categorie' : 'Uncategorized')}
             </h2>}
             {items.map(item => item.group ? (
-              <GroupCard key={item.group.id} group={item.group} members={item.members}
+              <GroupCard key={item.group.id} group={item.group} members={item.members} showMembers={mergeMode}
                 onOpen={() => setOpenGroupId(item.group.id)} />
             ) : (
               <RecipeCard key={item.recipe.id} recipe={item.recipe}
@@ -313,6 +313,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
       {showMergeSheet && (
         <MergeRecipesSheet
           recipes={mergeSelectedRecipes}
+          existingGroups={recipeGroups.map(group => ({ ...group, members: groupedMembers.get(group.id) || [] })).filter(group => group.members.length > 0)}
           onClose={() => setShowMergeSheet(false)}
           onMerged={async () => {
             setShowMergeSheet(false)
@@ -482,7 +483,7 @@ export function RecipeCard({ recipe: r, onClick, highlightIngredient, compactMod
   )
 }
 
-function GroupCard({ group, members, onOpen }) {
+function GroupCard({ group, members, onOpen, showMembers = false }) {
   const { t } = useT()
   const photoMembers = members.filter(m => m.photo_url).slice(0, 3)
   return (
@@ -505,6 +506,9 @@ function GroupCard({ group, members, onOpen }) {
         <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--charcoal-soft)', marginTop: 4 }}>
           {t('recipesView.groupCount')(members.length)}
         </div>
+        {showMembers && <ul style={{ margin: '6px 0 0', paddingInlineStart: 16, color: 'var(--charcoal-soft)', fontSize: 13, overflowWrap: 'anywhere' }}>
+          {members.map(member => <li key={member.id}>{member.title}</li>)}
+        </ul>}
       </div>
       <span style={{ color: 'var(--tomato-deep)', fontSize: 20 }}>&gt;</span>
     </div>

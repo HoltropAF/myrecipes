@@ -9,7 +9,7 @@ import { useT } from '../lib/i18n'
 //  - link: reversible. Every recipe stays exactly as it is; they're just
 //    tagged with a shared recipe_groups row so the list can optionally
 //    collapse them into one card. Unlinking just clears group_id again.
-export default function MergeRecipesSheet({ recipes, onClose, onMerged }) {
+export default function MergeRecipesSheet({ recipes, existingGroups = [], onClose, onMerged }) {
   const { t, lang } = useT()
   const [mode, setMode] = useState('link')
   const [baseId, setBaseId] = useState(recipes[0]?.id)
@@ -88,6 +88,17 @@ export default function MergeRecipesSheet({ recipes, onClose, onMerged }) {
           <ModeButton active={mode === 'merge'} onClick={() => setMode('merge')}>{lang === 'nl' ? 'Samenvoegen als varianten' : 'Merge into variants'}</ModeButton>
         </div>
         <p style={hintStyle}>{mode === 'merge' ? t('mergeRecipes.description') : t('mergeRecipes.linkDescription')}</p>
+        {existingGroups.length > 0 && <details style={{ marginBottom: 14, color: 'var(--charcoal)' }}>
+          <summary style={{ cursor: 'pointer', color: 'var(--tomato-deep)' }}>
+            {lang === 'nl' ? 'Al gekoppelde recepten' : 'Already linked recipes'}
+          </summary>
+          {existingGroups.map(group => <section key={group.id} style={{ marginTop: 10, overflowWrap: 'anywhere' }}>
+            <strong>{group.name}</strong>
+            <ul style={{ margin: '3px 0 0', paddingInlineStart: 18 }}>
+              {group.members.map(member => <li key={member.id}>{member.title}</li>)}
+            </ul>
+          </section>)}
+        </details>}
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 16 }}>
           <span style={labelTextStyle}>{mode === 'merge' ? t('mergeRecipes.nameLabel') : t('mergeRecipes.groupNameLabel')}</span>
