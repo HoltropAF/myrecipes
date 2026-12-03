@@ -8,7 +8,7 @@ import { supabase } from '../../lib/supabase'
 
 const illustrations = import.meta.glob('../../assets/notebook/*.png', { eager: true, import: 'default' })
 
-export default function RecipeNotebook({ recipes, cookStats, scope, demoMealGroups, onSelectRecipe, onOpenPlanner, onOpenTools }) {
+export default function RecipeNotebook({ recipes, cookStats, scope, demoMealGroups, onSelectRecipe, onOpenPlanner }) {
   const { t, lang } = useT()
   const nl = lang === 'nl'
   const [linkedIds, setLinkedIds] = useState(() => readNotebook(scope).recipeIds)
@@ -50,7 +50,7 @@ export default function RecipeNotebook({ recipes, cookStats, scope, demoMealGrou
   }
 
   return <>
-    <h1 className="notebook-title" id="recipe-index-title">{t('home.indexTitle', 'Recipe index')}</h1>
+    <h1 className="notebook-title" id="recipe-index-title"><span>{t('home.indexTitle', 'Recipe index')}</span></h1>
     <div className="notebook-content">
       <h3 className="notebook-label">{nl ? 'Vanavond' : 'Tonight'}</h3>
       <button className="notebook-tonight" type="button" onClick={() => { if (tonight) onSelectRecipe(tonight); else if (planNote) onOpenPlanner(); else setDinnerOpen(true) }}>
@@ -65,7 +65,6 @@ export default function RecipeNotebook({ recipes, cookStats, scope, demoMealGrou
         </li>)}
       </ol> : <p className="notebook-fridge notebook-empty">{nl ? 'Nog niets gekoppeld' : 'Nothing linked yet'}</p>}
       <div className="notebook-links">
-        <button type="button" onClick={onOpenTools}>{nl ? 'Keukenopties' : 'Kitchen tools'}</button>
         <button type="button" onClick={() => setPickerOpen(true)}>{nl ? '+ Recept koppelen' : '+ Link a recipe'}</button>
       </div>
     </div>

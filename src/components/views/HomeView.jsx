@@ -28,8 +28,9 @@ export default function HomeView({ recipes, cookStats, onSelectRecipe, onAddReci
       <div className="recipe-home__landscape" aria-hidden="true"><i /><i /><i /></div>
       <section className="recipe-home__index recipe-home__notebook" aria-labelledby="recipe-index-title">
         <RecipeNotebook key={scope} recipes={recipes} cookStats={cookStats} scope={scope} demoMealGroups={demoMealGroups}
-          onSelectRecipe={onSelectRecipe} onOpenPlanner={onOpenPlanner} onOpenTools={() => setToolsOpen(true)} />
+          onSelectRecipe={onSelectRecipe} onOpenPlanner={onOpenPlanner} />
       </section>
+      <button className="notebook-tools-trigger" type="button" onClick={() => setToolsOpen(true)} aria-label={lang === 'nl' ? 'Keukenopties' : 'Kitchen tools'}>⋯</button>
       {toolsOpen && createPortal(
         <div className="feedback-sheet" onMouseDown={event => event.target === event.currentTarget && setToolsOpen(false)}>
           <div className="feedback-sheet__panel home-tools" role="dialog" aria-modal="true" aria-labelledby="home-tools-title">
