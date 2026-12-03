@@ -1,0 +1,110 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useT } from '../../lib/i18n'
+import { dateKey, isPlannerWeek, mealOnDay, readAssignments, readDayNotes, startOfWeek, weekName } from '../../lib/mealAssignments'
+import { MAX_FRIDGE_RECIPES, readNotebook, saveNotebook } from '../../lib/notebookPreferences'
+import { recipeArt } from '../../lib/recipeArt'
+import { suggestForNow } from '../../lib/suggest'
+import { supabase } from '../../lib/supabase'
+
+const illustrations = import.meta.glob('../../assets/notebook/*.png', { eager: true, import: 'default' })
+
+export default function RecipeNotebook({ recipes, cookStats, scope, demoMealGroups, onSelectRecipe, onOpenPlanner, onOpenTools }) {
+  const { t, lang } = useT()
+  const nl = lang === 'nl'
+  const [linkedIds, setLinkedIds] = useState(() => readNotebook(scope).recipeIds)
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [plannedGroup, setPlannedGroup] = useState(null)
+  const now = new Date()
+  const today = dateKey(now)
+  const week = weekName(startOfWeek(now))
+
+  useEffect(() => {
+    if (demoMealGroups) return undefined
+    let cancelled = false
+    async function loadPlan() {
+      const { data } = await supabase.from('meal_groups').select('name, notes')
+        .eq('user_id', scope).eq('name', week).order('created_at', { ascending: false })
+      if (!cancelled) setPlannedGroup((data || []).find(isPlannerWeek) || null)
+    }
+    loadPlan()
+    return () => { cancelled = true }
+  }, [scope, week, demoMealGroups])
+
+  const group = demoMealGroups?.find(item => item.name === week && isPlannerWeek(item)) || plannedGroup
+  const suggestions = useMemo(() => suggestForNow(recipes, cookStats), [recipes, cookStats])
+  const planNote = readDayNotes(group?.notes)[today]
+  const assignments = group?.name === week ? readAssignments(group.notes) : {}
+  const planned = Object.keys(assignments)
+    .map(id => ({ recipe: recipes.find(recipe => recipe.id === id), meal: mealOnDay(assignments, id, today) }))
+    .filter(item => item.recipe && item.meal)
+  const tonight = (planned.find(item => !item.meal.leftover) || planned[0])?.recipe || (!planNote && suggestions?.recipe)
+  const fridge = linkedIds.map(id => recipes.find(recipe => recipe.id === id)).filter(Boolean)
+  const heading = readNotebook(scope).heading || (nl ? 'In de koelkast' : 'In the fridge')
+  const art = illustrations['../../assets/notebook/' + recipeArt(tonight) + '.png']
+
+  function saveLinks(ids) {
+    if (!saveNotebook(scope, { recipeIds: ids })) return false
+    setLinkedIds(ids)
+    setPickerOpen(false)
+    return true
+  }
+
+  return <>
+    <h1 className="notebook-title" id="recipe-index-title">{t('home.indexTitle', 'Recipe index')}</h1>
+    <div className="notebook-content">
+      <h3 className="notebook-label">{nl ? 'Vanavond' : 'Tonight'}</h3>
+      <button className="notebook-tonight" type="button" onClick={() => tonight ? onSelectRecipe(tonight) : onOpenPlanner()}>
+        <span>{tonight?.title || planNote || (nl ? 'Plan een recept' : 'Plan a recipe')}</span><span aria-hidden="true">›</span>
+      </button>
+      <h3 className="notebook-label notebook-fridge-heading">{heading}</h3>
+      <ol className="notebook-fridge" role="list">
+        {fridge.map((recipe, index) => <li key={recipe.id}>
+          <button type="button" onClick={() => onSelectRecipe(recipe)}>
+            <span aria-hidden="true">{index + 1}.</span><span>{recipe.title}</span><span aria-hidden="true">›</span>
+          </button>
+        </li>)}
+      </ol>
+      <div className="notebook-links">
+        <button type="button" onClick={onOpenTools}>{nl ? 'Keukenopties' : 'Kitchen tools'}</button>
+        <button type="button" onClick={() => setPickerOpen(true)}>{nl ? '+ Recept koppelen' : '+ Link a recipe'}</button>
+      </div>
+    </div>
+    <div className="notebook-art" aria-hidden="true"><img src={art} alt="" /></div>
+    {pickerOpen && <FridgePicker recipes={recipes} selected={fridge.map(recipe => recipe.id)} onSave={saveLinks} onClose={() => setPickerOpen(false)} nl={nl} />}
+  </>
+}
+
+function FridgePicker({ recipes, selected, onSave, onClose, nl }) {
+  const dialog = useRef(null)
+  const [ids, setIds] = useState(selected)
+  const [query, setQuery] = useState('')
+  const [saveError, setSaveError] = useState(false)
+  useEffect(() => { dialog.current.showModal() }, [])
+
+  const visibleRecipes = recipes.filter(recipe => recipe.title.toLowerCase().includes(query.trim().toLowerCase()))
+  function toggle(id) {
+    setIds(current => {
+      if (current.includes(id)) return current.filter(value => value !== id)
+      return current.length < MAX_FRIDGE_RECIPES ? [...current, id] : current
+    })
+  }
+
+  return <dialog ref={dialog} onClose={onClose} className="notebook-dialog" aria-labelledby="fridge-picker-title">
+    <form onSubmit={event => { event.preventDefault(); setSaveError(!onSave(ids)) }}>
+      <h2 id="fridge-picker-title">{nl ? 'Recepten koppelen' : 'Link recipes'}</h2>
+      <p role="status">{ids.length} / {MAX_FRIDGE_RECIPES} {nl ? 'recepten' : 'recipes'}</p>
+      <input type="search" value={query} onChange={event => setQuery(event.target.value)} aria-label={nl ? 'Zoek recepten' : 'Search recipes'} placeholder={nl ? 'Zoek recepten' : 'Search recipes'} />
+      <div className="notebook-picker-list">
+        {visibleRecipes.map(recipe => {
+          const chosen = ids.includes(recipe.id)
+          return <label key={recipe.id}><input type="checkbox" checked={chosen} disabled={!chosen && ids.length >= MAX_FRIDGE_RECIPES} onChange={() => toggle(recipe.id)} />{recipe.title}</label>
+        })}
+      </div>
+      {saveError && <p role="alert">{nl ? 'Opslaan is niet gelukt.' : 'The list could not be saved.'}</p>}
+      <div className="notebook-dialog-actions">
+        <button type="button" onClick={() => dialog.current.close()}>{nl ? 'Annuleren' : 'Cancel'}</button>
+        <button type="submit">{nl ? 'Opslaan' : 'Save list'}</button>
+      </div>
+    </form>
+  </dialog>
+}

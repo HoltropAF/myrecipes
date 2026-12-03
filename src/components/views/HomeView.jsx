@@ -4,35 +4,50 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import DecideCard from '../DecideCard'
+import RecipeNotebook from './RecipeNotebook'
 import WhatCanIMake from '../WhatCanIMake'
 import { useT } from '../../lib/i18n'
 import { supabase } from '../../lib/supabase'
 import { useBackLayer } from '../../lib/useBackLayer'
 import './home-view.css'
 
-export default function HomeView({ recipes, cookStats, onSelectRecipe, onAddRecipe, onImportRecipe, onLogCook, onOpenStats, isGuest }) {
+export default function HomeView({ recipes, cookStats, onSelectRecipe, onAddRecipe, onImportRecipe, onLogCook, onOpenStats, onOpenPlanner, isGuest, scope, demoMealGroups }) {
   const { t, lang } = useT()
   const [reportOpen, setReportOpen] = useState(false)
+  const [toolsOpen, setToolsOpen] = useState(false)
   const [fridgeOpen, setFridgeOpen] = useState(false)
+  useBackLayer(toolsOpen, () => setToolsOpen(false), 'kitchen-tools')
+  function fromTools(action) {
+    setToolsOpen(false)
+    setTimeout(action, 0)
+  }
   useBackLayer(reportOpen, () => setReportOpen(false), 'feedback')
   useBackLayer(fridgeOpen, () => setFridgeOpen(false), 'fridge')
   return (
     <div className="recipe-home">
       <div className="recipe-home__landscape" aria-hidden="true"><i /><i /><i /></div>
-      <section className="recipe-home__index" aria-labelledby="recipe-index-title">
-        <h1 className="recipe-home__paper-title" id="recipe-index-title">{t('home.indexTitle', 'Recipe index')} <span aria-hidden="true">✦</span></h1>
-        <div className="recipe-home__actions">
-          <div className="recipe-home__bell"><DecideCard recipes={recipes} cookStats={cookStats} onSelect={onSelectRecipe} homeCompact isGuest={isGuest} /></div>
-          {!isGuest && <>
-            <HomeRow icon={<RecipeAddIcon />} label={t('fab.addRecipe')} onClick={onAddRecipe} />
-            <HomeRow icon={<ImportIcon />} label={lang === 'nl' ? 'Recept importeren' : 'Import recipe'} onClick={onImportRecipe} />
-            <HomeRow icon={<LogIcon />} label={t('fab.logCook')} onClick={onLogCook} />
-          </>}
-          <HomeRow icon={<FridgeIcon />} label={t('whatCanIMake.homeLabel', 'What can I make?')} onClick={() => setFridgeOpen(true)} />
-          <HomeRow icon={<StatsIcon />} label={t('home.stats', 'Kitchen stats')} onClick={onOpenStats} />
-          {!isGuest && <HomeRow icon={<ReportIcon />} label={lang === 'nl' ? 'Meld iets' : 'Report something'} onClick={() => setReportOpen(true)} />}
-        </div>
+      <section className="recipe-home__index recipe-home__notebook" aria-labelledby="recipe-index-title">
+        <RecipeNotebook key={scope} recipes={recipes} cookStats={cookStats} scope={scope} demoMealGroups={demoMealGroups}
+          onSelectRecipe={onSelectRecipe} onOpenPlanner={onOpenPlanner} onOpenTools={() => setToolsOpen(true)} />
       </section>
+      {toolsOpen && createPortal(
+        <div className="feedback-sheet" onMouseDown={event => event.target === event.currentTarget && setToolsOpen(false)}>
+          <div className="feedback-sheet__panel home-tools" role="dialog" aria-modal="true" aria-labelledby="home-tools-title">
+            <button type="button" className="feedback-sheet__close" onClick={() => setToolsOpen(false)} aria-label={lang === 'nl' ? 'Sluiten' : 'Close'} autoFocus>×</button>
+            <h3 id="home-tools-title">{lang === 'nl' ? 'Keukenopties' : 'Kitchen tools'}</h3>
+            <HomeRow icon={<DinnerBellIcon />} label={lang === 'nl' ? 'Maaltijdplanner' : 'Meal planner'} onClick={() => fromTools(onOpenPlanner)} />
+            <DecideCard recipes={recipes} cookStats={cookStats} onSelect={recipe => fromTools(() => onSelectRecipe(recipe))} homeCompact isGuest={isGuest} />
+            {!isGuest && <>
+              <HomeRow icon={<RecipeAddIcon />} label={t('fab.addRecipe')} onClick={() => fromTools(onAddRecipe)} />
+              <HomeRow icon={<ImportIcon />} label={lang === 'nl' ? 'Recept importeren' : 'Import recipe'} onClick={() => fromTools(onImportRecipe)} />
+              <HomeRow icon={<LogIcon />} label={t('fab.logCook')} onClick={() => fromTools(onLogCook)} />
+            </>}
+            <HomeRow icon={<FridgeIcon />} label={t('whatCanIMake.homeLabel', 'What can I make?')} onClick={() => fromTools(() => setFridgeOpen(true))} />
+            <HomeRow icon={<StatsIcon />} label={t('home.stats', 'Kitchen stats')} onClick={() => fromTools(onOpenStats)} />
+            {!isGuest && <HomeRow icon={<ReportIcon />} label={lang === 'nl' ? 'Meld iets' : 'Report something'} onClick={() => fromTools(() => setReportOpen(true))} />}
+          </div>
+        </div>, document.body
+      )}
       {reportOpen && createPortal(<FeedbackSheet onClose={() => setReportOpen(false)} />, document.body)}
       {fridgeOpen && createPortal(
         <div className="feedback-sheet" role="presentation" onMouseDown={event => event.target === event.currentTarget && setFridgeOpen(false)}>

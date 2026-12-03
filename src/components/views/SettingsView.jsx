@@ -1,6 +1,7 @@
 // The Settings tab: language, theme, units, ingredient dictionary, backup and
 // restore, PDF cookbook, and app/storage info.
 
+import NotebookSettings from './NotebookSettings'
 import { useMemo, useState, useEffect, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { exportFullBackup, exportCookbookPDF } from '../../lib/exportUtils'
@@ -47,7 +48,7 @@ const SEARCH_INDEX = [
 ]
 
 export default function SettingsView({
-  userEmail, recipes = [], onRecipesChanged,
+  userEmail, recipes = [], onRecipesChanged, notebookScope,
   theme, palette, defaultCategory, unitSystem,
   recipeViewMode, recipeSearchMode, compactMode, homeIcon,
   language,
@@ -151,6 +152,7 @@ export default function SettingsView({
 
         {activeSection === 'appearance' && (
           <>
+            <NotebookSettings scope={notebookScope} />
             <SectionLabel>{t('settings.themeLabel')}</SectionLabel>
             <div style={cardStyle}>
               <SegmentedControl

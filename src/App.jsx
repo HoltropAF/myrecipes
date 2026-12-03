@@ -135,6 +135,7 @@ import BottomNav from './components/BottomNav'
 import FloatingActionButton from './components/FloatingActionButton'
 import AllRecipesView from './components/views/AllRecipesView'
 import HomeView from './components/views/HomeView'
+import NotebookSettings from './components/views/NotebookSettings'
 import UndoToast from './components/UndoToast'
 import PullToRefresh from './components/PullToRefresh'
 import FirstRunWizard from './components/FirstRunWizard'
@@ -814,7 +815,7 @@ function AppInner({ setLanguage }) {
       )}
       <PullToRefresh onRefresh={loadRecipes} style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingTop: activeTab === 'home' ? 0 : 20, containerType: activeTab === 'home' ? 'size' : undefined }}>
         {activeTab === 'home' && (
-          <HomeView recipes={recipes} cookStats={cookCounts} onSelectRecipe={openRecipe} onAddRecipe={openWizard} onImportRecipe={() => setShowImport(true)} onLogCook={() => setShowQuickLog(true)} onOpenStats={() => navigateTab('stats')} isGuest={isGuest} />
+          <HomeView recipes={recipes} cookStats={cookCounts} onSelectRecipe={openRecipe} onAddRecipe={openWizard} onImportRecipe={() => setShowImport(true)} onLogCook={() => setShowQuickLog(true)} onOpenStats={() => navigateTab('stats')} onOpenPlanner={() => navigateTab('mealprep')} isGuest={isGuest} scope={isGuest ? 'guest' : session?.user?.id} demoMealGroups={isGuest ? DEMO_MEAL_GROUPS : null} />
         )}
         {activeTab === 'recipes' && (
           <AllRecipesView
@@ -873,6 +874,7 @@ function AppInner({ setLanguage }) {
                   {t('app.guestSettingsMsg')}
                 </div>
               </div>
+              <NotebookSettings scope="guest" />
               <button
                 onClick={exitGuestMode}
                 style={{
@@ -884,6 +886,7 @@ function AppInner({ setLanguage }) {
           ) : (
             <LazyScreen>
               <SettingsView
+                notebookScope={session.user.id}
                 userEmail={session.user.email}
                 recipes={recipes}
                 onRecipesChanged={loadRecipes}

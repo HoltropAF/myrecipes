@@ -8,20 +8,9 @@ import { useT } from '../../lib/i18n'
 import DopamineShelf from '../DopamineShelf'
 import { useBackLayer } from '../../lib/useBackLayer'
 import { PLANNER_BACKLOG_NAME, PLANNER_BACKLOG_NOTE, rememberRecipesForPlanning } from '../../lib/mealPlanning'
-import { assignmentDates, mealOnDay, readDayNotes } from '../../lib/mealAssignments'
+import { addDays, assignmentDates, dateKey, isPlannerWeek, mealOnDay, readAssignments, readDayNotes, startOfWeek, weekName, WEEK_PREFIX } from '../../lib/mealAssignments'
 import MealDayPicker from '../MealDayPicker'
 import MealNotePicker from '../MealNotePicker'
-
-const WEEK_PREFIX = 'myrecipes-week-v1:'
-const dateKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-const addDays = (date, amount) => { const d = new Date(date); d.setDate(d.getDate() + amount); return d }
-const startOfWeek = (date = new Date()) => { const d = new Date(date); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() || 7) + 1); return d }
-const weekName = start => `Week of ${dateKey(start)}`
-const isPlannerWeek = group => group?.notes?.startsWith(WEEK_PREFIX)
-const readAssignments = notes => {
-  if (!notes?.startsWith(WEEK_PREFIX)) return {}
-  try { return JSON.parse(notes.slice(WEEK_PREFIX.length))?.assignments || {} } catch { return {} }
-}
 
 export default function MealPrepView({ recipes, onSelectRecipe, isGuest = false, demoMealGroups = null, demoShoppingRecipeIds = [], cookStats = {}, collections = [], collectionRecipeMap = {}, onCollectionsChanged }) {
   const { t, lang } = useT()
