@@ -4,6 +4,7 @@ export function readNotebook(scope) {
   try {
     const saved = JSON.parse(localStorage.getItem('mr-notebook-v1:' + scope))
     return {
+      ingredients: typeof saved?.ingredients === 'string' ? saved.ingredients : '',
       heading: typeof saved?.heading === 'string' ? saved.heading : '',
       foodItems: Array.isArray(saved?.foodItems) ? saved.foodItems.filter(item => typeof item?.id === 'string' && typeof item?.title === 'string').slice(0, MAX_FRIDGE_RECIPES) : [],
       recipeIds: Array.isArray(saved?.recipeIds)
@@ -11,7 +12,7 @@ export function readNotebook(scope) {
         : [],
     }
   } catch {
-    return { heading: '', recipeIds: [], foodItems: [] }
+    return { heading: '', ingredients: '', recipeIds: [], foodItems: [] }
   }
 }
 

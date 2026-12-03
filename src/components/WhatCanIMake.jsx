@@ -4,10 +4,12 @@ import { useState, useMemo } from 'react'
 import { useT } from '../lib/i18n'
 import { rankByFridge, parseHaveList } from '../lib/fridgeMatch'
 
-export default function WhatCanIMake({ recipes, onSelect, defaultOpen = false }) {
+export default function WhatCanIMake({ recipes, onSelect, defaultOpen = false, ingredients, onIngredientsChange }) {
   const { t } = useT()
   const [open, setOpen] = useState(defaultOpen)
-  const [input, setInput] = useState('')
+  const [localInput, setLocalInput] = useState('')
+  const input = ingredients ?? localInput
+  const setInput = onIngredientsChange ?? setLocalInput
 
   const haveIngredients = useMemo(() => parseHaveList(input), [input])
 

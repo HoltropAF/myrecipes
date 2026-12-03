@@ -9,10 +9,16 @@ import WhatCanIMake from '../WhatCanIMake'
 import { useT } from '../../lib/i18n'
 import { supabase } from '../../lib/supabase'
 import { useBackLayer } from '../../lib/useBackLayer'
+import { readNotebook, saveNotebook } from '../../lib/notebookPreferences'
 import './home-view.css'
 
 export default function HomeView({ recipes, cookStats, onSelectRecipe, onAddRecipe, onCreateFridgeRecipe, onImportRecipe, onLogCook, onOpenStats, onOpenPlanner, isGuest, scope, demoMealGroups }) {
   const { t, lang } = useT()
+  const [ingredientText, setIngredientText] = useState(() => readNotebook(scope).ingredients)
+  function updateIngredients(text) {
+    setIngredientText(text)
+    return saveNotebook(scope, { ingredients: text })
+  }
   const [reportOpen, setReportOpen] = useState(false)
   const [toolsOpen, setToolsOpen] = useState(false)
   const [fridgeOpen, setFridgeOpen] = useState(false)
@@ -28,7 +34,7 @@ export default function HomeView({ recipes, cookStats, onSelectRecipe, onAddReci
       <div className="recipe-home__landscape" aria-hidden="true"><i /><i /><i /></div>
       <section className="recipe-home__index recipe-home__notebook" aria-labelledby="recipe-index-title">
         <RecipeNotebook key={scope} recipes={recipes} scope={scope} demoMealGroups={demoMealGroups}
-          onSelectRecipe={onSelectRecipe} onOpenPlanner={onOpenPlanner} onCreateFridgeRecipe={onCreateFridgeRecipe} />
+          onSelectRecipe={onSelectRecipe} onOpenPlanner={onOpenPlanner} onCreateFridgeRecipe={onCreateFridgeRecipe} ingredients={ingredientText} onIngredientsChange={updateIngredients} />
       </section>
       <button className="notebook-tools-trigger" type="button" onClick={() => setToolsOpen(true)} aria-label={lang === 'nl' ? 'Keukenopties' : 'Kitchen tools'}>⋯</button>
       {toolsOpen && createPortal(
@@ -57,6 +63,8 @@ export default function HomeView({ recipes, cookStats, onSelectRecipe, onAddReci
             <div style={{ height: 22 }} />
             <WhatCanIMake
               recipes={recipes}
+              ingredients={ingredientText}
+              onIngredientsChange={updateIngredients}
               defaultOpen
               onSelect={recipe => {
                 setFridgeOpen(false)
