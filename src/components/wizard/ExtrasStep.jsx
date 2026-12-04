@@ -35,7 +35,7 @@ export default function ExtrasStep({
   return (
     <div>
       {section === 'all' && <h2 style={titleStyle}>{t('extrasStep.heading')}</h2>}
-      {section !== 'photo' && <>
+      {(section === 'all' || section === 'details') && <>
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 14 }}>
         <label style={{ ...labelStyle, flex: 1 }}>
@@ -80,6 +80,7 @@ export default function ExtrasStep({
 
       </>}
       {section !== 'details' && <>
+      {section !== 'storage' && <>
       <label style={labelStyle}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <span style={labelTextStyle}>{t('extrasStep.photoLabel')}</span>
@@ -139,6 +140,7 @@ export default function ExtrasStep({
         )}
       </label>
 
+      </>}
       <label style={{ ...labelStyle, marginTop: 18 }}>
         <span style={labelTextStyle}>{t('extrasStep.notesLabel')}</span>
         <textarea
@@ -208,7 +210,7 @@ export default function ExtrasStep({
 }
 
 // Dropdown that shows existing options + a "New…" option that reveals a text input.
-function PickOrNew({ value, onChange, options, placeholder, disabled = false, disabledHint }) {
+export function PickOrNew({ value, onChange, options, placeholder, disabled = false, disabledHint }) {
   const [open, setOpen] = useState(false)
   const [addingNew, setAddingNew] = useState(false)
   const [draft, setDraft] = useState('')

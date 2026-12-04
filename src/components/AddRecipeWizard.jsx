@@ -10,7 +10,9 @@ import { useT } from '../lib/i18n'
 import TitleStep from './wizard/TitleStep'
 import IngredientsStep from './wizard/IngredientsStep'
 import StepsStep from './wizard/StepsStep'
-import ExtrasStep from './wizard/ExtrasStep'
+import ExtrasStep, { PickOrNew } from './wizard/ExtrasStep'
+import RecipeEditorPhoto from './wizard/RecipeEditorPhoto'
+import { cropRecipePhoto } from './wizard/cropRecipePhoto'
 import VariantStep from './wizard/VariantStep'
 
 const STEPS = ['title', 'ingredients', 'steps', 'extras', 'variant']
@@ -37,13 +39,17 @@ async function uploadPhoto(file, userId, t, suffix = '') {
   return urlData.publicUrl
 }
 
-export default function AddRecipeWizard({ onClose, onSaved, existingCategories = [], existingSubcategories = {}, existingGroups = [], existingTags = [], existingRecipe = null, prefillCategory = null, initialStep = 0, onSwitchToImport = null }) {
+export default function AddRecipeWizard({ onClose, onSaved, existingCategories = [], existingSubcategories = {}, existingGroups = [], existingTags = [], existingRecipe = null, prefillCategory = null, collections = [], initialStep = 0, onSwitchToImport = null }) {
   const { t, lang } = useT()
   const isEditing = !!existingRecipe
   const [stepIndex, setStepIndex] = useState(initialStep)
   const nl = lang === 'nl'
   const confirmation = useRef(null)
   const pendingAction = useRef(null)
+  const [activeTab, setActiveTab] = useState(0)
+  const [collectionId, setCollectionId] = useState('')
+  const [crop, setCrop] = useState(null)
+  const savedRecipe = useRef(null)
   const [dirty, setDirty] = useState(false)
   const [method, setMethod] = useState('')
   const [manualGroups, setManualGroups] = useState([])
@@ -216,9 +222,11 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
       const user_id = userData?.user?.id
       if (!user_id) throw new Error('Not signed in')
 
+      const cropped = !isEditing && crop && photoPreview ? await cropRecipePhoto(photoFile || photoPreview, crop) : null
+      const uploadFile = cropped || photoFile
       let photo_url = existingRecipe?.photo_url || null
-      if (photoFile) {
-        photo_url = await uploadPhoto(photoFile, user_id, t)
+      if (uploadFile) {
+        photo_url = await uploadPhoto(uploadFile, user_id, t)
       } else {
         // No file to upload: photoPreview is either null (removed), an
         // unchanged existing photo_url, or a freshly pasted external link.
@@ -271,9 +279,19 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
           .select()
           .single())
       } else {
-        ;({ data, error: saveError } = await supabase.from('recipes').insert(payload).select().single())
+        ;({ data, error: saveError } = savedRecipe.current
+          ? await supabase.from('recipes').update({ ...payload, updated_at: new Date().toISOString() }).eq('id', savedRecipe.current.id).select().single()
+          : await supabase.from('recipes').insert(payload).select().single())
       }
       if (saveError) throw saveError
+      if (!isEditing) {
+        savedRecipe.current = data
+        if (collectionId) {
+          const { error: linkError } = await supabase.from('collection_recipes')
+            .upsert({ collection_id: collectionId, recipe_id: data.id }, { onConflict: 'collection_id,recipe_id', ignoreDuplicates: true })
+          if (linkError) throw new Error(nl ? 'Het recept is opgeslagen, maar koppelen aan de collectie is niet gelukt. Probeer opnieuw.' : 'The recipe was saved, but linking the collection failed. Try again.')
+        }
+      }
       onSaved?.(data)
     } catch (err) {
       setError(err.message || 'Something went wrong saving the recipe.')
@@ -300,9 +318,42 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
             <button type="button" aria-pressed="true" onClick={() => document.getElementById('new-recipe-name')?.focus()}>{nl ? 'Zelf schrijven' : 'Write it'}</button>
             <button type="button" onClick={() => leave(onSwitchToImport)}>{nl ? 'Importeren via link' : 'Import from link'}</button>
           </div>}
+          <div className="recipe-editor__tabs" role="tablist" aria-label={nl ? 'Receptonderdelen' : 'Recipe sections'}>
+            {(nl ? ['Recept', 'Ingrediënten', 'Bereiding', 'Overig'] : ['Recipe', 'Ingredients', 'Method', 'Other']).map((label, index) => (
+              <button type="button" role="tab" id={'editor-tab-' + index} aria-selected={activeTab === index}
+                aria-controls={'editor-panel-' + index} key={label} onClick={() => setActiveTab(index)}>{label}</button>
+            ))}
+          </div>
+          <div className="recipe-editor__binder">
+          <section id="editor-panel-0" role="tabpanel" aria-labelledby="editor-tab-0" hidden={activeTab !== 0}>
           <label>{nl ? 'Naam van het recept' : 'Recipe name'}
             <input id="new-recipe-name" value={title} onChange={event => setTitle(event.target.value)} placeholder={nl ? 'Bijv. noedels met misoboter' : 'e.g. Miso butter noodles'} />
           </label>
+          <RecipeEditorPhoto title={title} src={photoPreview} nl={nl} onCrop={setCrop}
+            onFile={file => { setCrop(null); setDirty(true); handlePhotoChange(file) }}
+            onUrl={url => { setCrop(null); setDirty(true); handlePhotoUrlPaste(url) }} />
+          <div className="recipe-editor__meta">
+            <label>{nl ? 'Collectie' : 'Collection'}
+              <select value={collectionId} onChange={event => setCollectionId(event.target.value)}>
+                <option value="">{nl ? 'Geen collectie' : 'No collection'}</option>
+                {collections.map(collection => <option value={collection.id} key={collection.id}>{collection.name}</option>)}
+              </select>
+            </label>
+            <div className="recipe-editor__meta-row"><span>{nl ? 'Categorie' : 'Category'}</span>
+              <PickOrNew value={category} onChange={value => { setDirty(true); setCategory(value); setSubcategory('') }}
+                options={existingCategories} placeholder={nl ? 'Kies een categorie' : 'Choose a category'} />
+            </div>
+            {category && <div className="recipe-editor__meta-row"><span>{nl ? 'Subcategorie' : 'Subcategory'}</span>
+              <PickOrNew value={subcategory} onChange={value => { setDirty(true); setSubcategory(value) }}
+                options={existingSubcategories[category] || []} placeholder={nl ? 'Optioneel' : 'Optional'} />
+            </div>}
+            <label>{nl ? 'Minuten' : 'Minutes'}<span><input type="number" min="1" value={totalMinutes}
+              onChange={event => setTotalMinutes(event.target.value)} /><small>min</small></span></label>
+            <label>{nl ? 'Porties' : 'Servings'}<span><input type="number" min="1" value={servings}
+              onChange={event => setServings(event.target.value)} /><small>{nl ? 'porties' : Number(servings) === 1 ? 'serving' : 'servings'}</small></span></label>
+          </div>
+          </section>
+          <section id="editor-panel-1" role="tabpanel" aria-labelledby="editor-tab-1" hidden={activeTab !== 1}>
           <h2>{nl ? 'Ingrediënten' : 'Ingredients'}</h2>
           <p>{nl ? 'Plak of schrijf één ingrediënt per regel.' : 'Paste or write one ingredient per line.'}</p>
           <textarea value={ingredientPaste} onChange={event => setIngredientPaste(event.target.value)} rows={3}
@@ -314,13 +365,17 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
             <button type="button" className="recipe-editor__quiet" onClick={() => setManualGroups(current => current.filter(item => item.id !== group.id))}>{nl ? 'Verwijderen' : 'Remove'}</button>
           </fieldset>)}
           <button type="button" className="recipe-editor__quiet" onClick={() => setManualGroups(current => [...current, { id: crypto.randomUUID(), name: '', text: '' }])}>
-            {nl ? '+ Ingrediëntengroep' : '+ Ingredient group'}
+            <span className="recipe-editor__plus" aria-hidden="true">+</span> {nl ? 'Ingrediëntengroep toevoegen' : 'Add ingredient group'}
           </button>
+          <p className="recipe-editor__hint">{nl ? 'Optioneel. Maak een aparte lijst voor bijvoorbeeld een saus of topping.' : 'Optional. Add a separate list for a sauce, topping, or another part of the recipe.'}</p>
+          </section>
+          <section id="editor-panel-2" role="tabpanel" aria-labelledby="editor-tab-2" hidden={activeTab !== 2}>
           <h2>{nl ? 'Bereiding' : 'Method'}</h2>
           <p>{nl ? 'Plak of schrijf één stap per regel.' : 'Write or paste one step per line.'}</p>
           <textarea value={method} onChange={event => setMethod(event.target.value)} rows={3}
             aria-label={nl ? 'Bereiding' : 'Method'} placeholder={nl ? 'Kook de noedels.' : 'Cook the noodles.'} />
-          <h2>{nl ? 'Optionele details' : 'Optional details'}</h2>
+          </section>
+          </div>
         </>}
         {isEditing && step === 'ingredients' && (
           <IngredientsStep
@@ -333,10 +388,11 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
         {isEditing && step === 'steps' && (
           <StepsStep groups={stepGroups} setGroups={setStepGroups} paste={stepPaste} setPaste={setStepPaste} />
         )}
-        {(!isEditing || step === 'extras') && (isEditing ? ['all'] : ['details', 'photo']).map(section => <EditorSection key={section} collapsible={!isEditing} label={section === 'details'
-          ? (nl ? 'Categorie, tijd en porties' : 'Category, time & servings')
-          : (nl ? 'Foto, notities en bewaren' : 'Photo, notes & storage')}>
-          <ExtrasStep section={section}
+        {(!isEditing || step === 'extras' || step === 'variant') && <section id={isEditing ? undefined : 'editor-panel-3'}
+          className={isEditing ? undefined : 'recipe-editor__other'} role={isEditing ? undefined : 'tabpanel'}
+          aria-labelledby={isEditing ? undefined : 'editor-tab-3'} hidden={!isEditing && activeTab !== 3}>
+          {!isEditing && <h2>{nl ? 'Notities en bewaren' : 'Notes & storage'}</h2>}
+          {(!isEditing || step === 'extras') && <ExtrasStep section={isEditing ? 'all' : 'storage'}
             title={title}
             servings={servings} setServings={setServings}
             totalMinutes={totalMinutes} setTotalMinutes={setTotalMinutes}
@@ -351,9 +407,8 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
             freezerFriendly={freezerFriendly} setFreezerFriendly={setFreezerFriendly}
             reheatInstructions={reheatInstructions} setReheatInstructions={setReheatInstructions}
             prepAhead={prepAhead} setPrepAhead={setPrepAhead}
-          />
-        </EditorSection>)}
-        {(!isEditing || step === 'variant') && <EditorSection collapsible={!isEditing} label={nl ? 'Varianten' : 'Variants'}>
+          />}
+        {(!isEditing || step === 'variant') && <>
           <VariantStep
             variantLabel={variantLabel} setVariantLabel={setVariantLabel}
             groups={variantIngredientGroups} setGroups={setVariantIngredientGroups}
@@ -371,7 +426,8 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
             onPhotoChange={handleVariantPhotoChange}
             onPhotoUrlPaste={handleVariantPhotoUrlPaste}
           />
-        </EditorSection>}
+        </>}
+        </section>}
 
         {error && (
           <div style={{
@@ -400,10 +456,6 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
       </dialog>}
     </div>
   )
-}
-
-function EditorSection({ collapsible, label, children }) {
-  return collapsible ? <details><summary>{label}</summary>{children}</details> : children
 }
 
 function canProceed(step, { title, ingredientGroups, stepGroups }) {

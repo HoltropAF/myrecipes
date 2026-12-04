@@ -641,6 +641,7 @@ function AppInner({ setLanguage }) {
     return (
       <LazyScreen>
         <AddRecipeWizard
+          collections={collections}
           existingCategories={[...new Set(recipes.map(r => r.category).filter(Boolean))]}
           existingSubcategories={recipes.reduce((map, r) => {
             if (r.category && r.subcategory) {
@@ -674,7 +675,7 @@ function AppInner({ setLanguage }) {
             // flags — those are merged in from recipe_computed_tags during
             // loadRecipes. Re-select from the refreshed list so the Info tab
             // doesn't lose its badges after an edit.
-            const fresh = await loadRecipes()
+            const [fresh] = await Promise.all([loadRecipes(), loadCollections()])
             if (selectedRecipe) {
               setSelectedRecipe(fresh?.find(r => r.id === updated?.id) || updated)
             }

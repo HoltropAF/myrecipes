@@ -117,7 +117,7 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
       }} onClose={() => setFridgeMode('')} nl={nl} />}
     {fridgeMode === 'full' && <DinnerPicker entries={entries} recipeCount={fridge.length} title={heading}
       onChoose={onSelectRecipe} onClose={() => setFridgeMode('')} readonly nl={nl} />}
-    {dinnerOpen && <DinnerPicker entries={entries} recipeCount={fridge.length} onChoose={onOpenPlanner} onAdd={() => { setDinnerOpen(false); setFridgeMode('choose') }} onClose={() => setDinnerOpen(false)} nl={nl} />}
+    {dinnerOpen && <DinnerPicker entries={entries} recipeCount={fridge.length} almostReady={almostReady.filter(({ recipe }) => !linkedIds.includes(recipe.id))} onChoose={onOpenPlanner} onAdd={() => { setDinnerOpen(false); setFridgeMode('choose') }} onClose={() => setDinnerOpen(false)} nl={nl} />}
     {fridgeMode === 'choose' && <FridgeAddMenu full={entries.length >= MAX_FRIDGE_RECIPES} onChoose={setFridgeMode}
       onCreateRecipe={onCreateFridgeRecipe} onClose={() => setFridgeMode('')} nl={nl} />}
     {(fridgeMode === 'link' || fridgeMode === 'edit') && <FridgePicker editing={fridgeMode === 'edit'} recipes={fridgeMode === 'edit' ? fridge : recipes} selected={fridge.map(recipe => recipe.id)}
@@ -136,7 +136,7 @@ function NotebookEditButton({ label, onClick }) {
   </button>
 }
 
-function DinnerPicker({ entries, recipeCount, onChoose, onAdd, onClose, nl, title, readonly = false }) {
+function DinnerPicker({ entries, recipeCount, onChoose, onAdd, onClose, nl, title, readonly = false, almostReady = [] }) {
   const dialog = useRef(null)
   useEffect(() => { dialog.current.showModal() }, [])
 
@@ -149,6 +149,16 @@ function DinnerPicker({ entries, recipeCount, onChoose, onAdd, onClose, nl, titl
         </button>}
       </li>)}
     </ul> : <p>{nl ? 'Er staat nog niets op je koelkastlijst.' : 'Your fridge list is empty.'}</p>}
+    {almostReady.length > 0 && <>
+      <h3>{nl ? 'Bijna klaar' : 'Almost ready'}</h3>
+      <ul className="notebook-dinner-list">
+        {almostReady.map(({ recipe, missing }) => <li key={recipe.id}>
+          <button type="button" onClick={() => onChoose(recipe)}>
+            <span>{recipe.title} <small>+ {missing.join(', ')}</small></span><span aria-hidden="true">›</span>
+          </button>
+        </li>)}
+      </ul>
+    </>}
     <div className="notebook-dialog-actions">
       <button type="button" onClick={onClose}>{nl ? 'Sluiten' : 'Close'}</button>
       {!entries.length && <button type="button" onClick={onAdd}>{nl ? 'Recept toevoegen' : 'Add recipe'}</button>}
