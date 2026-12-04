@@ -6,7 +6,7 @@ import { titleStyle, labelStyle, labelTextStyle, inputStyle } from '../../lib/fo
 import { useT } from '../../lib/i18n'
 
 export default function ExtrasStep({
-  title, servings, setServings, totalMinutes, setTotalMinutes,
+  section = 'all', title, servings, setServings, totalMinutes, setTotalMinutes,
   category, setCategory, subcategory, setSubcategory,
   existingCategories, existingSubcategories = {},
   photoPreview, onPhotoChange, onPhotoUrlPaste,
@@ -34,7 +34,8 @@ export default function ExtrasStep({
 
   return (
     <div>
-      <h2 style={titleStyle}>{t('extrasStep.heading')}</h2>
+      {section === 'all' && <h2 style={titleStyle}>{t('extrasStep.heading')}</h2>}
+      {section !== 'photo' && <>
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 14 }}>
         <label style={{ ...labelStyle, flex: 1 }}>
@@ -77,6 +78,8 @@ export default function ExtrasStep({
         />
       </div>
 
+      </>}
+      {section !== 'details' && <>
       <label style={labelStyle}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <span style={labelTextStyle}>{t('extrasStep.photoLabel')}</span>
@@ -199,6 +202,7 @@ export default function ExtrasStep({
           style={inputStyle}
         />
       </label>
+      </>}
     </div>
   )
 }
