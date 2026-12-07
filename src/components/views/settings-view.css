@@ -102,7 +102,11 @@
   border: 1px solid var(--settings-border);
   border-top: 0;
   border-radius: 0 0 9px 9px;
-  background: var(--settings-panel);
+  background-color: var(--settings-panel);
+  background-image:
+    linear-gradient(to right, transparent 7px, color-mix(in srgb, var(--tomato) 17%, transparent) 7px 8px, transparent 8px),
+    repeating-linear-gradient(to bottom, transparent 0 29px, color-mix(in srgb, var(--settings-border) 26%, transparent) 29px 30px);
+  background-position: 0 0, 0 8px;
 }
 .settings-general { display: grid; gap: 8px; }
 .settings-search { position: relative; margin-top: 2px; }
