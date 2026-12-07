@@ -134,7 +134,7 @@ export default function SettingsView({
       </header>
       <div className="settings-view__binder">
         <nav className="settings-view__tabs" role="tablist" aria-label={t('settings.title')}>
-          {SECTIONS.map(section => <button key={section.id} id={'settings-tab-' + section.id} type="button" role="tab" aria-controls="settings-panel" aria-selected={activeSection === section.id} onClick={() => setActiveSection(section.id)}>{section.label}</button>)}
+          {SECTIONS.map(section => <button key={section.id} id={'settings-tab-' + section.id} type="button" role="tab" aria-controls="settings-panel" aria-selected={activeSection === section.id} onClick={() => { setSearchMatch(null); setActiveSection(section.id) }}>{section.label}</button>)}
         </nav>
         <div id="settings-panel" className="settings-view__body" role="tabpanel" aria-labelledby={'settings-tab-' + activeSection}>
         {activeSection === 'general' && (
@@ -153,7 +153,7 @@ export default function SettingsView({
                 options={[{ value: 'en', label: 'English' }, { value: 'nl', label: 'Nederlands' }]} />
               </div>
             </SettingsGroup>
-            <SettingsGroup title={t('settings.themeLabel')} open>
+            <SettingsGroup title={t('settings.themeLabel')} open={searchMatch !== 'settings.homeIconLabel'}>
               <div style={cardStyle}>
                 <SegmentedControl
                 value={draft.theme}
@@ -190,7 +190,7 @@ export default function SettingsView({
 
         {activeSection === 'recipes' && (
           <>
-            <SettingsGroup title={t('settings.defaultViewLabel')} open>
+            <SettingsGroup title={t('settings.defaultViewLabel')} open={!['settings.cookbookLabel', 'settings.manageTags', 'settings.manageAllergenTags'].includes(searchMatch)}>
               <div style={cardStyle}>
                 <RowLabel>{t('settings.browseAs')}</RowLabel>
                 <SegmentedControl
@@ -276,7 +276,7 @@ export default function SettingsView({
 
         {activeSection === 'backup' && (
           <>
-            <SettingsGroup title={t('settings.keepCopyLabel')} open>
+            <SettingsGroup title={t('settings.keepCopyLabel')} open={!['settings.importBackup', 'settings.storageLabel'].includes(searchMatch)}>
               <div className="settings-backup-card" style={cardStyle}>
                 <div><RowLabel>{t('settings.fullBackup')}</RowLabel><div style={hintStyle}>{t('settings.fullBackupDesc')}</div></div>
                 <button onClick={handleExportBackup} disabled={exporting} style={secondaryBtnStyle}>
@@ -306,7 +306,7 @@ export default function SettingsView({
             </SettingsGroup>
           </>
         )}
-        <SettingsCredits />
+        {activeSection === 'general' && <SettingsCredits />}
         </div>
       </div>
 
@@ -1246,7 +1246,7 @@ function IngredientAllergenSection() {
 }
 
 function SettingsGroup({ title, open, children }) {
-  return <details className="settings-group" open={open}>
+  return <details className="settings-group" name="settings-section" open={open}>
     <summary>{title}</summary>
     <div className="settings-group__content">{children}</div>
   </details>
