@@ -75,9 +75,8 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  margin: 0 var(--settings-gutter) 11px;
+  margin: 0 var(--settings-gutter) 32px;
 }
-.settings-view__binder:has(.settings-general) { margin-bottom: 32px; }
 .settings-view__tabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
