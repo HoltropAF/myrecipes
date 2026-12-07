@@ -140,7 +140,7 @@ export default function SettingsView({
       </div>
 
       {/* Content — background shade matches active tab */}
-      <div className="settings-view__body" role="tabpanel">
+      <div className={activeSection === "general" ? "settings-view__body settings-view__body--general" : "settings-view__body"} role="tabpanel">
         {activeSection === 'general' && (
           <GeneralSection
             userEmail={userEmail}
@@ -333,7 +333,7 @@ function SettingsSearch({ sections, onJump }) {
   const sectionLabel = (id) => sections.find(s => s.id === id)?.label || id
 
   return (
-    <div style={{ position: 'relative', marginBottom: 12 }}>
+    <div className="settings-search">
       <input aria-label={t('settings.searchPlaceholder')}
         type="search"
         value={query}
@@ -472,17 +472,15 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
   }
 
   return (
-    <div style={cardStyle}>
-      <RowLabel>{t('settings.instanceLabel')}</RowLabel>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 4 }}>
-        <StorageRow label={t('settings.instanceProject')} value={info.projectRef || t('settings.instanceUnknown')} />
-        <StorageRow label={t('settings.instanceVersion')} value={'v' + __APP_VERSION__} />
-        {info.buildDate && (
-          <StorageRow label={t('settings.instanceBuild')} value={info.buildDate.replace('T', ' ').slice(0, 19) + ' UTC'} />
-        )}
-      </div>
-
-      <div style={{ height: 1, background: 'var(--line)', margin: '12px 0' }} />
+    <div className="settings-instance">
+      <details>
+        <summary><span>{t('settings.instanceLabel')}</span><span className="settings-instance__version">v{__APP_VERSION__}</span></summary>
+        <div className="settings-instance__details">
+          <StorageRow label={t('settings.instanceProject')} value={info.projectRef || t('settings.instanceUnknown')} />
+          {info.buildDate && <StorageRow label={t('settings.instanceBuild')} value={info.buildDate.replace('T', ' ').slice(0, 19) + ' UTC'} />}
+          <a href="https://github.com/HoltropAF/myrecipes/commits/main" target="_blank" rel="noopener noreferrer">{t('settings.instanceChangelog')}</a>
+        </div>
+      </details>
 
       {updateReady ? (
         <>
@@ -514,14 +512,6 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
         </>
       )}
 
-      <a
-        href="https://github.com/HoltropAF/myrecipes/commits/main"
-        target="_blank" rel="noopener noreferrer"
-        style={{
-          display: 'inline-block', marginTop: 10, fontFamily: 'var(--font-mono)', fontSize: 11.5,
-          color: 'var(--tomato-deep)', fontWeight: 600, textDecoration: 'none',
-        }}
-      >{t('settings.instanceChangelog')}</a>
     </div>
   )
 }
@@ -815,24 +805,15 @@ function GeneralSection({ userEmail, updateReady, onApplyUpdate, onCheckUpdate }
   const online = useOnline()
   return (
     <>
-      <SectionLabel>{t('settings.kitchenLabel')}</SectionLabel>
-      <div className="settings-account-card" style={cardStyle}>
+      <div className="settings-account-card">
         <span className="settings-account-card__avatar">{userEmail?.slice(0, 1).toUpperCase() || 'A'}</span>
         <span><b>{t('settings.cookbookAccount')}</b><small>{userEmail || t('settings.signedIn')}</small></span>
         <strong>{online ? t('settings.statusOnline') : t('settings.statusOffline')}</strong>
       </div>
 
-      <SectionLabel>{t('settings.updatesLabel')}</SectionLabel>
       <InstanceCard updateReady={updateReady} onApplyUpdate={onApplyUpdate} onCheckUpdate={onCheckUpdate} />
 
-      <SectionLabel>{t('settings.accountLabel')}</SectionLabel>
-      <button
-        onClick={() => supabase.auth.signOut()}
-        style={{
-          width: '100%', padding: '12px 0', borderRadius: 10, border: '1px solid var(--line)',
-          background: 'none', color: 'var(--tomato-deep)', fontFamily: 'var(--font-body)',
-          fontWeight: 600, fontSize: 15, cursor: 'pointer', marginTop: 4,
-        }}
+      <button className="settings-sign-out" onClick={() => supabase.auth.signOut()}
       >{t('settings.signOut')}</button>
       <footer className="settings-footer-links">
         <div>Built by</div>

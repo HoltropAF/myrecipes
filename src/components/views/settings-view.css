@@ -21,3 +21,54 @@
 .settings-footer-signature { color: var(--charcoal); font: 1.45rem/1.15 Georgia, serif; margin: 4px 0 8px; }
 .settings-footer-afterword { margin: 9px 0 0; font: 0.83rem/1.6 Georgia, serif; }
 .settings-footer-afterword a { font-weight: inherit; }
+.settings-view { min-height: 100%; }
+.settings-view__head { padding: 14px 18px 0; }
+.settings-view__head h1 { margin-bottom: 8px; }
+.settings-search { position: relative; }
+.settings-view__tabs { gap: 3px; }
+.settings-view__tabs button,
+.settings-view__tabs button[aria-selected="true"] { height: 44px; font-size: clamp(8px, 2.45vw, 11px); }
+
+.settings-view__body--general {
+  display: grid;
+  align-content: start;
+  gap: 11px;
+  padding: 13px 20px 20px;
+  background: var(--parchment);
+}
+.settings-view__body--general :is(.settings-account-card, .settings-instance) {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.settings-account-card { grid-template-columns: 35px minmax(0, 1fr) auto; }
+.settings-account-card span small { max-width: none; font-size: 10px; }
+.settings-instance summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: var(--charcoal);
+  font: 600 14px var(--font-body);
+  cursor: pointer;
+  list-style: none;
+}
+.settings-instance summary::-webkit-details-marker { display: none; }
+.settings-instance summary::after { content: '›'; color: var(--tomato-deep); font-size: 19px; }
+.settings-instance details[open] summary::after { transform: rotate(90deg); }
+.settings-instance__version { margin-inline-start: auto; font: 11px var(--font-mono); color: var(--charcoal-soft); }
+.settings-instance__details { display: grid; gap: 5px; padding: 0 0 9px; }
+.settings-instance__details a { color: var(--tomato-deep); font: 600 11px var(--font-mono); }
+.settings-sign-out {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tomato-deep);
+  font: 600 14px var(--font-body);
+  cursor: pointer;
+}
+.settings-view__body--general .settings-footer-links { padding: 3px 4px 8px; }
+.settings-view__body--general .settings-footer-signature { margin: 2px 0 4px; }
+.settings-view__body--general .settings-footer-afterword { margin-top: 5px; }
