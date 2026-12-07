@@ -38,8 +38,8 @@ const SEARCH_INDEX = [
   { section: 'recipes',    key: 'settings.defaultViewLabel',     extra: 'view list folders cookbook weergave lijst mappen' },
   { section: 'recipes',    key: 'settings.searchBy',             extra: 'search ingredient title zoeken ingredient titel' },
   { section: 'recipes',    key: 'settings.cookbookLabel',        extra: 'category default open categorie standaard' },
-  { section: 'recipes',       key: 'settings.manageTags',           extra: 'tags labels recipe tags beheren' },
-  { section: 'recipes',       key: 'settings.manageAllergenTags',   extra: 'allergens allergy gluten dairy nuts allergenen lactose noten' },
+  { section: 'tags',       key: 'settings.manageTags',           extra: 'tags labels recipe tags beheren' },
+  { section: 'tags',       key: 'settings.manageAllergenTags',   extra: 'allergens allergy gluten dairy nuts allergenen lactose noten' },
   { section: 'backup',     key: 'settings.fullBackup',           extra: 'backup export json download reservekopie' },
   { section: 'backup',     key: 'settings.printableCookbook',    extra: 'pdf print cookbook printen kookboek' },
   { section: 'backup',     key: 'settings.importBackup',         extra: 'import restore merge replace herstellen importeren template sjabloon upload recipes' },
@@ -65,13 +65,14 @@ export default function SettingsView({
     { id: 'general',    label: t('settings.general') },
     { id: 'appearance', label: 'App' },
     { id: 'recipes',    label: t('settings.recipes') },
+    { id: 'tags', label: t('settings.tags') },
     { id: 'backup',     label: 'Data' },
   ]
 
   const [activeSection, setActiveSectionState] = useState(() => {
     let saved = null
     try { saved = localStorage.getItem('settings-section') } catch { /* private mode */ }
-    return saved === 'tags' ? 'recipes' : SECTIONS.some(section => section.id === saved) ? saved : 'general'
+    return SECTIONS.some(section => section.id === saved) ? saved : 'general'
   })
   const setActiveSection = id => {
     setActiveSectionState(id)
@@ -200,7 +201,11 @@ export default function SettingsView({
             <SettingsGroup title={t('settings.pantryLabel')}>
               <AlwaysStockedEditor />
             </SettingsGroup>
-            <SettingsGroup title={t('settings.tags')} open={['settings.manageTags', 'settings.manageAllergenTags'].includes(searchMatch)}>
+          </>
+        )}
+
+        {activeSection === 'tags' && (
+          <>
               <div style={{ marginBottom: 16 }}>
                 <SegmentedControl
                 value={tagsSubTab}
@@ -217,7 +222,6 @@ export default function SettingsView({
               {tagsSubTab === 'allergen' && (
                 <IngredientAllergenSection />
               )}
-            </SettingsGroup>
           </>
         )}
 
