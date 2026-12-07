@@ -272,3 +272,27 @@
   font: 500 12px var(--font-body);
 }
 .settings-app-form .notebook-settings [role="status"]:empty { display: none; }
+
+
+.settings-app-theme .settings-segments {
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+}
+.settings-app-theme .settings-segments button {
+  flex: 0 1 auto;
+  min-width: 55px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--settings-bg) 65%, var(--settings-panel));
+  white-space: nowrap;
+}
+.settings-app-theme .settings-segments button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--settings-panel) 74%, var(--tomato));
+}
+.settings-app-form .notebook-settings button {
+  justify-self: end;
+  min-height: 36px;
+  padding-inline: 12px;
+}
