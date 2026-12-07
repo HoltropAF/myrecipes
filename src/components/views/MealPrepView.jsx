@@ -147,9 +147,9 @@ export default function MealPrepView({ recipes, onSelectRecipe, isGuest = false,
   const focusedDay = days[focusedDayIndex]
   const focusedMeals = scheduled.filter(item => dateKey(item.day) === dateKey(focusedDay))
 
-  return <div className="meal-planner">
+  return <div className="meal-planner cookbook-page">
     <div className="meal-planner__hero">
-    <header className="meal-planner__heading"><div><span className="meal-planner__eyebrow">{t('mealPrep.title')}</span><h1>{lang === 'nl' ? 'Een dag tegelijk.' : 'One day at a time.'}</h1><p>{lang === 'nl' ? 'Een klein plan. Een rustigere week.' : 'A small plan. A calmer week.'}</p></div></header>
+    <header className="meal-planner__heading"><div><h1 className="cookbook-heading">{t("mealPrep.title")}</h1></div></header>
     <div className="meal-planner__week">
       <button type="button" className="meal-planner__arrow" aria-label={t('mealPrep.previousWeek')} onClick={() => setWeekStart(addDays(weekStart, -7))}>‹</button>
       <div><strong>{dateKey(weekStart) === dateKey(startOfWeek()) ? t('mealPrep.thisWeek') : (lang === 'nl' ? 'Weekmenu' : 'Your week')}</strong><small>{weekLabel}</small></div>
@@ -209,7 +209,7 @@ function RecipePicker({ recipes, plannedIds, onChoose, onClose }) {
   const [query, setQuery] = useState('')
   const shown = recipes.filter(recipe => !query.trim() || `${recipe.title} ${recipe.category || ''}`.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 40)
   return <div onMouseDown={event => event.target === event.currentTarget && onClose()} style={sheetBackdropStyle}>
-    <section style={pickerSheetStyle} role="dialog" aria-modal="true" aria-labelledby="recipe-picker-title">
+    <section style={pickerSheetStyle} className="cookbook-sheet" role="dialog" aria-modal="true" aria-labelledby="recipe-picker-title">
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ flex: 1 }}><h2 id="recipe-picker-title" style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 20, color: 'var(--tomato-deep)' }}>Add a recipe</h2><p style={{ margin: '4px 0 12px', ...monoStyle }}>Tap one, then choose its day.</p></div><button onClick={onClose} aria-label="Close" style={closeButtonStyle}>×</button></div>
       <input aria-label="Search recipes…" autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder="Search recipes…" style={searchStyle} />
       <div style={{ display: 'grid', gap: 6, marginTop: 10 }}>

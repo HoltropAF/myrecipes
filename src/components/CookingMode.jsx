@@ -187,7 +187,7 @@ export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogg
   }
 
   return (
-    <div style={{ minHeight: '100dvh', background: 'var(--charcoal)', display: 'flex', flexDirection: 'column', color: 'var(--parchment)' }}>
+    <div className="cookbook-cooking">
       {/* Header */}
       <div style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--parchment)', fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: 14, cursor: 'pointer', opacity: 0.8 }}>
@@ -228,14 +228,14 @@ export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogg
       )}
 
       {/* Step content */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', margin: '12px 20px', padding: '20px 18px', textAlign: 'center', borderRadius: 16, background: activeTimers.length ? 'rgba(253,248,240,.06)' : 'transparent' }}>
+      <div className="cookbook-cooking-step">
         {activeTimers.length > 0 && <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '.08em', textTransform: 'uppercase', opacity: .5, marginBottom: 10 }}>Next step</div>}
         {current.section && (
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--tomato-deep)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 14 }}>
             {current.section}
           </div>
         )}
-        <div style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 600, lineHeight: 1.4, marginBottom: stepSeconds ? 28 : 0 }}>
+        <div className="cookbook-cooking-text" style={{ marginBottom: stepSeconds ? 28 : 0 }}>
           {convertStepTemperatures(current.content, unitSystem)}
         </div>
         {current.image_url && (
@@ -298,7 +298,7 @@ export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogg
       </div>
 
       {/* Nav buttons */}
-      <div style={{ display: 'flex', gap: 10, padding: '16px 20px calc(20px + env(safe-area-inset-bottom, 0px))' }}>
+      <div className="cookbook-cooking-nav">
         <button onClick={goBack} disabled={isFirst} style={{ ...navBtnStyle, opacity: isFirst ? 0.3 : 1 }}>{t('cookingMode.back')}</button>
         {isLast ? (
           <button onClick={() => setShowEndScreen(true)} style={{ ...primaryNavBtnStyle, flex: 2 }}>{t('cookingMode.done')}</button>

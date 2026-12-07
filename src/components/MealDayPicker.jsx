@@ -12,7 +12,7 @@ export default function MealDayPicker({ recipe, days, assignedDate, initialDate,
   const [selected, setSelected] = useState(() => new Set(includeInitialDate ? [...assignmentDates(assignedDate), initialDate] : assignmentDates(assignedDate || initialDate)))
   const dates = [...selected].sort()
   return <div onMouseDown={event => event.target === event.currentTarget && !saving && onClose()} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(42,36,32,.58)', display: 'flex', alignItems: 'flex-end' }}>
-    <section role="dialog" aria-modal="true" aria-labelledby="meal-days-title" style={{ width: '100%', maxHeight: '85dvh', overflowY: 'auto', padding: '18px 20px 0', borderRadius: '18px 18px 0 0', background: 'var(--card)' }}>
+    <section className="cookbook-sheet" role="dialog" aria-modal="true" aria-labelledby="meal-days-title" style={{ width: '100%', maxHeight: '85dvh', overflowY: 'auto', padding: '18px 20px 0', borderRadius: '18px 18px 0 0', background: 'var(--card)' }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 12 }}>
         <div style={{ flex: 1, minWidth: 0 }}><h2 id="meal-days-title" style={{ fontFamily: 'var(--font-display)', fontSize: 21, color: 'var(--tomato-deep)', margin: 0 }}>{nl ? 'Koken en restjes plannen' : 'Plan cooking & leftovers'}</h2><p style={{ fontFamily: 'var(--font-body)', fontSize: 13, marginTop: 5, color: 'var(--charcoal-soft)' }}>{recipe.title}</p></div>
         <button type="button" disabled={saving} onClick={onClose} aria-label={nl ? 'Sluiten' : 'Close'} style={{ width: 44, height: 44, border: 0, background: 'none', color: 'var(--charcoal-soft)', fontSize: 24 }}>×</button>

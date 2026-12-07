@@ -1,0 +1,151 @@
+.cookbook-page,
+.meal-planner.cookbook-page {
+  padding: 2px clamp(18px, 6vw, 28px) calc(105px + env(safe-area-inset-bottom));
+}
+
+.cookbook-page .cookbook-heading,
+.meal-planner.cookbook-page .cookbook-heading {
+  font: 600 clamp(25px, 7vw, 31px)/1.16 var(--font-display);
+  color: var(--tomato-deep);
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+
+.recipe-library .cookbook-section-title {
+  border-bottom: 1px solid var(--line);
+  padding-block: 4px 9px;
+}
+
+.cookbook-collection-title {
+  margin: 0 0 7px;
+  color: var(--charcoal-soft);
+  font: 600 12px/1.35 var(--font-body);
+}
+
+.cookbook-stack {
+  border-inline-start: 3px double var(--sage) !important;
+  overflow-wrap: anywhere;
+}
+
+.cookbook-stack-icon {
+  width: 20px;
+  height: 15px;
+  border: 1px solid var(--sage);
+  border-radius: 3px;
+  background: var(--card);
+  box-shadow: 2px 2px var(--parchment-dim), 3px 3px var(--sage);
+}
+
+.cookbook-recipe-link {
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--tomato-deep);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+/* Shared dialog surface. The viewport shrinks with the Android keyboard. */
+.cookbook-sheet[role="dialog"],
+.notebook-action-sheet {
+  box-sizing: border-box;
+  width: min(460px, calc(100% - 32px)) !important;
+  max-height: min(82dvh, calc(100dvh - 32px)) !important;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 16px;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px !important;
+  background: var(--card);
+  color: var(--charcoal);
+}
+
+.cookbook-sheet[role="dialog"]:not(.feedback-sheet__panel) {
+  margin-bottom: max(10px, env(safe-area-inset-bottom));
+  padding: 16px 18px !important;
+}
+
+.cookbook-shopping { --shopping-quantity-width: 3.5rem; }
+
+.cookbook-shopping-row {
+  display: grid;
+  grid-template-columns: minmax(0, var(--shopping-quantity-width)) minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.cookbook-shopping-row > span:first-child,
+.cookbook-shopping-item { overflow-wrap: anywhere; }
+.cookbook-shopping-item > span { margin-inline-start: 5px; }
+.cookbook-shopping-check > span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--sage);
+  border-radius: 6px;
+}
+.cookbook-shopping-check[aria-checked="true"] > span {
+  background: var(--sage);
+  color: var(--card);
+}
+
+.meal-planner.cookbook-page .meal-planner__hero {
+  margin: 0 0 20px;
+  padding: 0 0 14px;
+  background: transparent;
+  border-color: var(--line);
+}
+.meal-planner.cookbook-page .meal-planner__arrow { width: 44px; height: 44px; }
+.meal-planner.cookbook-page .meal-planner__day-strip button[aria-pressed="true"] {
+  background: var(--sage-light);
+  outline: 1px solid var(--sage);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+
+.cookbook-cooking {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--charcoal);
+  color: var(--parchment);
+}
+.cookbook-cooking-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: min(100% - 40px, 580px);
+  margin: 12px auto;
+  padding: 24px clamp(16px, 5vw, 28px);
+  border: 1px solid rgba(253, 248, 240, .24);
+  border-radius: 14px;
+  background: rgba(253, 248, 240, .06);
+}
+.cookbook-cooking-text {
+  font: 600 clamp(22px, 6.3vw, 34px)/1.45 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.cookbook-cooking-nav {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 10px;
+  width: min(100%, 620px);
+  margin-inline: auto;
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(253, 248, 240, .24);
+  background: var(--charcoal);
+}
+
+.cookbook-page :is(button,input,select):focus-visible,
+.cookbook-sheet :is(button,input,select):focus-visible,
+.cookbook-cooking button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

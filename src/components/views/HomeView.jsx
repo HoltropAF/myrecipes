@@ -58,7 +58,7 @@ export default function HomeView({ recipes, cookStats, onSelectRecipe, onAddReci
       {reportOpen && createPortal(<FeedbackSheet onClose={() => setReportOpen(false)} />, document.body)}
       {fridgeOpen && createPortal(
         <div className="feedback-sheet" role="presentation" onMouseDown={event => event.target === event.currentTarget && setFridgeOpen(false)}>
-          <div className="feedback-sheet__panel" style={{ maxHeight: '82dvh', overflowY: 'auto' }}>
+          <div className="feedback-sheet__panel cookbook-sheet" role="dialog" aria-modal="true" aria-label={lang === "nl" ? "Koelkastlijst" : "Fridge list"} style={{ maxHeight: '82dvh', overflowY: 'auto' }}>
             <button className="feedback-sheet__close" type="button" onClick={() => setFridgeOpen(false)} aria-label="Close">×</button>
             <div style={{ height: 22 }} />
             <WhatCanIMake

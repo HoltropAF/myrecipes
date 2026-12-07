@@ -165,9 +165,9 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
   const translatedDietTags = DIET_TAGS.map(d => ({ ...d, label: t(`diet.${d.key}`) }))
 
   return (
-    <div style={{ padding: mergeMode ? '0 20px 180px' : '0 20px 100px' }}>
+    <div className='cookbook-page recipe-library' style={{ paddingBottom: mergeMode ? 180 : undefined }}>
       <div style={{ marginBottom: 14 }}>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 600, color: 'var(--tomato-deep)', margin: 0 }}>{t('recipesView.title')}</h1>
+        <h1 className="cookbook-heading">{t('recipesView.title')}</h1>
       </div>
 
       <CollectionsBar
@@ -181,7 +181,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
       <div style={{
         display: 'flex', alignItems: 'center', gap: 8, padding: '5px 6px 5px 13px',
         border: '1px solid var(--line)', borderRadius: 99, background: 'var(--card)',
-        boxShadow: '0 5px 18px rgba(88, 31, 24, 0.07)', marginBottom: 10,
+        minHeight: 48, marginBottom: 8,
       }}>
         <SearchIcon />
         <input aria-label={searchMode === 'ingredient' ? t('recipesView.searchIngredientPlaceholder') : t('recipesView.searchPlaceholder')}
@@ -233,7 +233,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
 
       {showFilters && (
         <div onClick={() => setShowFilters(false)} style={sheetBackdropStyle}>
-          <div onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t('recipesView.filtersBtn')} style={sheetStyle}>
+          <div onClick={e => e.stopPropagation()} className="cookbook-sheet" role="dialog" aria-modal="true" aria-label={t('recipesView.filtersBtn')} style={sheetStyle}>
             <div style={{ width: 38, height: 4, borderRadius: 99, background: 'var(--line)', margin: '0 auto 16px' }} />
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', color: 'var(--tomato-deep)', fontSize: 22 }}>{t('recipesView.filtersBtn')}</h2>
@@ -296,7 +296,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
           <summary style={{ cursor: 'pointer', paddingBlock: 8, fontWeight: 650 }}>{nl ? 'Favorieten bij de hand' : 'Favorites nearby'}</summary>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {recipes.filter(recipe => recipe.wishlist).slice(0, 6).map(recipe => (
-              <button key={recipe.id} type="button" className="recipe-detail__secondary" onClick={() => onSelect(recipe)}>{recipe.title}</button>
+              <button key={recipe.id} type="button" className="cookbook-recipe-link" onClick={() => onSelect(recipe)}>{recipe.title}</button>
             ))}
           </div>
         </details>
@@ -336,7 +336,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
             </nav>
           )}
           {displaySections.map(([category, items], index) => <section key={category} style={{ display: 'grid', gap: 10 }}>
-            {sortBy === 'category' && <h2 id={'recipe-category-' + index} tabIndex={-1} style={{ scrollMarginTop: 12, margin: '8px 0 0', color: 'var(--tomato-deep)', fontFamily: 'var(--font-display)', fontSize: 17 }}>
+            {sortBy === 'category' && <h2 id={'recipe-category-' + index} tabIndex={-1} className='cookbook-section-title' style={{ scrollMarginTop: 12, margin: '8px 0 0', color: 'var(--tomato-deep)', fontFamily: 'var(--font-display)', fontSize: 17 }}>
               {category || (lang === 'nl' ? 'Zonder categorie' : 'Uncategorized')}
             </h2>}
             {items.map(item => item.group ? (
@@ -546,7 +546,7 @@ function GroupCard({ group, members, onOpen, showMembers = false, selected }) {
   const { t } = useT()
   const photoMembers = members.filter(m => m.photo_url).slice(0, 3)
   return (
-    <div {...pressable(onOpen)} aria-pressed={selected} style={{
+    <div {...pressable(onOpen)} className="cookbook-stack" aria-pressed={selected} style={{
       background: selected ? 'var(--sage-light)' : 'var(--card)', border: selected ? '1px solid var(--tomato)' : '1px solid var(--line)', borderRadius: 10, padding: '14px 16px', cursor: 'pointer',
       display: 'flex', gap: 12, alignItems: 'center',
     }}>
@@ -557,7 +557,7 @@ function GroupCard({ group, members, onOpen, showMembers = false, selected }) {
             border: '2px solid var(--card)', left: i * 6, top: i * 6, zIndex: photoMembers.length - i,
           }} />
         )) : (
-          <div style={{ width: 48, height: 48, borderRadius: 8, background: 'var(--parchment-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22 }}>🍽</div>
+          <div style={{ width: 48, height: 48, borderRadius: 8, background: 'var(--parchment-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22 }}><span className="cookbook-stack-icon" aria-hidden="true" /></div>
         )}
       </div>
       <div style={{ minWidth: 0, flex: 1 }}>
@@ -657,7 +657,7 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
 
   return (
     <div onMouseDown={e => e.target === e.currentTarget && onClose()} style={sheetBackdropStyle}>
-      <section style={sheetStyle} role="dialog" aria-modal="true" aria-labelledby="group-members-title">
+      <section style={sheetStyle} className="cookbook-sheet" role="dialog" aria-modal="true" aria-labelledby="group-members-title">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
           <h2 id="group-members-title" style={{ margin: 0, flex: 1, fontFamily: 'var(--font-display)', fontSize: 20, color: 'var(--tomato-deep)' }}>{group.name}</h2>
           {!showAddPicker && <button type="button" disabled={busy} aria-pressed={editing} style={ungroupButtonStyle}
@@ -783,7 +783,7 @@ function CollectionsBar({ collections, collectionRecipeMap, activeId, onSelect, 
 
   return (
     <div style={{ marginBottom: 14 }}>
-      {collections.length > 0 && (
+      {collections.length > 0 && <h2 className="cookbook-collection-title">{t("collections.title")}</h2>}{collections.length > 0 && (
         <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 8 }}>
           {collections.map(col => {
             const count = (collectionRecipeMap[col.id] || new Set()).size
@@ -791,7 +791,7 @@ function CollectionsBar({ collections, collectionRecipeMap, activeId, onSelect, 
             return (
               <button
                 key={col.id}
-                onClick={() => onSelect(isActive ? null : col.id)}
+                aria-pressed={isActive} onClick={() => onSelect(isActive ? null : col.id)}
                 style={{
                   flexShrink: 0, padding: '6px 12px', borderRadius: 99, cursor: 'pointer',
                   border: `1px solid ${isActive ? 'var(--tomato)' : 'var(--line)'}`,

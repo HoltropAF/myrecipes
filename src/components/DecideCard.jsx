@@ -136,7 +136,7 @@ export default function DecideCard({ recipes, cookStats = {}, onSelect, homeComp
         {fridgeOffer && <FridgeShoppingOffer recipe={fridgeOffer.recipe} scope={fridgeOffer.scope} recipes={recipes} onClose={() => setFridgeOffer(null)} />}
         {showMealTypes && createPortal(
           <div className="decide-meal-picker" role="presentation" onClick={closeCompactPicker}>
-            <section role="dialog" aria-modal="true" aria-labelledby="meal-picker-title" onClick={event => event.stopPropagation()}>
+            <section className="cookbook-sheet" role="dialog" aria-modal="true" aria-labelledby="meal-picker-title" onClick={event => event.stopPropagation()}>
               <button className="decide-meal-picker__close" onClick={closeCompactPicker} aria-label={t('decide.closePicker', 'Close')}>×</button>
               {!compactSuggestion ? <>
                 <h3 id="meal-picker-title">{t('decide.pickMealType', 'What kind of recipe?')}</h3>

@@ -85,7 +85,7 @@ export default function MergeRecipesSheet({ recipes, existingGroups = [], target
 
   return (
     <div onMouseDown={e => e.target === e.currentTarget && onClose()} style={backdropStyle}>
-      <section style={sheetStyle} role="dialog" aria-modal="true" aria-labelledby="merge-recipes-title">
+      <section style={sheetStyle} className="cookbook-sheet" role="dialog" aria-modal="true" aria-labelledby="merge-recipes-title">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
           <h2 id="merge-recipes-title" style={{ margin: 0, flex: 1, fontFamily: 'var(--font-display)', fontSize: 20, color: 'var(--tomato-deep)' }}>
             {targetGroup ? (lang === 'nl' ? 'Koppelen aan ' : 'Link to ') + targetGroup.name : t('mergeRecipes.title')}

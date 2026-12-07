@@ -153,6 +153,7 @@ const SettingsView     = lazy(() => import('./components/views/SettingsView'))
 import ErrorBoundary from './components/ErrorBoundary'
 import { useOnline } from './lib/useOnline'
 import './App.css'
+import './cookbook.css'
 
 // Every lazily-loaded screen gets an error boundary as well as a Suspense
 // boundary. Without one, a render error (or a chunk 404 after a deploy) leaves

@@ -193,8 +193,8 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
     .filter(section => section.rows.length > 0)
 
   return (
-    <div style={{ padding: '0 20px 100px' }}>
-      <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 600, color: 'var(--tomato-deep)', marginBottom: 16 }}>
+    <div className="cookbook-page cookbook-shopping">
+      <h1 className="cookbook-heading">
         {t('shopping.title')}
       </h1>
 
@@ -204,7 +204,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
           onKeyDown={e => e.key === 'Enter' && addManualItem()}
           placeholder={t('shopping.addPlaceholder')}
           style={{
-            flex: 1, padding: '11px 13px', borderRadius: 9, border: '1px solid var(--line)',
+            flex: 1, minWidth: 0, padding: '11px 13px', borderRadius: 9, border: '1px solid var(--line)',
             background: 'var(--card)', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 15,
           }}
         />
@@ -215,11 +215,11 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
       </div>
 
       {!loading && (
-        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'nowrap', gap: 4, marginBottom: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 4, marginBottom: 14 }}>
           {['aisle', 'recipe', 'alpha'].map(mode => (
             <button
               key={mode}
-              onClick={() => changeGrouping(mode)}
+              aria-pressed={grouping === mode} onClick={() => changeGrouping(mode)}
               style={{
                 minHeight: 44, padding: '5px 8px', borderRadius: 99, cursor: 'pointer', whiteSpace: 'nowrap',
                 border: `1px solid ${grouping === mode ? 'var(--tomato)' : 'var(--line)'}`,
@@ -255,7 +255,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
           </button>}
           {hideChecked && visibleSections.length === 0 && <div role="status"><Empty>{nl ? 'Alles is aangevinkt. Toon de items om ze terug te zetten.' : 'Everything is checked. Show the items to bring them back.'}</Empty></div>}
           {visibleSections.map(section => (
-            <div key={section.key} style={{ marginBottom: 14 }}>
+            <section key={section.key} className="cookbook-shopping-section" style={{ marginBottom: 14 }}>
               {section.label && (
                 <div style={{
                   fontFamily: 'var(--font-mono)', fontSize: 10.5, textTransform: 'uppercase',
@@ -269,7 +269,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
                 </div>
               )}
               <div style={{
-                background: 'var(--card)', border: '1px solid var(--line)', borderRadius: 12,
+                borderTop: '1px solid var(--line)',
                 overflow: 'hidden', opacity: section.dimmed ? 0.6 : 1,
               }}>
                 {section.rows.map((g, i) => {
@@ -277,37 +277,34 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
                   return (
                     <SwipeToDelete key={g.key} onDelete={() => removeGroup(g.ids)}>
                       <div style={{
-                        display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px',
+                        display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0',
                         borderBottom: i < section.rows.length - 1 ? '1px solid var(--line)' : 'none',
                       }}>
                         <button
-                          type="button" role="checkbox" aria-checked={g.checked} aria-label={g.displayName}
+                          type="button" role="checkbox" className="cookbook-shopping-check" aria-checked={g.checked} aria-label={g.displayName}
                           onClick={() => setGroupChecked(g.ids, !g.checked)}
                           style={{
-                            width: 22, height: 22, borderRadius: 6, flexShrink: 0, cursor: 'pointer',
-                            border: `2px solid ${g.checked ? 'var(--sage)' : 'var(--line)'}`,
-                            background: g.checked ? 'var(--sage)' : 'transparent',
+                            width: 44, height: 44, flexShrink: 0, cursor: 'pointer', border: 0, background: 'transparent',
                             display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--card)', fontSize: 13,
                           }}
-                        >{g.checked ? '✓' : ''}</button>
+                        ><span aria-hidden='true'>{g.checked ? '✓' : ''}</span></button>
                         <div style={{
                           flex: 1, minWidth: 0, fontFamily: 'var(--font-body)', fontSize: 15,
                           color: g.checked ? 'var(--charcoal-soft)' : 'var(--charcoal)',
                           textDecoration: g.checked ? 'line-through' : 'none',
                         }}>
-                          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                          <div className="cookbook-shopping-row">
                             <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--tomato-deep)', fontWeight: 600, minWidth: 44, flexShrink: 0, display: 'inline-block' }}>
                               {g.amountLabel || ' '}
                             </span>
-                            <span>{g.displayName}</span>
-                            {g.optional && <span style={optionalBadgeStyle}>{t('shopping.optional')}</span>}
+                            <span className="cookbook-shopping-item">{g.displayName}{g.optional && <span style={optionalBadgeStyle}>{t("shopping.optional")}</span>}</span>
                           </div>
                           {/* Which recipe put this on the list. recipe_id has
                               been stored since the beginning and never shown. */}
                           {sources.length > 0 && !g.checked && (
                             <div style={{
                               fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--charcoal-soft)',
-                              marginTop: 2, marginLeft: 50, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                              marginTop: 2, marginInlineStart: "calc(var(--shopping-quantity-width) + 8px)", overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                             }}>
                               {sources.slice(0, 2).join(' · ')}
                               {sources.length > 2 && ` +${sources.length - 2}`}
@@ -319,7 +316,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
                   )
                 })}
               </div>
-            </div>
+            </section>
           ))}
 
           {checkedCount > 0 && (
