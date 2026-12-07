@@ -150,7 +150,7 @@ export default function SettingsView({
           <div className="settings-app-form">
             <section className="settings-app-theme">
               <h2>{nl ? 'Thema' : 'Theme'}</h2>
-              <SegmentedControl label={nl ? 'Thema' : 'Theme'} value={draft.theme} onChange={value => patch('theme', value)}
+              <SegmentedControl variant="theme" label={nl ? 'Thema' : 'Theme'} value={draft.theme} onChange={value => patch('theme', value)}
                 options={['light', 'dark', 'auto'].map((value, index) => ({
                   value,
                   label: [t('settings.themeLight'), t('settings.themeDark'), t('settings.themeAuto')][index],
@@ -1247,8 +1247,8 @@ function RowLabel({ children }) {
   )
 }
 
-function SegmentedControl({ label, value, onChange, options }) {
-  return <div className="settings-segments" role="group" aria-label={label}>
+function SegmentedControl({ label, value, onChange, options, variant }) {
+  return <div className={variant === "theme" ? "settings-theme-buttons" : "settings-segments"} role="group" aria-label={label}>
     {options.map(option => <button key={option.value} type="button" aria-pressed={value === option.value}
       onClick={() => onChange(option.value)}>{option.icon}{option.label}</button>)}
   </div>
@@ -1273,7 +1273,7 @@ function ThemeIcon({ value }) {
     dark: 'M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z',
     auto: 'M4 5h16v11H4zM8 20h8m-4-4v4',
   }
-  return <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  return <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
     strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[value]} /></svg>
 }
 

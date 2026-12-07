@@ -274,22 +274,32 @@
 .settings-app-form .notebook-settings [role="status"]:empty { display: none; }
 
 
-.settings-app-theme .settings-segments {
-  gap: 6px;
-  padding: 0;
-  background: transparent;
-}
-.settings-app-theme .settings-segments button {
-  flex: 0 1 auto;
+.settings-theme-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.settings-theme-buttons button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
   min-width: 55px;
-  padding-inline: 10px;
+  height: 34px;
+  padding: 4px 10px;
   border: 0;
   border-radius: 20px;
-  background: color-mix(in srgb, var(--settings-bg) 65%, var(--settings-panel));
+  background: var(--settings-theme-button, var(--settings-input));
+  color: var(--tomato-deep);
+  font: 500 11px var(--font-body);
   white-space: nowrap;
+  cursor: pointer;
 }
-.settings-app-theme .settings-segments button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--settings-panel) 74%, var(--tomato));
+.settings-theme-buttons button svg { flex: none; opacity: .76; }
+.settings-theme-buttons button[aria-pressed="true"] {
+  background: var(--settings-theme-selected, color-mix(in srgb, var(--settings-panel) 74%, var(--tomato)));
+  font-weight: 700;
+}
+[data-palette="forest"]:not([data-theme="dark"]) .settings-view {
+  --settings-theme-button: #dce7d8;
+  --settings-theme-selected: #b3cab5;
 }
 .settings-app-form .notebook-settings button {
   justify-self: end;
