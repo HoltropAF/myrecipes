@@ -57,7 +57,9 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
   const almostReady = almostReadyEntries
     .map(({ recipeId, missing }) => ({ recipe: recipes.find(recipe => recipe.id === recipeId), missing }))
     .filter(item => item.recipe)
-  const heading = readNotebook(scope).heading || (nl ? 'In de koelkast' : 'In the fridge')
+  const notebook = readNotebook(scope)
+  const heading = notebook.heading || (nl ? 'In de koelkast' : 'In the fridge')
+  const almostReadyHeading = notebook.almostReadyHeading || (nl ? 'Bijna klaar' : 'Almost ready')
   const art = illustrations['../../assets/notebook/' + recipeArt(tonight) + '.png']
 
   function saveFridge(ids, foods) {
@@ -94,7 +96,7 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
         <button type="button" onClick={() => setFridgeMode('choose')}>{nl ? '+ Recept toevoegen' : '+ Add recipe'}</button>
       </div>
       <div className="notebook-section-heading notebook-almost-heading">
-        <h3 className="notebook-label">{nl ? 'Bijna klaar' : 'Almost ready'}</h3>
+        <h3 className="notebook-label">{almostReadyHeading}</h3>
         <NotebookEditButton label={nl ? 'Bijna klaar bewerken' : 'Edit almost ready'} onClick={() => setFridgeMode('almost')} />
       </div>
       {almostReady.length ? <ul className="notebook-almost">

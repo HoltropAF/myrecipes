@@ -12,13 +12,14 @@ export function readNotebook(scope) {
         .filter(item => item.missing.length) : [],
       ingredients: typeof saved?.ingredients === 'string' ? saved.ingredients : '',
       heading: typeof saved?.heading === 'string' ? saved.heading : '',
+      almostReadyHeading: typeof saved?.almostReadyHeading === 'string' ? saved.almostReadyHeading : '',
       foodItems: Array.isArray(saved?.foodItems) ? saved.foodItems.filter(item => typeof item?.id === 'string' && typeof item?.title === 'string').slice(0, MAX_FRIDGE_RECIPES) : [],
       recipeIds: Array.isArray(saved?.recipeIds)
         ? [...new Set(saved.recipeIds.filter(id => typeof id === 'string'))].slice(0, MAX_FRIDGE_RECIPES)
         : [],
     }
   } catch {
-    return { heading: '', ingredients: '', recipeIds: [], foodItems: [], almostReady: [] }
+    return { heading: '', almostReadyHeading: '', ingredients: '', recipeIds: [], foodItems: [], almostReady: [] }
   }
 }
 
