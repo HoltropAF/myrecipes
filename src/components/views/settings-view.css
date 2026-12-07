@@ -12,7 +12,7 @@
 
 .settings-view {
   --settings-bg: color-mix(in srgb, var(--tomato) 8%, var(--parchment));
-  --settings-panel: color-mix(in srgb, var(--tomato) 16%, var(--parchment));
+  --settings-panel: color-mix(in srgb, var(--settings-bg) 35%, var(--card));
   --settings-input: color-mix(in srgb, var(--settings-panel) 65%, var(--settings-bg));
   --settings-border: color-mix(in srgb, var(--tomato) 65%, var(--line));
   --settings-gutter: clamp(24px, 7.6vw, 30px);
@@ -24,7 +24,7 @@
 }
 [data-palette="forest"]:not([data-theme="dark"]) .settings-view {
   --settings-bg: #e4ece0;
-  --settings-panel: #d2dfce;
+  --settings-panel: #edf2e9;
   --settings-input: #d8e4d4;
   --settings-border: #79957e;
 }
@@ -102,11 +102,7 @@
   border: 1px solid var(--settings-border);
   border-top: 0;
   border-radius: 0 0 9px 9px;
-  background-color: var(--settings-panel);
-  background-image:
-    linear-gradient(to right, transparent 7px, color-mix(in srgb, var(--tomato) 17%, transparent) 7px 8px, transparent 8px),
-    repeating-linear-gradient(to bottom, transparent 0 29px, color-mix(in srgb, var(--settings-border) 26%, transparent) 29px 30px);
-  background-position: 0 0, 0 8px;
+  background: var(--settings-panel);
 }
 .settings-general { display: grid; gap: 8px; }
 .settings-search { position: relative; margin-top: 2px; }
