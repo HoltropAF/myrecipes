@@ -147,14 +147,28 @@
 
 
 .settings-group {
-  --settings-disclosure-line: color-mix(in srgb, var(--settings-border) 52%, transparent);
   --settings-card: color-mix(in srgb, var(--settings-panel) 74%, var(--settings-bg));
   --card: var(--settings-card);
   --parchment: var(--settings-bg);
-  border-bottom: 1px solid var(--settings-disclosure-line);
 }
-.settings-group:first-child { border-top: 1px solid var(--settings-disclosure-line); }
-.settings-group > summary { min-height: 44px; padding-block: 12px; }
+.settings-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding-block: 9px;
+  list-style: none;
+  font: 400 14px/1.35 var(--font-body);
+}
+.settings-group > summary::-webkit-details-marker { display: none; }
+.settings-group__arrow {
+  flex: none;
+  width: 10px;
+  color: var(--charcoal-soft);
+  text-align: center;
+  font-size: 17px;
+}
+.settings-group[open] > summary .settings-group__arrow { transform: rotate(90deg); }
 .settings-group__content { padding-bottom: 5px; }
 
 .settings-group__label { margin: 0 0 8px; color: var(--charcoal-soft); font: 11px var(--font-mono); }
