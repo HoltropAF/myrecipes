@@ -2,7 +2,8 @@
 // restore, PDF cookbook, and app/storage info.
 
 import NotebookSettings from './NotebookSettings'
-import { useMemo, useState, useEffect, useRef } from 'react'
+import HomeButtonIcon from '../HomeButtonIcon'
+import { useMemo, useState, useEffect, useRef, useId } from 'react'
 import { supabase } from '../../lib/supabase'
 import { exportFullBackup, exportCookbookPDF } from '../../lib/exportUtils'
 import { parseBackup, summariseAgainst, importBackup, ImportError, IMPORT_TABLES } from '../../lib/importUtils'
@@ -146,46 +147,28 @@ export default function SettingsView({
         )}
 
         {activeSection === 'appearance' && (
-          <>
-            <SettingsGroup title={nl ? 'Taal' : 'Language'} open={searchMatch === 'settings.language'}>
-              <div style={cardStyle}>
-                <SegmentedControl value={draft.language} onChange={value => patch('language', value)}
-                options={[{ value: 'en', label: 'English' }, { value: 'nl', label: 'Nederlands' }]} />
-              </div>
-            </SettingsGroup>
-            <SettingsGroup title={t('settings.themeLabel')} open={searchMatch !== 'settings.homeIconLabel'}>
-              <div style={cardStyle}>
-                <SegmentedControl
-                value={draft.theme}
-                onChange={v => patch('theme', v)}
-                options={[
-                  { value: 'light', label: t('settings.themeLight') },
-                  { value: 'dark',  label: t('settings.themeDark') },
-                  { value: 'auto',  label: t('settings.themeAuto') },
-                ]}
-                />
-                <div style={hintStyle}>{t('settings.themeHint')}</div>
-                <RowLabel>{t('settings.paletteLabel')}</RowLabel>
-                <PaletteControl value={draft.palette || 'blush'} onChange={v => patch('palette', v)} />
-              </div>
-
-            </SettingsGroup>
-            <SettingsGroup title={t('settings.navigationLabel')} open={searchMatch === 'settings.homeIconLabel'}>
-                <NotebookSettings scope={notebookScope} />
-              <div style={cardStyle}>
-                <RowLabel>{t('settings.homeIconChoice')}</RowLabel>
-                <SegmentedControl
-                value={draft.homeIcon}
-                onChange={v => patch('homeIcon', v)}
-                options={[
-                  { value: 'compass',  label: t('settings.homeIconCompass') },
-                  { value: 'cookbook', label: t('settings.homeIconCookbook') },
-                ]}
-                />
-                <div style={hintStyle}>{t('settings.homeIconHint')}</div>
-              </div>
-            </SettingsGroup>
-          </>
+          <div className="settings-app-form">
+            <section className="settings-app-theme">
+              <h2>{nl ? 'Thema' : 'Theme'}</h2>
+              <SegmentedControl label={nl ? 'Thema' : 'Theme'} value={draft.theme} onChange={value => patch('theme', value)}
+                options={['light', 'dark', 'auto'].map((value, index) => ({
+                  value,
+                  label: [t('settings.themeLight'), t('settings.themeDark'), t('settings.themeAuto')][index],
+                  icon: <ThemeIcon value={value} />,
+                }))} />
+            </section>
+            <SettingsPicker label="Accent" value={draft.palette || 'blush'} onChange={value => patch('palette', value)}
+              options={PALETTE_OPTIONS} />
+            <SettingsPicker label={nl ? 'Taal' : 'Language'} value={draft.language} onChange={value => patch('language', value)}
+              options={[{ value: 'en', label: 'English' }, { value: 'nl', label: 'Nederlands' }]} />
+            <SettingsPicker label={nl ? 'Starticoon' : 'Home icon'} value={draft.homeIcon || 'compass'} onChange={value => patch('homeIcon', value)}
+              options={['compass', 'cookbook'].map((value, index) => ({
+                value,
+                label: [t('settings.homeIconCompass'), t('settings.homeIconCookbook')][index],
+                icon: <HomeButtonIcon variant={value} size={19} />,
+              }))} />
+            <NotebookSettings scope={notebookScope} />
+          </div>
         )}
 
         {activeSection === 'recipes' && (
@@ -1264,35 +1247,70 @@ function RowLabel({ children }) {
   )
 }
 
-function SegmentedControl({ value, onChange, options }) {
-  return (
-    <div style={{ display: 'flex', gap: 6 }}>
-      {options.map(opt => (
-        <button
-          key={opt.value}
-          onClick={() => onChange(opt.value)}
-          style={{
-            flex: 1, height: 29, padding: '2px 0', borderRadius: 7, cursor: 'pointer',
-            border: `1px solid ${value === opt.value ? 'var(--tomato)' : 'var(--line)'}`,
-            background: value === opt.value ? 'var(--tomato)' : 'var(--card)',
-            color: value === opt.value ? '#fffdf9' : 'var(--charcoal)',
-            fontFamily: 'var(--font-mono)', fontWeight: 600, fontSize: 9,
-          }}
-        >{opt.label}</button>
-      ))}
-    </div>
-  )
+function SegmentedControl({ label, value, onChange, options }) {
+  return <div className="settings-segments" role="group" aria-label={label}>
+    {options.map(option => <button key={option.value} type="button" aria-pressed={value === option.value}
+      onClick={() => onChange(option.value)}>{option.icon}{option.label}</button>)}
+  </div>
 }
 
-function PaletteControl({ value, onChange }) {
-  const palettes = [
-    ['blush', 'Blush', '#b96f72'],
-    ['forest', 'Forest', '#477a5e'],
-    ['sunset', 'Sunset', '#dc704c'],
-    ['ocean', 'Ocean', '#4f8995'],
-    ['midnight', 'Midnight', '#7665a5'],
-  ]
-  return <div className="settings-palette">{palettes.map(([id, label, color]) => <button key={id} aria-pressed={value === id} onClick={() => onChange(id)}><i style={{ background: color }} />{label}</button>)}</div>
+const PALETTE_OPTIONS = [
+  ['blush', 'Blush', '#b96f72', '#803c44'],
+  ['forest', 'Forest', '#477a5e', '#315c47'],
+  ['sunset', 'Sunset', '#dc704c', '#b95034'],
+  ['ocean', 'Ocean', '#4f8995', '#356b78'],
+  ['midnight', 'Midnight', '#8876b7', '#6654a0'],
+].map(([value, label, accent, deep]) => ({
+  value,
+  label,
+  icon: <span className="settings-picker__swatch" aria-hidden="true"
+    style={{ backgroundImage: 'linear-gradient(135deg, ' + accent + ' 50%, ' + deep + ' 50%)' }} />,
+}))
+
+function ThemeIcon({ value }) {
+  const paths = {
+    light: 'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+    dark: 'M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z',
+    auto: 'M4 5h16v11H4zM8 20h8m-4-4v4',
+  }
+  return <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[value]} /></svg>
+}
+
+function SettingsPicker({ label, value, onChange, options }) {
+  const id = useId()
+  const menuRef = useRef(null)
+  const triggerRef = useRef(null)
+  const current = options.find(option => option.value === value) || options[0]
+
+  function positionMenu(event) {
+    const menu = menuRef.current
+    if (menu.matches(':popover-open')) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const width = Math.max(rect.width, 138)
+    const below = window.innerHeight - rect.bottom - 8
+    const above = rect.top - 8
+    const openUp = below < options.length * 38 && above > below
+    menu.style.left = Math.max(8, rect.right - width) + 'px'
+    menu.style.width = width + 'px'
+    menu.style.maxHeight = Math.min(200, openUp ? above : below) + 'px'
+    menu.style.top = openUp ? 'auto' : rect.bottom + 2 + 'px'
+    menu.style.bottom = openUp ? window.innerHeight - rect.top + 2 + 'px' : 'auto'
+  }
+
+  return <div className="settings-app-row">
+    <span className="settings-app-label">{label}</span>
+    <button className="settings-picker" type="button" ref={triggerRef} popoverTarget={id}
+      aria-label={label + ': ' + current.label} onClick={positionMenu}>
+      {current.label}<span aria-hidden="true">›</span>
+    </button>
+    <div id={id} ref={menuRef} popover="auto" className="settings-picker__overlay" role="group" aria-label={label}>
+      {options.map(option => <button key={option.value} type="button" aria-pressed={current.value === option.value}
+        onClick={() => { menuRef.current.hidePopover(); onChange(option.value); triggerRef.current.focus() }}>
+        {option.icon}<span>{option.label}</span>{current.value === option.value && <span className="settings-picker__check" aria-hidden="true">✓</span>}
+      </button>)}
+    </div>
+  </div>
 }
 
 function ToggleRow({ label, sub, checked, onChange }) {
