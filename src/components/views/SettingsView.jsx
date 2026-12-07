@@ -38,6 +38,7 @@ const SEARCH_INDEX = [
   { section: 'recipes',    key: 'settings.defaultViewLabel',     extra: 'view list folders cookbook weergave lijst mappen' },
   { section: 'recipes',    key: 'settings.searchBy',             extra: 'search ingredient title zoeken ingredient titel' },
   { section: 'recipes',    key: 'settings.cookbookLabel',        extra: 'category default open categorie standaard' },
+  { section: 'recipes', key: 'settings.alwaysStocked', extra: 'pantry shopping staples always stocked voorraad boodschappen' },
   { section: 'tags',       key: 'settings.manageTags',           extra: 'tags labels recipe tags beheren' },
   { section: 'tags',       key: 'settings.manageAllergenTags',   extra: 'allergens allergy gluten dairy nuts allergenen lactose noten' },
   { section: 'backup',     key: 'settings.fullBackup',           extra: 'backup export json download reservekopie' },
@@ -198,7 +199,7 @@ export default function SettingsView({
                   ...categories.map(category => ({ value: category, label: category })),
                 ]} />
             </div>
-            <SettingsGroup title={t('settings.pantryLabel')}>
+            <SettingsGroup title={t('settings.alwaysStocked')} open={searchMatch === 'settings.alwaysStocked'}>
               <AlwaysStockedEditor />
             </SettingsGroup>
           </>
@@ -785,7 +786,8 @@ function SettingsCredits() {
 }
 
 function AlwaysStockedEditor() {
-  const { t } = useT()
+  const { t, lang } = useT()
+  const addLabel = lang === 'nl' ? 'Ingrediënt toevoegen' : 'Add an ingredient'
   const [items, setItems] = useState(() => [...getAlwaysStocked()])
   const [input, setInput] = useState('')
   const update = next => { setItems(next); saveAlwaysStocked(next) }
@@ -797,13 +799,12 @@ function AlwaysStockedEditor() {
   const reset = () => update([...ALWAYS_STOCKED])
 
   return <div style={cardStyle}>
-    <RowLabel>{t('settings.alwaysStocked')}</RowLabel>
     <div style={hintStyle}>{t('settings.alwaysStockedHint')}</div>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '12px 0' }}>
       {items.map(item => <button key={item} onClick={() => update(items.filter(value => value !== item))} title={t('settings.removeItem')(item)} aria-label={t('settings.removeItem')(item)} style={stockedChipStyle}>{item} ×</button>)}
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 7 }}>
-      <input aria-label="Add an ingredient" value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') add() }} placeholder="Add an ingredient" style={selectStyle} />
+      <input aria-label={addLabel} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') add() }} placeholder={addLabel} style={selectStyle} />
       <button onClick={add} disabled={!input.trim()} style={secondaryBtnStyle}>{t('settings.addBtn')}</button>
     </div>
     <button onClick={reset} style={{ ...secondaryBtnStyle, marginTop: 9 }}>{t('settings.restoreDefaults')}</button>
