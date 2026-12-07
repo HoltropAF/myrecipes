@@ -301,7 +301,7 @@ function SettingsSearch({ sections, onJump }) {
         placeholder={t('settings.searchPlaceholder')}
         style={{
           width: '100%', padding: '8px 11px', borderRadius: 8,
-          border: '1px solid var(--line)', background: 'var(--settings-input)',
+          border: '1px solid var(--line)', background: 'var(--settings-field)',
           color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 13.5,
           boxSizing: 'border-box',
         }}
@@ -1290,11 +1290,11 @@ const hintStyle = {
 }
 const selectStyle = {
   width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid var(--line)',
-  background: 'var(--card)', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 14,
+  background: 'var(--settings-field)', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 14,
 }
 const inputLikeStyle = {
   padding: '9px 12px', borderRadius: 9, border: '1px solid var(--line)',
-  background: 'var(--card)', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 14,
+  background: 'var(--settings-field)', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 14,
 }
 const secondaryBtnStyle = {
   minHeight: 29, padding: '5px 12px', borderRadius: 7, border: '1px solid var(--tomato)',

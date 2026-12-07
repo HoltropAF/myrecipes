@@ -13,6 +13,7 @@
 .settings-view {
   --settings-bg: color-mix(in srgb, var(--tomato) 8%, var(--parchment));
   --settings-panel: color-mix(in srgb, var(--settings-bg) 35%, var(--card));
+  --settings-field: color-mix(in srgb, var(--settings-panel) 45%, var(--card));
   --settings-input: color-mix(in srgb, var(--settings-panel) 65%, var(--settings-bg));
   --settings-border: color-mix(in srgb, var(--tomato) 65%, var(--line));
   --settings-gutter: clamp(24px, 7.6vw, 30px);
@@ -25,6 +26,7 @@
 [data-palette="forest"]:not([data-theme="dark"]) .settings-view {
   --settings-bg: #e4ece0;
   --settings-panel: #edf2e9;
+  --settings-field: #f3f6ef;
   --settings-input: #d8e4d4;
   --settings-border: #79957e;
 }
@@ -257,7 +259,7 @@
   padding: 5px 8px;
   border: 1px solid var(--line);
   border-radius: 7px;
-  background: var(--settings-input);
+  background: var(--settings-field);
   color: var(--charcoal);
   font: 500 13px var(--font-body);
 }
