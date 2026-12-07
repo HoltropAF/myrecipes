@@ -204,7 +204,7 @@
   color: var(--charcoal);
   font: 700 14px/1.3 var(--font-display);
 }
-.settings-app-theme { display: grid; justify-items: start; gap: 6px; margin-block: 5px; }
+.settings-app-theme { display: grid; gap: 8px; margin-block: 5px; }
 .settings-app-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; gap: 12px; }
 .settings-picker {
   display: flex;
@@ -274,32 +274,32 @@
 .settings-app-form .notebook-settings [role="status"]:empty { display: none; }
 
 
-.settings-theme-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.settings-theme-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
 .settings-theme-buttons button {
   appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  min-width: 55px;
-  height: 34px;
-  padding: 4px 10px;
+  gap: 5px;
+  min-width: 0;
+  min-height: 41px;
+  padding: 4px;
   border: 0;
-  border-radius: 20px;
+  border-radius: 8px;
   background: var(--settings-theme-button, var(--settings-input));
   color: var(--tomato-deep);
-  font: 500 11px var(--font-body);
+  font: 500 13px var(--font-body);
   white-space: nowrap;
   cursor: pointer;
 }
 .settings-theme-buttons button svg { flex: none; opacity: .76; }
 .settings-theme-buttons button[aria-pressed="true"] {
-  background: var(--settings-theme-selected, color-mix(in srgb, var(--settings-panel) 74%, var(--tomato)));
+  background: var(--settings-theme-selected, color-mix(in srgb, var(--settings-bg) 80%, var(--card)));
   font-weight: 700;
 }
 [data-palette="forest"]:not([data-theme="dark"]) .settings-view {
-  --settings-theme-button: #dce7d8;
-  --settings-theme-selected: #b3cab5;
+  --settings-theme-button: #d9e4d5;
+  --settings-theme-selected: #e4ece0;
 }
 .settings-app-form .notebook-settings button {
   justify-self: end;
