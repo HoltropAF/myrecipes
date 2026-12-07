@@ -173,66 +173,30 @@ export default function SettingsView({
 
         {activeSection === 'recipes' && (
           <>
-            <SettingsGroup title={t('settings.defaultViewLabel')} open={!['settings.cookbookLabel', 'settings.manageTags', 'settings.manageAllergenTags'].includes(searchMatch)}>
-              <div style={cardStyle}>
-                <RowLabel>{t('settings.browseAs')}</RowLabel>
-                <SegmentedControl
-                value={draft.recipeViewMode}
-                onChange={v => patch('recipeViewMode', v)}
+            <div className="settings-app-form settings-recipe-form">
+              <SettingsPicker label={t('settings.browseAs')} value={draft.recipeViewMode} onChange={value => patch('recipeViewMode', value)}
                 options={[
                   { value: 'folders', label: t('settings.viewCookbook') },
-                  { value: 'list',    label: t('settings.viewList') },
-                  { value: 'grid',    label: t('settings.viewGrid') },
-                ]}
-                />
-                <div style={{ ...hintStyle, marginBottom: 16 }}>{t('settings.viewHint')}</div>
-
-                <RowLabel>{t('settings.searchBy')}</RowLabel>
-                <SegmentedControl
-                value={draft.recipeSearchMode}
-                onChange={v => patch('recipeSearchMode', v)}
+                  { value: 'list', label: t('settings.viewList') },
+                  { value: 'grid', label: t('settings.viewGrid') },
+                ]} />
+              <SettingsPicker label={t('settings.searchBy')} value={draft.recipeSearchMode} onChange={value => patch('recipeSearchMode', value)}
                 options={[
-                  { value: 'title',      label: t('settings.searchByName') },
+                  { value: 'title', label: t('settings.searchByName') },
                   { value: 'ingredient', label: t('settings.searchByIngredient') },
-                ]}
-                />
-                <div style={{ ...hintStyle, marginBottom: 16 }}>{t('settings.searchHint')}</div>
-
-                <RowLabel>{t('settings.defaultUnits')}</RowLabel>
-                <SegmentedControl
-                value={draft.unitSystem}
-                onChange={v => patch('unitSystem', v)}
+                ]} />
+              <SettingsPicker label={t('settings.defaultUnits')} value={draft.unitSystem} onChange={value => patch('unitSystem', value)}
+                options={[{ value: 'metric', label: 'g / ml' }, { value: 'us', label: 'cup / oz' }]} />
+              <SettingsPicker label={t('settings.compactMode')} value={draft.compactMode ? 'on' : 'off'}
+                onChange={value => patch('compactMode', value === 'on')}
+                options={[{ value: 'off', label: nl ? 'Uit' : 'Off' }, { value: 'on', label: nl ? 'Aan' : 'On' }]} />
+              <SettingsPicker label={t('settings.defaultOpenCategory')} value={draft.defaultCategory || ''}
+                onChange={value => patch('defaultCategory', value || null)}
                 options={[
-                  { value: 'metric', label: 'g / ml' },
-                  { value: 'us',     label: 'cup / oz' },
-                ]}
-                />
-                <div style={{ ...hintStyle, marginBottom: 16 }}>{t('settings.unitsHint')}</div>
-
-                <ToggleRow
-                label={t('settings.compactMode')}
-                sub={t('settings.compactSub')}
-                checked={draft.compactMode}
-                onChange={v => patch('compactMode', v)}
-                />
-              </div>
-
-            </SettingsGroup>
-            <SettingsGroup title={t('settings.cookbookLabel')} open={searchMatch === 'settings.cookbookLabel'}>
-              <div style={cardStyle}>
-                <RowLabel>{t('settings.defaultOpenCategory')}</RowLabel>
-                <select
-                value={draft.defaultCategory || ''}
-                onChange={e => patch('defaultCategory', e.target.value || null)}
-                style={selectStyle}
-                >
-                <option value="">{t('settings.defaultCategoryNone')}</option>
-                {categories.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-                <div style={hintStyle}>{t('settings.defaultCategoryHint')}</div>
-              </div>
-
-            </SettingsGroup>
+                  { value: '', label: t('settings.defaultCategoryNone') },
+                  ...categories.map(category => ({ value: category, label: category })),
+                ]} />
+            </div>
             <SettingsGroup title={t('settings.pantryLabel')}>
               <AlwaysStockedEditor />
             </SettingsGroup>
@@ -1311,29 +1275,6 @@ function SettingsPicker({ label, value, onChange, options }) {
       </button>)}
     </div>
   </div>
-}
-
-function ToggleRow({ label, sub, checked, onChange }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: 14, color: 'var(--charcoal)' }}>{label}</div>
-        {sub && <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--charcoal-soft)', marginTop: 2 }}>{sub}</div>}
-      </div>
-      <button
-        onClick={() => onChange(!checked)}
-        style={{
-          width: 46, height: 27, borderRadius: 99, border: 'none', cursor: 'pointer', flexShrink: 0,
-          background: checked ? 'var(--tomato)' : 'var(--line)', position: 'relative', transition: 'background 0.15s ease',
-        }}
-      >
-        <span style={{
-          position: 'absolute', top: 3, left: checked ? 22 : 3, width: 21, height: 21, borderRadius: 99,
-          background: '#fffdf9', transition: 'left 0.15s ease', boxShadow: '0 1px 3px rgba(0,0,0,0.25)',
-        }} />
-      </button>
-    </div>
-  )
 }
 
 const cardStyle = {

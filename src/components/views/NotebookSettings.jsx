@@ -30,12 +30,11 @@ export default function NotebookSettings({ scope }) {
     }
   }}>
     <h2>{nl ? 'Titels op de hoofdpagina' : 'Titles on the main page'}</h2>
-    {fields.map(([key, label]) => <label key={key}>{label}
-      <input maxLength={28} placeholder={label} value={draft[key]} onChange={event => {
+    {fields.map(([key, label]) => <input key={key} aria-label={label} maxLength={28} placeholder={label}
+      value={draft[key]} onChange={event => {
         setDraft({ ...draft, [key]: event.target.value })
         setStatus('')
-      }} />
-    </label>)}
+      }} />)}
     {hasChanges && <button type="submit">{nl ? 'Opslaan' : 'Save'}</button>}
     <span role="status">{status}</span>
   </form>
