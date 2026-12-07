@@ -1,8 +1,8 @@
 // The five-step add/edit recipe wizard (title, ingredients, steps, extras,
 // variant). Saves to the recipes table and uploads the photo to recipe-photos.
 
-import { useRef, useState } from 'react'
-import { parseIngredientBlock } from '../lib/ingredientParser'
+import { useEffect, useRef, useState } from 'react'
+import { formatIngredientRow, parseIngredientBlock } from '../lib/ingredientParser'
 import { parseStepBlock } from '../lib/stepParser'
 import './wizard/recipe-editor.css'
 import { supabase } from '../lib/supabase'
@@ -39,9 +39,12 @@ async function uploadPhoto(file, userId, t, suffix = '') {
   return urlData.publicUrl
 }
 
-export default function AddRecipeWizard({ onClose, onSaved, existingCategories = [], existingSubcategories = {}, existingGroups = [], existingTags = [], existingRecipe = null, prefillCategory = null, collections = [], initialStep = 0, onSwitchToImport = null }) {
+export default function AddRecipeWizard({ onClose, onSaved, existingCategories = [], existingSubcategories = {}, existingGroups = [], existingTags = [], existingRecipe = null, initialRecipe = null, prefillCategory = null, collections = [], backHandlerRef, initialStep = 0, onSwitchToImport = null }) {
   const { t, lang } = useT()
   const isEditing = !!existingRecipe
+  const seed = existingRecipe || initialRecipe
+  const initialMethod = (initialRecipe?.steps || []).flatMap(group => group.items.map(item => item.content)).join('\n')
+  const importedGroups = (initialRecipe?.ingredients || []).map((group, index) => ({ id: index, name: group.group || '', text: group.items.map(formatIngredientRow).join('\n') }))
   const [stepIndex, setStepIndex] = useState(initialStep)
   const nl = lang === 'nl'
   const confirmation = useRef(null)
@@ -50,10 +53,11 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
   const [collectionId, setCollectionId] = useState('')
   const [crop, setCrop] = useState(null)
   const savedRecipe = useRef(null)
-  const [dirty, setDirty] = useState(false)
-  const [method, setMethod] = useState('')
-  const [manualGroups, setManualGroups] = useState([])
+  const [dirty, setDirty] = useState(Boolean(initialRecipe))
+  const [method, setMethod] = useState(initialMethod)
+  const [manualGroups, setManualGroups] = useState(importedGroups)
 
+  const [saving, setSaving] = useState(false)
   function leave(action) {
     if (saving) return
     if (!dirty) { action(); return }
@@ -62,45 +66,59 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
     confirmation.current.showModal()
   }
 
+  useEffect(() => {
+    if (!backHandlerRef) return
+    backHandlerRef.current = () => {
+      if (saving) return false
+      if (!dirty || isEditing) { onClose(); return }
+      if (!confirmation.current.open) {
+        pendingAction.current = onClose
+        confirmation.current.returnValue = ''
+        confirmation.current.showModal()
+      }
+      return false
+    }
+    return () => { backHandlerRef.current = null }
+  }, [backHandlerRef, dirty, isEditing, onClose, saving])
+
   function changeGroup(id, change) {
     setManualGroups(current => current.map(group => group.id === id ? { ...group, ...change } : group))
   }
-  const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
 
   // Form state — pre-filled from existingRecipe when editing
-  const [title, setTitle] = useState(existingRecipe?.title || '')
-  const [tagline, setTagline] = useState(existingRecipe?.tagline || '')
+  const [title, setTitle] = useState(seed?.title || '')
+  const [tagline, setTagline] = useState(seed?.tagline || '')
 
   const [ingredientGroups, setIngredientGroups] = useState(
-    existingRecipe?.ingredients?.length ? existingRecipe.ingredients : [emptyGroup()]
+    seed?.ingredients?.length ? seed.ingredients : [emptyGroup()]
   )
   const [ingredientPaste, setIngredientPaste] = useState('')
   const [showIngredientGrouping, setShowIngredientGrouping] = useState(
-    (existingRecipe?.ingredients?.length || 0) > 1
+    (seed?.ingredients?.length || 0) > 1
   )
 
   const [stepGroups, setStepGroups] = useState(
-    existingRecipe?.steps?.length ? existingRecipe.steps : [{ group: t('stepsStep.commonSections')[0], items: [] }]
+    seed?.steps?.length ? seed.steps : [{ group: t('stepsStep.commonSections')[0], items: [] }]
   )
   // Keyed by group index — StepsStep renders one paste box per section.
   const [stepPaste, setStepPaste] = useState({})
 
-  const [servings, setServings] = useState(existingRecipe?.servings ? String(existingRecipe.servings) : '')
-  const [totalMinutes, setTotalMinutes] = useState(existingRecipe?.total_minutes ? String(existingRecipe.total_minutes) : '')
-  const [category, setCategory] = useState(existingRecipe?.category || prefillCategory?.category || '')
-  const [subcategory, setSubcategory] = useState(existingRecipe?.subcategory || prefillCategory?.subcategory || '')
+  const [servings, setServings] = useState(seed?.servings ? String(seed.servings) : '')
+  const [totalMinutes, setTotalMinutes] = useState(seed?.total_minutes ? String(seed.total_minutes) : '')
+  const [category, setCategory] = useState(seed?.category || prefillCategory?.category || '')
+  const [subcategory, setSubcategory] = useState(seed?.subcategory || prefillCategory?.subcategory || '')
   const [photoFile, setPhotoFile] = useState(null)
-  const [photoPreview, setPhotoPreview] = useState(existingRecipe?.photo_url || null)
-  const [notes, setNotes] = useState(existingRecipe?.notes || '')
-  const [tags, setTags] = useState(existingRecipe?.tags || [])
-  const [fridgeStorage, setFridgeStorage] = useState(existingRecipe?.fridge_storage || '')
-  const [freezerFriendly, setFreezerFriendly] = useState(existingRecipe?.freezer_friendly ?? null)
-  const [reheatInstructions, setReheatInstructions] = useState(existingRecipe?.reheat_instructions || '')
-  const [prepAhead, setPrepAhead] = useState(existingRecipe?.prep_ahead || '')
+  const [photoPreview, setPhotoPreview] = useState(seed?.photo_url || null)
+  const [notes, setNotes] = useState(seed?.notes || '')
+  const [tags, setTags] = useState(seed?.tags || [])
+  const [fridgeStorage, setFridgeStorage] = useState(seed?.fridge_storage || '')
+  const [freezerFriendly, setFreezerFriendly] = useState(seed?.freezer_friendly ?? null)
+  const [reheatInstructions, setReheatInstructions] = useState(seed?.reheat_instructions || '')
+  const [prepAhead, setPrepAhead] = useState(seed?.prep_ahead || '')
 
   // Variants — support multiple (existing recipes like Gyoza/Tiramisu have several)
-  const [variants, setVariants] = useState(existingRecipe?.variants || [])
+  const [variants, setVariants] = useState(seed?.variants || [])
   const [variantLabel, setVariantLabel] = useState('')
   const [variantIngredientGroups, setVariantIngredientGroups] = useState([emptyGroup()])
   const [variantIngredientPaste, setVariantIngredientPaste] = useState('')
@@ -208,9 +226,9 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
     if (saving || (!isEditing && !canSaveNew)) return
     const savedIngredients = isEditing ? ingredientGroups : [
       { group: null, items: parseIngredientBlock(ingredientPaste) },
-      ...manualGroups.map(({ name, text }) => ({ group: name.trim() || null, items: parseIngredientBlock(text) })),
+      ...manualGroups.map(({ id, name, text }) => ({ group: name.trim() || null, items: importedGroups[id]?.text === text ? initialRecipe.ingredients[id].items : parseIngredientBlock(text) })),
     ]
-    const savedSteps = isEditing ? stepGroups : [{ group: t('stepsStep.commonSections')[0], items: parseStepBlock(method) }]
+    const savedSteps = isEditing || (initialRecipe && method === initialMethod) ? stepGroups : [{ group: t('stepsStep.commonSections')[0], items: parseStepBlock(method) }]
     if (!isEditing && (!savedIngredients.some(group => group.items.length) || !savedSteps.some(group => group.items.some(item => item.content.trim())))) {
       setError(nl ? 'Vul minstens één ingrediënt en één bereidingsstap in.' : 'Enter at least one ingredient and one method step.')
       return
@@ -260,6 +278,7 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
           .filter(g => g.items.length > 0),
         variants: finalVariants,
         notes: notes.trim() || null,
+        ...(initialRecipe?.source ? { source: initialRecipe.source } : {}),
         tags,
         photo_url,
         fridge_storage: fridgeStorage.trim() || null,

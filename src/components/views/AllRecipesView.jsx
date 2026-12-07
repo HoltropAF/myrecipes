@@ -26,9 +26,12 @@ const relativeLabels = (t) => ({
   years: (n) => t('relative.years')(n),
 })
 
-export default function AllRecipesView({ recipes, loading, onSelect, searchMode = 'title', compactMode = false, cookCounts = {}, collections = [], collectionRecipeMap = {}, onCollectionsChanged, onRecipesChanged, recipeGroups = [], groupedView = false, onGroupedViewChange, mergeMode = false, onMergeModeChange }) {
+export default function AllRecipesView({ recipes, loading, onSelect, searchMode: defaultSearchMode = 'title', compactMode = false, cookCounts = {}, collections = [], collectionRecipeMap = {}, onCollectionsChanged, onRecipesChanged, recipeGroups = [], groupedView = false, onGroupedViewChange, mergeMode = false, onMergeModeChange }) {
   const { t, lang } = useT()
+  const nl = lang === 'nl'
   const [query, setQuery] = useState('')
+  const [searchOverride, setSearchOverride] = useState(null)
+  const searchMode = searchOverride || defaultSearchMode
   const [sortBy, setSortBy] = useState('recent')
   const [mealTypeFilter, setMealTypeFilter] = useState(null)
   const [tagFilter, setTagFilter] = useState(null)
@@ -111,6 +114,10 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
     return sorted
   }, [recipes, query, searchMode, sortBy, mealTypeFilter, tagFilter, dietFilter, wishlistOnly, cookCounts])
 
+  function clearRecipeFilters() {
+    setMealTypeFilter(null); setTagFilter(null); setDietFilter(null); setWishlistOnly(false); setActiveCollection(null)
+  }
+
   const activeFilterCount = [mealTypeFilter, tagFilter, dietFilter, wishlistOnly].filter(Boolean).length
 
   // Apply collection filter on top of the search/sort filtered list
@@ -190,6 +197,15 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
         </button>
       </div>
 
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+        {[['title', nl ? 'Naam' : 'Name'], ['ingredient', nl ? 'Ingrediënt' : 'Ingredient']].map(([mode, label]) => (
+          <button type="button" key={mode} aria-pressed={searchMode === mode} onClick={() => setSearchOverride(mode)}
+            style={{ ...toolbarButtonStyle, width: 'auto', padding: '4px 10px', height: 'auto', minHeight: 36, background: searchMode === mode ? 'var(--sage-light)' : 'var(--card)' }}>{label}</button>
+        ))}
+        {(activeFilterCount > 0 || activeCollection) && <button type="button" style={filterButtonStyle} onClick={clearRecipeFilters}>
+          {nl ? 'Wis filters' : 'Clear filters'}
+        </button>}
+      </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 8, position: 'relative' }}>
         <select value={sortBy} onChange={e => setSortBy(e.target.value)} style={sortSelectStyle} aria-label={t('recipesView.sortLabel')}>
           <option value="recent">{t('recipesView.sortRecent')}</option>
@@ -275,10 +291,24 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
         </div>
       )}
 
+      {!mergeMode && !query && !activeFilterCount && !activeCollection && recipes.some(recipe => recipe.wishlist) && (
+        <details style={{ color: 'var(--tomato-deep)', marginBottom: 12 }}>
+          <summary style={{ cursor: 'pointer', paddingBlock: 8, fontWeight: 650 }}>{nl ? 'Favorieten bij de hand' : 'Favorites nearby'}</summary>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {recipes.filter(recipe => recipe.wishlist).slice(0, 6).map(recipe => (
+              <button key={recipe.id} type="button" className="recipe-detail__secondary" onClick={() => onSelect(recipe)}>{recipe.title}</button>
+            ))}
+          </div>
+        </details>
+      )}
       {loading ? (
         <LoadingGyoza label={t('recipesView.loadingLabel')} />
       ) : visibleRecipes.length === 0 ? (
-        <Empty>{query || activeFilterCount > 0 || activeCollection ? t('recipesView.noMatch') : t('recipesView.noRecipes')}</Empty>
+        <Empty>{query || activeFilterCount > 0 || activeCollection ? t('recipesView.noMatch') : t('recipesView.noRecipes')}
+          {(query || activeFilterCount > 0 || activeCollection) && <button type="button" onClick={() => { setQuery(''); clearRecipeFilters() }} style={filterButtonStyle}>
+            {nl ? 'Wis zoekopdracht en filters' : 'Clear search and filters'}
+          </button>}
+        </Empty>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {existingGroups.length > 0 && <section style={{ display: 'grid', gap: 10 }}>
@@ -367,15 +397,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode 
           members={openGroup.members}
           allRecipes={recipes}
           onClose={() => setOpenGroupId(null)}
-          onOpenRecipe={recipe => {
-            const closingGroupLayer = history.state?.mrLayers?.at(-1)?.startsWith('mr-group-members-')
-            if (closingGroupLayer) {
-              // Wait until closing the group consumes its history entry.
-              window.addEventListener('popstate', () => onSelect(recipe), { once: true })
-            }
-            setOpenGroupId(null)
-            if (!closingGroupLayer) onSelect(recipe)
-          }}
+          onOpenRecipe={onSelect}
           onUngrouped={async () => { setOpenGroupId(null); await onRecipesChanged?.() }}
           onMembersAdded={onRecipesChanged}
         />

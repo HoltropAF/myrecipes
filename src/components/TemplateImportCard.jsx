@@ -9,7 +9,7 @@ import template from '../../docs/recipe-template.txt?raw'
 
 // `initialText` arrives filled in (from the website import) and is previewed
 // straight away; mount with a new `key` for each new text.
-export default function TemplateImportCard({ existingRecipes, onImported, initialText = '' }) {
+export default function TemplateImportCard({ existingRecipes, onImported, onReview, initialText = '' }) {
   const { lang } = useT()
   const nl = lang === 'nl'
   const [initial] = useState(() => {
@@ -105,6 +105,10 @@ export default function TemplateImportCard({ existingRecipes, onImported, initia
             {nl ? 'Mogelijke duplicaten staan standaard uit. Selecteer ze alleen als je een extra kopie wilt.' : 'Possible duplicates are unchecked. Select them only if you want another copy.'}
           </div>
 
+          {onReview && entries.length === 1 && <button type="button" disabled={busy || !selected.has(entries[0].recipe.id)}
+            onClick={() => onReview(entries[0].recipe)} style={secondaryBtnStyle}>
+            {nl ? 'Bewerken in recepteditor' : 'Review in recipe editor'}
+          </button>}
           {entries.map(({ recipe: r, duplicate }) => (
             <article key={r.id} style={{ borderTop: '1px solid var(--line)', padding: '10px 0' }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--charcoal)', cursor: 'pointer' }}>

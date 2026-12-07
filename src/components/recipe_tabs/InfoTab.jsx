@@ -7,7 +7,7 @@ import { supabase } from '../../lib/supabase'
 import { DEMO_COOK_LOG } from '../../lib/demoData'
 import { useBackLayer } from '../../lib/useBackLayer'
 
-export default function InfoTab({ recipe, variants, activeVariant, onVariantChange, isGuest = false }) {
+export default function InfoTab({ recipe, variants, activeVariant, onVariantChange, isGuest = false, collectionNames = [] }) {
   const { t, lang } = useT()
   const nl = lang === 'nl'
   const [record, setRecord] = useState(null)
@@ -43,13 +43,15 @@ export default function InfoTab({ recipe, variants, activeVariant, onVariantChan
       )}
 
       <section style={summaryCardStyle}>
-        <h2 style={summaryTitleStyle}>{recipe.title}</h2>
-        <p style={summaryDescriptionStyle}>{recipe.tagline || 'A saved recipe from your cookbook.'}</p>
-        <div style={factsStyle}>
+        <div className="recipe-detail__facts">
           <Fact value={recipe.total_minutes || '—'} label="min total" />
           <Fact value={recipe.servings || '—'} label="servings" />
           <Fact value={logCount} label={logCount === 1 ? 'time logged' : 'times logged'} />
         </div>
+        {(recipe.category || collectionNames.length > 0) && <dl className="recipe-detail__meta">
+          {collectionNames.length > 0 && <div><dt>{nl ? 'Collectie' : 'Collection'}</dt><dd>{collectionNames.join(', ')}</dd></div>}
+          {recipe.category && <div><dt>{nl ? 'Categorie' : 'Category'}</dt><dd>{recipe.category}</dd></div>}
+        </dl>}
         <details style={dietDetailsStyle}>
           <summary style={dietSummaryStyle}>
             <strong>{nl ? 'Dieet en allergenen' : 'Diet & allergens'}</strong>
@@ -116,14 +118,10 @@ function VersionButton({ active, onClick, children }) {
 }
 
 function Fact({ value, label }) {
-  return <div style={factStyle}><b style={{ color: 'var(--tomato-deep)', fontFamily: 'var(--font-display)', fontSize: 17 }}>{value}</b><small style={{ color: 'var(--charcoal-soft)', fontFamily: 'var(--font-mono)', fontSize: 8, textTransform: 'uppercase' }}>{label}</small></div>
+  return <div><b style={{ color: 'var(--tomato-deep)', fontFamily: 'var(--font-display)', fontSize: 17 }}>{value}</b><small style={{ color: 'var(--charcoal-soft)', fontFamily: 'var(--font-mono)', fontSize: 8, textTransform: 'uppercase' }}>{label}</small></div>
 }
 
-const summaryCardStyle = { padding: 14, border: '1px solid var(--line)', borderRadius: 12, background: 'var(--card)', boxShadow: '0 4px 14px rgba(70,35,35,.06)' }
-const summaryTitleStyle = { margin: 0, color: 'var(--tomato-deep)', fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 600 }
-const summaryDescriptionStyle = { margin: '5px 0 0', color: 'var(--charcoal-soft)', fontFamily: 'var(--font-mono)', fontSize: 11, lineHeight: 1.45 }
-const factsStyle = { display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 7, marginTop: 12 }
-const factStyle = { minHeight: 48, padding: '8px 5px', borderRadius: 9, background: 'var(--parchment-dim)', display: 'grid', placeItems: 'center', alignContent: 'center' }
+const summaryCardStyle = { padding: '7px 10px 0' }
 const recordButtonStyle = { height: 54, minWidth: 0, padding: '6px 8px', border: 0, borderRadius: 9, background: 'var(--parchment-dim)', color: 'var(--tomato-deep)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3, cursor: 'pointer', fontFamily: 'var(--font-display)', fontSize: 13, whiteSpace: 'nowrap' }
 const sheetOverlayStyle = { position: 'fixed', inset: 0, zIndex: 60, display: 'flex', alignItems: 'flex-end', padding: 14, background: 'rgba(48,30,31,.38)', backdropFilter: 'blur(2px)' }
 const sheetStyle = { width: '100%', maxHeight: '72dvh', overflowY: 'auto', padding: 18, borderRadius: '17px 17px 11px 11px', background: 'var(--card)', boxShadow: '0 15px 40px rgba(50,25,26,.3)' }

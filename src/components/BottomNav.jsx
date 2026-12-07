@@ -14,7 +14,7 @@ export default function BottomNav({ active, onChange, homeIcon = 'compass' }) {
       <span style={id === 'home' ? { width: compact ? 52 : 58, height: compact ? 52 : 58, marginTop: compact ? -28 : -33, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'var(--tomato)', color: '#fffdf9', border: '4px solid var(--card)', boxShadow: '0 0 0 2px color-mix(in srgb, var(--tomato) 38%, transparent), 0 7px 18px rgba(138,52,49,.3)' } : { opacity: active === id ? 1 : .55, color: active === id ? 'var(--tomato-deep)' : 'var(--charcoal-soft)' }}>
         {id === 'home' ? <HomeButtonIcon variant={homeIcon} size={compact ? 32 : 36} /> : <TabIcon id={id} size={compact ? 17 : 20} />}
       </span>
-      {id !== 'home' && <span style={{ fontFamily: 'var(--font-mono)', fontSize: compact ? 10 : 11, color: active === id ? 'var(--tomato-deep)' : 'var(--charcoal-soft)', fontWeight: active === id ? 700 : 400, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>{labels[id]}</span>}
+      {<span style={{ fontFamily: 'var(--font-mono)', fontSize: compact ? 10 : 11, color: active === id ? 'var(--tomato-deep)' : 'var(--charcoal-soft)', fontWeight: active === id ? 700 : 400, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>{labels[id]}</span>}
     </button>)}
   </nav>
 }

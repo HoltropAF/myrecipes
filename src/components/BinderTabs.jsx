@@ -11,6 +11,16 @@ import { getTabShades } from '../lib/tabShades'
  * @param style     extra styles for the bar container
  */
 export default function BinderTabs({ tabs, activeId, onSelect, compact = false, style, recipeStyle = false }) {
+  if (recipeStyle) return <div className="recipe-detail__tabs" role="tablist" aria-label="Recipe sections" style={style}>
+    {tabs.map((tab, index) => <button key={tab.id} id={'binder-tab-' + tab.id} type="button" role="tab" aria-selected={activeId === tab.id}
+      tabIndex={activeId === tab.id ? 0 : -1} onClick={() => onSelect(tab.id)} onKeyDown={event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+        event.preventDefault()
+        const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length].id
+        onSelect(next)
+        document.getElementById('binder-tab-' + next)?.focus()
+      }}>{tab.label}</button>)}
+  </div>
   const shades = getTabShades()
   const recipeShades = [
     'color-mix(in srgb, var(--tomato) 14%, var(--card))',

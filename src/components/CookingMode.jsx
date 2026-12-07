@@ -10,7 +10,7 @@ import { detectDurationSeconds, formatDuration } from '../lib/durationParser'
 import { useTimers, remainingOf, ringAlarm } from '../lib/useTimers'
 import { useWakeLock } from '../lib/useWakeLock'
 
-export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogged }) {
+export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogged, initialIndex = 0, onProgress }) {
   const { t } = useT()
 
   const flatSteps = useMemo(() => {
@@ -23,7 +23,8 @@ export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogg
     return out
   }, [steps])
 
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(() => Math.max(0, Math.min(initialIndex, flatSteps.length - 1)))
+  function goTo(index) { setIndex(index); onProgress?.(index) }
 
   // End-screen state
   const [showEndScreen, setShowEndScreen] = useState(false)
@@ -55,15 +56,15 @@ export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogg
   const startStepTimer = useCallback(() => {
     const label = current?.section || `${t('cookingMode.stepLabel')} ${index + 1}`
     start(stepTimerId, label, stepSeconds)
-    if (index < flatSteps.length - 1) setIndex(index + 1)
-  }, [current, flatSteps.length, index, start, stepSeconds, stepTimerId, t])
+    if (index < flatSteps.length - 1) { setIndex(index + 1); onProgress?.(index + 1) }
+  }, [current, flatSteps.length, index, start, stepSeconds, stepTimerId, t, onProgress])
 
   // Timers from other steps that are still counting — the whole point of
   // running several at once.
   const activeTimers = Object.values(timers)
 
-  const goNext = () => setIndex(i => Math.min(i + 1, flatSteps.length - 1))
-  const goBack = () => setIndex(i => Math.max(i - 1, 0))
+  const goNext = () => goTo(Math.min(index + 1, flatSteps.length - 1))
+  const goBack = () => goTo(Math.max(index - 1, 0))
 
   const getUserId = async () => {
     const { data: { user } } = await supabase.auth.getUser()

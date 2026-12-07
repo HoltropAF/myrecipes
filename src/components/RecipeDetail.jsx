@@ -16,6 +16,7 @@ import IngredientsTab from './recipe_tabs/IngredientsTab'
 import StepsTab from './recipe_tabs/StepsTab'
 import StorageTab from './recipe_tabs/StorageTab'
 import BinderTabs from './BinderTabs'
+import './recipe-detail.css'
 import { useCompact } from '../lib/useCompact'
 import CollectionForm from './CollectionForm'
 import { DEFAULT_COLLECTION_EMOJI } from '../lib/collectionEmojis'
@@ -35,8 +36,8 @@ function recipeRoute(tab) {
   return `${url.pathname}${url.search}${url.hash}`
 }
 
-export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSystem = 'metric', onToggleUnitSystem, isGuest = false, collections = [], collectionRecipeMap = {}, onCollectionsChanged, onCookLogged, onFavouriteChanged, catalog = [] }) {
-  const { t } = useT()
+export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSystem = 'metric', onToggleUnitSystem, isGuest = false, collections = [], collectionRecipeMap = {}, onCollectionsChanged, onCookLogged, onFavouriteChanged, onSchedule, catalog = [] }) {
+  const { t, lang } = useT()
   // Favourites are stored in the recipes.wishlist column (its name predates the
   // feature) and drive the "Favourites only" filter on the Recipes tab.
   const [favourite, setFavourite] = useState(!!recipe.wishlist)
@@ -70,6 +71,7 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
   const [activeVariant, setActiveVariant] = useState('main')
   const [servings, setServings] = useState(recipe.servings || null)
   const [addedToList, setAddedToList] = useState(false)
+  const [shoppingMessage, setShoppingMessage] = useState('')
   const [fridgeOfferScope, setFridgeOfferScope] = useState(null)
   const [swappedIngredients, setSwappedIngredients] = useState(new Set())
   const [showCollectionPicker, setShowCollectionPicker] = useState(false)
@@ -83,6 +85,7 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
       return raw ? new Set(JSON.parse(raw)) : new Set()
     } catch { return new Set() }
   })
+  const [cookingProgress, setCookingProgress] = useState({})
   const [showCookingMode, setShowCookingMode] = useState(false)
   const compact = useCompact()
 
@@ -101,7 +104,7 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
 
   const selectRecipeTab = tab => {
     if (tab === activeTab) return
-    history.pushState({ ...history.state, mrRecipeTab: tab }, '', recipeRoute(tab))
+    history.replaceState({ ...history.state, mrRecipeTab: tab }, '', recipeRoute(tab))
     setActiveTab(tab)
   }
 
@@ -135,7 +138,10 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
           return { name: item.name, amount: scaled, unit: item.unit, checked: false }
         })
     )
-    if (rows.length === 0) return
+    if (rows.length === 0) {
+      setShoppingMessage(lang === 'nl' ? 'Er zijn geen onafgevinkte ingrediënten.' : 'There are no unchecked ingredients to add.')
+      return
+    }
 
     if (isGuest) {
       setAddedToList(true)
@@ -148,6 +154,7 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
     if (!user_id) return
     const { error } = await supabase.from('shopping_list').insert(rows.map(r => ({ ...r, user_id, recipe_id: recipe.id })))
     if (error) return
+    setShoppingMessage(lang === 'nl' ? rows.length + ' onafgevinkte ingrediënten toegevoegd.' : rows.length + ' unchecked ingredients added.' )
     if (!readNotebook(user_id).recipeIds.includes(recipe.id)) setFridgeOfferScope(user_id)
     await rememberRecipesForPlanning([recipe.id])
     setAddedToList(true)
@@ -159,15 +166,17 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
       <CookingMode
         recipe={recipe}
         steps={active.steps}
+        initialIndex={cookingProgress[activeVariant]}
+        onProgress={index => setCookingProgress(current => ({ ...current, [activeVariant]: index }))}
         unitSystem={unitSystem}
         onClose={() => setShowCookingMode(false)}
-        onLogged={onCookLogged}
+        onLogged={() => { setCookingProgress(current => ({ ...current, [activeVariant]: 0 })); onCookLogged?.() }}
       />
     )
   }
 
   return (
-    <div style={{ height: '100dvh', maxHeight: '100dvh', overflow: 'hidden', background: 'color-mix(in srgb, var(--tomato) 7%, var(--parchment))', display: 'flex', flexDirection: 'column' }}>
+    <div className="recipe-detail" style={{ height: '100dvh', maxHeight: '100dvh', overflow: 'hidden', background: 'color-mix(in srgb, var(--tomato) 7%, var(--parchment))', display: 'flex', flexDirection: 'column' }}>
       {/* Header */}
       <div style={{ flexShrink: 0, zIndex: 5, background: 'var(--card)', borderBottom: '1px solid var(--line)', padding: '10px 14px 0' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
@@ -225,21 +234,19 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
           onSelect={selectRecipeTab}
           compact={compact}
           recipeStyle
-          style={{ height: 28, paddingBottom: 0, display: 'grid', gridTemplateColumns: 'repeat(5,minmax(0,1fr))', gap: 2 }}
+          style={{ display: 'grid', gridTemplateColumns: '1.04fr 1.55fr .93fr .60fr 1.03fr' }}
         />
       </div>
 
-      <div style={{
-        flex: 1, minHeight: 0, overflowY: 'auto', padding: '14px 14px 28px',
-        background: 'linear-gradient(165deg, color-mix(in srgb, var(--tomato) 30%, var(--parchment)) 0 20%, color-mix(in srgb, var(--tomato) 7%, var(--parchment)) 20.3% 100%)',
-      }}>
+      <div className="recipe-detail__scroll"><section className="recipe-detail__panel" role="tabpanel" aria-labelledby={"binder-tab-" + activeTab}>
         {activeTab === 'info' && (
           <InfoTab
             recipe={recipe} variants={variants} activeVariant={activeVariant} onVariantChange={setActiveVariant}
             isGuest={isGuest}
+            collectionNames={collections.filter(collection => collectionRecipeMap[collection.id]?.has(recipe.id)).map(collection => collection.name)}
           />
         )}
-        {activeTab === 'ingredients' && (
+        {activeTab === 'ingredients' && (<>
           <IngredientsTab
             ingredients={active.ingredients} baseServings={baseServings} servings={servings} unitSystem={unitSystem}
             onServingsChange={setServings}
@@ -248,20 +255,23 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
             onAddToShoppingList={handleAddToShoppingList} addedToList={addedToList}
             recipeNotes={recipe.notes} swappedIngredients={swappedIngredients} onSwappedIngredientsChange={setSwappedIngredients}
           />
-        )}
+          {shoppingMessage && <p role="status" className="recipe-detail__feedback">{shoppingMessage}</p>}
+        </>)}
         {activeTab === 'steps' && (
           <StepsTab steps={active.steps} unitSystem={unitSystem} onStartCooking={() => setShowCookingMode(true)} />
         )}
         {activeTab === 'cooklog' && (
           <CookLogSection
+            onCookAgain={() => { setCookingProgress(current => ({ ...current, [activeVariant]: 0 })); setShowCookingMode(true) }}
             recipeId={recipe.id} variants={variants} isGuest={isGuest}
             demoEntries={isGuest ? DEMO_COOK_LOG.filter(e => e.recipe_id === recipe.id) : null}
-            onLogged={onCookLogged}
+            onLogged={() => { setCookingProgress(current => ({ ...current, [activeVariant]: 0 })); onCookLogged?.() }}
           />
         )}
         {activeTab === 'storage' && (
           <StorageTab recipe={recipe} isGuest={isGuest} />
         )}
+      </section>
       </div>
 
       {fridgeOfferScope && <FridgeShoppingOffer recipe={recipe} recipes={catalog} scope={fridgeOfferScope} onClose={() => setFridgeOfferScope(null)} />}
@@ -278,6 +288,12 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
         <PlanPicker
           recipeId={recipe.id}
           onClose={() => setShowPlanPicker(false)}
+          onSchedule={onSchedule && (() => {
+            const open = () => onSchedule(recipe)
+            if (history.state?.mrLayers?.at(-1)?.startsWith('mr-plan-picker-')) window.addEventListener('popstate', open, { once: true })
+            else open()
+            setShowPlanPicker(false)
+          })}
         />
       )}
     </div>
@@ -368,7 +384,7 @@ function CollectionPicker({ recipeId, collections, collectionRecipeMap, onChange
   )
 }
 
-function PlanPicker({ recipeId, onClose }) {
+function PlanPicker({ recipeId, onClose, onSchedule }) {
   const { t } = useT()
   const [groups, setGroups] = useState([])
   const [adding, setAdding] = useState(null)
@@ -411,7 +427,8 @@ function PlanPicker({ recipeId, onClose }) {
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: 'var(--charcoal-soft)' }}>✕</button>
         </div>
 
-        {groups.length === 0 ? (
+        {onSchedule && <button type="button" className="recipe-detail__secondary" onClick={onSchedule}>{t('recipeDetail.planMeal', 'Plan on a day')}</button>}
+      {groups.length === 0 ? (
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--charcoal-soft)' }}>
             No meal plan weeks yet — create one in the Meal Prep tab first.
           </div>

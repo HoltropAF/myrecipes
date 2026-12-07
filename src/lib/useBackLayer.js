@@ -27,7 +27,9 @@ export function useBackLayer(active, onBack, name = 'layer') {
 
     const handlePopState = event => {
       const remainingLayers = event.state?.mrLayers || []
-      if (!remainingLayers.includes(token)) onBackRef.current()
+      if (!remainingLayers.includes(token) && onBackRef.current() === false) {
+        history.pushState({ ...event.state, mrLayers: [...remainingLayers, token] }, '')
+      }
     }
     window.addEventListener('popstate', handlePopState)
 

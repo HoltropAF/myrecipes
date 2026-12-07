@@ -172,8 +172,10 @@ function AppInner({ setLanguage }) {
   const [recipes, setRecipes] = useState(() => readCachedRecipes(session?.user?.id))
   const [cookCounts, setCookCounts] = useState({})
   const [showWizard, setShowWizard] = useState(false)
+  const wizardBack = useRef(null)
   const [addToFridge, setAddToFridge] = useState(false)
   const [editingRecipe, setEditingRecipe] = useState(null)
+  const [importDraft, setImportDraft] = useState(null)
   const [editInitialStep, setEditInitialStep] = useState(0)
   // True until the first fetch resolves. With a warm cache there is something
   // to read immediately, so the spinner is only for a genuinely empty screen.
@@ -346,6 +348,7 @@ function AppInner({ setLanguage }) {
     setSelectedRecipe(null)
   }
   const closeWizard = () => {
+    setImportDraft(null)
     setAddToFridge(false)
     setShowWizard(false)
     setEditingRecipe(null)
@@ -353,7 +356,7 @@ function AppInner({ setLanguage }) {
   }
 
   useBackLayer(!!selectedRecipe, closeRecipe, 'recipe')
-  useBackLayer(showWizard, closeWizard, 'wizard')
+  useBackLayer(showWizard, () => wizardBack.current ? wizardBack.current() : closeWizard(), 'wizard')
   useBackLayer(showQuickLog, () => setShowQuickLog(false), 'quick-log')
   useBackLayer(showImport, () => setShowImport(false), 'recipe-import')
   useBackLayer(showFirstRun, () => setShowFirstRun(false), 'first-run')
@@ -633,15 +636,18 @@ function AppInner({ setLanguage }) {
 
   if (showWizard && isGuest) return null
 
-  if (showImport && !isGuest) {
-    return <LazyScreen><RecipeImportScreen recipes={recipes} onImported={loadRecipes} onClose={() => setShowImport(false)} /></LazyScreen>
-  }
+  const importScreen = showImport && !isGuest ? <LazyScreen><RecipeImportScreen recipes={recipes} onImported={loadRecipes} onReview={draft => {
+      const open = () => { openWizard(); setImportDraft(draft) }
+      if (history.state?.mrLayers?.at(-1)?.startsWith('mr-recipe-import-')) window.addEventListener('popstate', open, { once: true })
+      else open()
+      setShowImport(false)
+    }} onClose={() => setShowImport(false)} /></LazyScreen> : null
 
-  if (showWizard) {
-    return (
+  const wizardScreen = showWizard ? (
       <LazyScreen>
         <AddRecipeWizard
           collections={collections}
+          backHandlerRef={wizardBack}
           existingCategories={[...new Set(recipes.map(r => r.category).filter(Boolean))]}
           existingSubcategories={recipes.reduce((map, r) => {
             if (r.category && r.subcategory) {
@@ -653,6 +659,7 @@ function AppInner({ setLanguage }) {
           existingGroups={[...new Set(recipes.flatMap(r => (r.ingredients || []).map(g => g.group).filter(Boolean)))]}
           existingTags={[...new Set(recipes.flatMap(r => r.tags || []))]}
           existingRecipe={editingRecipe}
+          initialRecipe={importDraft}
           initialStep={editingRecipe ? editInitialStep : 0}
           prefillCategory={prefillCategory}
           onClose={closeWizard}
@@ -682,11 +689,9 @@ function AppInner({ setLanguage }) {
           }}
         />
       </LazyScreen>
-    )
-  }
+  ) : null
 
-  if (selectedRecipe) {
-    return (
+  const detailScreen = selectedRecipe ? (
       <LazyScreen>
         <RecipeDetail
           key={selectedRecipe.id}
@@ -701,15 +706,22 @@ function AppInner({ setLanguage }) {
           collectionRecipeMap={isGuest ? {} : collectionRecipeMap}
           onCollectionsChanged={loadCollections}
           onCookLogged={isGuest ? null : loadRecipes}
+          onSchedule={recipe => {
+            const open = () => { setRecipeToPlan(recipe); navigateTab('mealprep') }
+            const recipeLayer = history.state?.mrLayers?.some(layer => layer.startsWith('mr-recipe-'))
+            if (recipeLayer) window.addEventListener('popstate', open, { once: true })
+            closeRecipe()
+            if (!recipeLayer) open()
+          }}
           catalog={recipes}
           onFavouriteChanged={(id, value) => setRecipes(prev => prev.map(r => r.id === id ? { ...r, wishlist: value } : r))}
         />
       </LazyScreen>
-    )
-  }
+  ) : null
 
   return (
-    <div style={{ height: '100dvh', overflow: 'hidden', background: 'var(--parchment)', display: 'flex', flexDirection: 'column' }}>
+    <>
+    <div inert={Boolean(importScreen || wizardScreen || detailScreen)} style={{ height: '100dvh', overflow: 'hidden', background: 'var(--parchment)', display: importScreen || wizardScreen || detailScreen ? 'none' : 'flex', flexDirection: 'column' }}>
       {showFirstRun && (
         <FirstRunWizard
           userId={session?.user?.id}
@@ -956,6 +968,8 @@ function AppInner({ setLanguage }) {
         />
       )}
     </div>
+    {importScreen || wizardScreen || detailScreen}
+    </>
   )
 }
 

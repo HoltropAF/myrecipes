@@ -6,7 +6,7 @@ import { useT } from '../lib/i18n'
 import { todayLocalISO } from '../lib/dateUtils'
 import CookLogForm from './CookLogForm'
 
-export default function CookLogSection({ recipeId, variants = [], isGuest = false, demoEntries = [], onLogged }) {
+export default function CookLogSection({ recipeId, variants = [], isGuest = false, demoEntries = [], onLogged, onCookAgain }) {
   const { t } = useT()
   const [remoteEntries, setRemoteEntries] = useState(null)
   const [guestEntries, setGuestEntries] = useState(demoEntries)
@@ -63,6 +63,7 @@ export default function CookLogSection({ recipeId, variants = [], isGuest = fals
   return <div>
     <section style={summaryStyle}>
       <h2 style={titleStyle}>Cooking history</h2>
+      {(isGuest ? demoEntries : entries).length > 0 && onCookAgain && <button type="button" className="recipe-detail__secondary" onClick={onCookAgain}>Cook again ›</button>}
       <p style={copyStyle}>Only written memories are listed. Quick reactions are counted together.</p>
       <div style={factsStyle}>
         <SummaryFact value={entries.length} label="total cooks" />
