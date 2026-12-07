@@ -1,10 +1,21 @@
 // Vite build config: React plugin, build date stamp and the PWA (manifest and
 // service worker caching).
 
+import { execFileSync } from 'node:child_process'
+import process from 'node:process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import packageInfo from './package.json'
 import { VitePWA } from 'vite-plugin-pwa'
+
+function buildCommit() {
+  if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  } catch {
+    return ''
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -13,6 +24,7 @@ export default defineConfig({
   // they're on, which is the other half of that conversation.
   define: {
     __APP_VERSION__: JSON.stringify(packageInfo.version),
+    __BUILD_COMMIT__: JSON.stringify(buildCommit()),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
   },
   plugins: [

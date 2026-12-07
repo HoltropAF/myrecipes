@@ -37,8 +37,8 @@ const SEARCH_INDEX = [
   { section: 'recipes',    key: 'settings.defaultViewLabel',     extra: 'view list folders cookbook weergave lijst mappen' },
   { section: 'recipes',    key: 'settings.searchBy',             extra: 'search ingredient title zoeken ingredient titel' },
   { section: 'recipes',    key: 'settings.cookbookLabel',        extra: 'category default open categorie standaard' },
-  { section: 'tags',       key: 'settings.manageTags',           extra: 'tags labels recipe tags beheren' },
-  { section: 'tags',       key: 'settings.manageAllergenTags',   extra: 'allergens allergy gluten dairy nuts allergenen lactose noten' },
+  { section: 'recipes',       key: 'settings.manageTags',           extra: 'tags labels recipe tags beheren' },
+  { section: 'recipes',       key: 'settings.manageAllergenTags',   extra: 'allergens allergy gluten dairy nuts allergenen lactose noten' },
   { section: 'backup',     key: 'settings.fullBackup',           extra: 'backup export json download reservekopie' },
   { section: 'backup',     key: 'settings.printableCookbook',    extra: 'pdf print cookbook printen kookboek' },
   { section: 'backup',     key: 'settings.importBackup',         extra: 'import restore merge replace herstellen importeren template sjabloon upload recipes' },
@@ -57,20 +57,20 @@ export default function SettingsView({
   onApplyUpdate,
   onCheckUpdate,
 }) {
-  const { t } = useT()
+  const { t, lang } = useT()
+  const nl = lang === 'nl'
 
   const SECTIONS = [
     { id: 'general',    label: t('settings.general') },
-    { id: 'appearance', label: t('settings.appearance') },
+    { id: 'appearance', label: 'App' },
     { id: 'recipes',    label: t('settings.recipes') },
-    { id: 'tags',       label: t('settings.tags') },
-    { id: 'backup',     label: t('settings.backup') },
+    { id: 'backup',     label: 'Data' },
   ]
 
   const [activeSection, setActiveSectionState] = useState(() => {
     let saved = null
     try { saved = localStorage.getItem('settings-section') } catch { /* private mode */ }
-    return SECTIONS.some(section => section.id === saved) ? saved : 'general'
+    return saved === 'tags' ? 'recipes' : SECTIONS.some(section => section.id === saved) ? saved : 'general'
   })
   const setActiveSection = id => {
     setActiveSectionState(id)
@@ -127,31 +127,30 @@ export default function SettingsView({
 
   return (
     <div className="settings-view">
-      {/* Sticky header — title + binder-divider tabs, same pattern as RecipeDetail */}
-      <div className="settings-view__head">
-        <h1><SettingsGear />{t('settings.title')}</h1>
-
-        <SettingsSearch
-          sections={SECTIONS}
-          onJump={(sectionId) => setActiveSection(sectionId)}
-        />
-
-        <nav className="settings-view__tabs" role="tablist" aria-label={t('settings.title')}>{SECTIONS.map(section => <button key={section.id} type="button" role="tab" aria-selected={activeSection === section.id} onClick={() => setActiveSection(section.id)}>{section.label}</button>)}</nav>
-      </div>
-
-      {/* Content — background shade matches active tab */}
-      <div className={activeSection === "general" ? "settings-view__body settings-view__body--general" : "settings-view__body"} role="tabpanel">
+      <header className="settings-view__head">
+        <h1>{t('settings.title')}</h1>
+        <InstanceCard updateReady={updateReady} onApplyUpdate={onApplyUpdate} onCheckUpdate={onCheckUpdate} />
+      </header>
+      <div className="settings-view__binder">
+        <nav className="settings-view__tabs" role="tablist" aria-label={t('settings.title')}>
+          {SECTIONS.map(section => <button key={section.id} id={'settings-tab-' + section.id} type="button" role="tab" aria-controls="settings-panel" aria-selected={activeSection === section.id} onClick={() => setActiveSection(section.id)}>{section.label}</button>)}
+        </nav>
+        <div id="settings-panel" className="settings-view__body" role="tabpanel" aria-labelledby={'settings-tab-' + activeSection}>
         {activeSection === 'general' && (
-          <GeneralSection
-            userEmail={userEmail}
-            updateReady={updateReady}
-            onApplyUpdate={onApplyUpdate}
-            onCheckUpdate={onCheckUpdate}
-          />
+          <div className="settings-general">
+            <GeneralSection userEmail={userEmail} />
+            <SettingsSearch sections={SECTIONS} onJump={setActiveSection} />
+            <SettingsQuickLinks />
+          </div>
         )}
 
         {activeSection === 'appearance' && (
           <>
+            <SectionLabel>{nl ? 'Taal' : 'Language'}</SectionLabel>
+            <div style={cardStyle}>
+              <SegmentedControl value={draft.language} onChange={value => patch('language', value)}
+                options={[{ value: 'en', label: 'English' }, { value: 'nl', label: 'Nederlands' }]} />
+            </div>
             <NotebookSettings scope={notebookScope} />
             <SectionLabel>{t('settings.themeLabel')}</SectionLabel>
             <div style={cardStyle}>
@@ -247,11 +246,7 @@ export default function SettingsView({
 
             <SectionLabel>{t('settings.pantryLabel')}</SectionLabel>
             <AlwaysStockedEditor />
-          </>
-        )}
-
-        {activeSection === 'tags' && (
-          <>
+            <SectionLabel>{t('settings.tags')}</SectionLabel>
             <div style={{ marginBottom: 16 }}>
               <SegmentedControl
                 value={tagsSubTab}
@@ -300,6 +295,8 @@ export default function SettingsView({
             <StorageCard />
           </>
         )}
+        <SettingsCredits />
+        </div>
       </div>
 
       {showPdfFilter && (
@@ -341,7 +338,7 @@ function SettingsSearch({ sections, onJump }) {
         placeholder={t('settings.searchPlaceholder')}
         style={{
           width: '100%', padding: '8px 11px', borderRadius: 8,
-          border: '1px solid var(--line)', background: 'var(--parchment)',
+          border: '1px solid var(--line)', background: 'var(--settings-input)',
           color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 13.5,
           boxSizing: 'border-box',
         }}
@@ -446,7 +443,8 @@ function StorageRow({ label, value }) {
 // Which build and which database — the two things you need before you can
 // report a problem on a self-hosted copy.
 function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
-  const { t } = useT()
+  const { t, lang } = useT()
+  const detailsRef = useRef(null)
   const info = useMemo(() => readInstanceInfo(), [])
   const [checking, setChecking] = useState(false)
   const [result, setResult] = useState(null)
@@ -471,49 +469,28 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
     unsupported: t('settings.updateUnsupported'),
   }
 
-  return (
-    <div className="settings-instance">
-      <details>
-        <summary><span>{t('settings.instanceLabel')}</span><span className="settings-instance__version">v{__APP_VERSION__}</span></summary>
-        <div className="settings-instance__details">
-          <StorageRow label={t('settings.instanceProject')} value={info.projectRef || t('settings.instanceUnknown')} />
-          {info.buildDate && <StorageRow label={t('settings.instanceBuild')} value={info.buildDate.replace('T', ' ').slice(0, 19) + ' UTC'} />}
-          <a href="https://github.com/HoltropAF/myrecipes/commits/main" target="_blank" rel="noopener noreferrer">{t('settings.instanceChangelog')}</a>
-        </div>
-      </details>
-
-      {updateReady ? (
-        <>
-          <div style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--tomato-deep)', fontWeight: 600, marginBottom: 8 }}>
-            {t('settings.updateWaiting')}
-          </div>
-          <button
-            onClick={onApplyUpdate}
-            style={{
-              width: '100%', padding: '11px 0', borderRadius: 9, border: 'none',
-              background: 'var(--tomato)', color: '#fffdf9',
-              fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 14, cursor: 'pointer',
-            }}
-          >{t('settings.updateNow')}</button>
-        </>
-      ) : (
-        <>
-          <button
-            onClick={handleCheck}
-            disabled={checking}
-            style={{ ...secondaryBtnStyle, width: '100%' }}
-          >{checking ? t('settings.updateChecking') : t('settings.checkForUpdates')}</button>
-          {result && (
-            <div style={{
-              ...hintStyle, marginTop: 6,
-              color: result === 'current' ? 'var(--sage)' : 'var(--charcoal-soft)',
-            }}>{RESULT_TEXT[result]}</div>
-          )}
-        </>
-      )}
-
+  return <section className="settings-instance" aria-label={t('settings.instanceLabel')}>
+    <div className="settings-instance__strip">
+      <span>{lang === 'nl' ? 'Geïnstalleerd' : 'Installed'} · v{__APP_VERSION__}</span>
+      <button type="button" disabled={checking || (updateReady && !onApplyUpdate)} onClick={updateReady ? onApplyUpdate : handleCheck}>
+        {updateReady ? t('settings.updateNow') : checking ? t('settings.updateChecking') : lang === 'nl' ? 'Check op updates' : 'Check updates'}
+      </button>
+      <button className="settings-instance__news" type="button" onClick={() => detailsRef.current?.showModal()}>{lang === 'nl' ? 'Wat is nieuw' : "What's new"}</button>
     </div>
-  )
+    <p className="settings-instance__status" role="status">{updateReady ? t('settings.updateWaiting') : checking ? t('settings.updateChecking') : RESULT_TEXT[result]}</p>
+    <dialog className="settings-release" ref={detailsRef} aria-labelledby="settings-release-title">
+      <h2 id="settings-release-title">{lang === 'nl' ? 'Wat is nieuw' : "What's new"}</h2>
+      <p>{lang === 'nl' ? 'Instellingen heeft compacte tabbladen, snelle links en versie-informatie bovenaan.' : 'Settings has compact binder tabs, quick links, and update controls at the top.'}</p>
+      <dl>
+        <div><dt>{t('settings.instanceVersion')}</dt><dd>v{__APP_VERSION__}</dd></div>
+        <div><dt>{t('settings.instanceBuild')}</dt><dd>{info.buildDate ? info.buildDate.replace('T', ' ').slice(0, 19) + ' UTC' : t('settings.instanceUnknown')}</dd></div>
+        <div><dt>{t('settings.instanceProject')}</dt><dd>{info.projectRef || t('settings.instanceUnknown')}</dd></div>
+        {__BUILD_COMMIT__ && <div><dt>Git commit</dt><dd><a href={REPOSITORY_URL + '/commit/' + __BUILD_COMMIT__}>{__BUILD_COMMIT__.slice(0, 7)}</a></dd></div>}
+      </dl>
+      <a href={REPOSITORY_URL + '/commits/main'}>{t('settings.instanceChangelog')}</a>
+      <form method="dialog"><button type="submit">{lang === 'nl' ? 'Sluiten' : 'Close'}</button></form>
+    </dialog>
+  </section>
 }
 
 function ImportBackupCard({ existingRecipes, onImported }) {
@@ -800,31 +777,49 @@ function PdfFilterSheet({ recipes, onConfirm, onCancel }) {
   )
 }
 
-function GeneralSection({ userEmail, updateReady, onApplyUpdate, onCheckUpdate }) {
+function GeneralSection({ userEmail }) {
   const { t } = useT()
   const online = useOnline()
-  return (
-    <>
-      <div className="settings-account-card">
-        <span className="settings-account-card__avatar">{userEmail?.slice(0, 1).toUpperCase() || 'A'}</span>
-        <span><b>{t('settings.cookbookAccount')}</b><small>{userEmail || t('settings.signedIn')}</small></span>
-        <strong>{online ? t('settings.statusOnline') : t('settings.statusOffline')}</strong>
-      </div>
+  return <details className="settings-profile">
+    <summary className="settings-account-card">
+      <span className="settings-account-card__avatar" aria-hidden="true">{userEmail?.slice(0, 1).toUpperCase() || 'A'}</span>
+      <span><b>{t('settings.cookbookAccount')}</b><small>{userEmail || t('settings.signedIn')}</small></span>
+      <span className="settings-profile__status">{online ? t('settings.statusOnline') : t('settings.statusOffline')} <span aria-hidden="true">›</span></span>
+    </summary>
+    <button className="settings-sign-out" type="button" onClick={() => supabase.auth.signOut()}>{t('settings.signOut')}</button>
+  </details>
+}
 
-      <InstanceCard updateReady={updateReady} onApplyUpdate={onApplyUpdate} onCheckUpdate={onCheckUpdate} />
+const REPOSITORY_URL = 'https://github.com/HoltropAF/myrecipes'
+const CREATOR_LINKS = [
+  ['GitHub', REPOSITORY_URL], ['Instagram', 'https://instagram.com/AnnuhFloor'],
+  ['Threads', 'https://www.threads.com/@annuhfloor'], ['TikTok', 'https://www.tiktok.com/@annuhfloor98'],
+  ['Vinted', 'https://www.vinted.nl/member/50873825'], ['Spotify', 'https://open.spotify.com/user/lxvqdy1rt317aiskee5fh6bpm'],
+]
 
-      <button className="settings-sign-out" onClick={() => supabase.auth.signOut()}
-      >{t('settings.signOut')}</button>
-      <footer className="settings-footer-links">
-        <div>Built by</div>
-        <div className="settings-footer-signature">AnnuhFloor</div>
-        <div><a href="https://github.com/HoltropAF/myrecipes">Repository</a><i>/</i><a href="https://github.com/HoltropAF/myrecipes/issues">Issues</a><i>/</i><a href="https://github.com/HoltropAF/myrecipes/wiki">Wiki</a><i>/</i><a href="https://instagram.com/AnnuhFloor">Instagram</a></div>
-        <p className="settings-footer-afterword">{t('settings.creatorThanks')}<br />
-          <a href="https://buymeacoffee.com/annuhfloor" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
-        </p>
-      </footer>
-    </>
-  )
+function SettingsQuickLinks() {
+  const { lang } = useT()
+  const nl = lang === 'nl'
+  return <section className="settings-quick-links">
+    <h2>{nl ? 'Snelle links' : 'Quick links'}</h2>
+    <a href={REPOSITORY_URL + '/issues/new'}>{nl ? 'Meld een probleem of stel iets voor' : 'Report a bug or suggest a feature'} <span aria-hidden="true">↗</span></a>
+    <a href={REPOSITORY_URL}>{nl ? 'Bekijk de repository' : 'View the repository'} <span aria-hidden="true">↗</span></a>
+    <a href={REPOSITORY_URL + '/wiki'}>{nl ? 'Documentatie en hulp' : 'Documentation & help'} <span aria-hidden="true">↗</span></a>
+  </section>
+}
+
+function SettingsCredits() {
+  const { t } = useT()
+  return <footer className="settings-footer-links">
+    <div>Built by</div>
+    <div className="settings-footer-signature">AnnuhFloor</div>
+    <div className="settings-credit-social">{CREATOR_LINKS.map(([label, url], index) => <span key={label}>
+      {index > 0 && <span aria-hidden="true"> · </span>}<a href={url}>{label}</a>
+    </span>)}</div>
+    <p className="settings-footer-afterword">{t('settings.creatorThanks')}<br />
+      <a href="https://buymeacoffee.com/annuhfloor" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
+    </p>
+  </footer>
 }
 
 function AlwaysStockedEditor() {
@@ -1285,10 +1280,6 @@ function PaletteControl({ value, onChange }) {
     ['midnight', 'Midnight', '#7665a5'],
   ]
   return <div className="settings-palette">{palettes.map(([id, label, color]) => <button key={id} aria-pressed={value === id} onClick={() => onChange(id)}><i style={{ background: color }} />{label}</button>)}</div>
-}
-
-function SettingsGear() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></svg>
 }
 
 function ToggleRow({ label, sub, checked, onChange }) {

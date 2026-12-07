@@ -946,7 +946,7 @@ function AppInner({ setLanguage }) {
           )
         )}
       </PullToRefresh>
-      {!isGuest && activeTab !== 'home' && !(activeTab === 'recipes' && mergeMode) && <FloatingActionButton onAddRecipe={openWizard} onImportRecipe={() => setShowImport(true)} onGroupRecipes={() => { navigateTab('recipes'); setMergeMode(true) }} onLogCook={() => setShowQuickLog(true)} />}
+      {!isGuest && activeTab !== 'home' && activeTab !== 'settings' && !(activeTab === 'recipes' && mergeMode) && <FloatingActionButton onAddRecipe={openWizard} onImportRecipe={() => setShowImport(true)} onGroupRecipes={() => { navigateTab('recipes'); setMergeMode(true) }} onLogCook={() => setShowQuickLog(true)} />}
       <BottomNav active={activeTab} onChange={navigateTab} homeIcon={homeIcon} />
 
       {showQuickLog && !isGuest && (
