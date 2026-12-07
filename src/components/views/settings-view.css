@@ -24,7 +24,7 @@
   flex-direction: column;
   min-height: 100%;
   color: var(--charcoal);
-  background: var(--settings-bg);
+  --stripe-base: var(--settings-bg);
 }
 [data-palette="forest"]:not([data-theme="dark"]) .settings-view {
   --settings-bg: #e4ece0;
@@ -144,3 +144,29 @@
 .settings-release dd { margin: 0; text-align: right; overflow-wrap: anywhere; font: 10px/1.45 var(--font-mono); }
 .settings-release a { color: var(--tomato-deep); }
 .settings-release button { min-height: 36px; padding: 4px 10px; border: 1px solid var(--settings-border); border-radius: 6px; background: transparent; color: var(--tomato-deep); cursor: pointer; }
+
+
+.settings-group {
+  --settings-card: color-mix(in srgb, var(--settings-panel) 74%, var(--settings-bg));
+  --card: var(--settings-card);
+  --parchment: var(--settings-bg);
+  margin-bottom: 5px;
+  border-bottom: 1px solid color-mix(in srgb, var(--settings-border) 52%, transparent);
+}
+.settings-group summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  list-style: none;
+  color: var(--tomato-deep);
+  font: 600 15px var(--font-display);
+  cursor: pointer;
+}
+.settings-group summary::-webkit-details-marker { display: none; }
+.settings-group summary::after { content: '›'; font: 20px var(--font-body); }
+.settings-group[open] > summary::after { transform: rotate(90deg); }
+.settings-group__content { padding-bottom: 5px; }
+
+.settings-group__label { margin: 0 0 8px; color: var(--charcoal-soft); font: 11px var(--font-mono); }

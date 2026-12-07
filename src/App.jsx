@@ -845,7 +845,7 @@ function AppInner({ setLanguage }) {
           >×</button>
         </div>
       )}
-      <PullToRefresh onRefresh={loadRecipes} style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingTop: activeTab === 'home' || (activeTab === 'settings' && !isGuest) ? 0 : 20, containerType: activeTab === 'home' ? 'size' : undefined }}>
+      <PullToRefresh onRefresh={loadRecipes} className={activeTab !== "home" && (activeTab !== "settings" || isGuest) ? "main-page-stripes" : undefined} style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingTop: activeTab === 'home' || (activeTab === 'settings' && !isGuest) ? 0 : 20, containerType: activeTab === 'home' ? 'size' : undefined }}>
         {activeTab === 'home' && (
           <HomeView recipes={recipes} cookStats={cookCounts} onSelectRecipe={openRecipe} onAddRecipe={openWizard} onImportRecipe={() => setShowImport(true)} onLogCook={() => setShowQuickLog(true)} onCreateFridgeRecipe={isGuest ? undefined : () => { openWizard(); setAddToFridge(true) }} onOpenStats={() => navigateTab('stats')} onOpenPlanner={(recipe = null) => { setRecipeToPlan(recipe); navigateTab('mealprep') }} isGuest={isGuest} scope={isGuest ? 'guest' : session?.user?.id} demoMealGroups={isGuest ? guestMealGroups : null} />
         )}

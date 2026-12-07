@@ -149,3 +149,18 @@
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+
+/* The same three angles as the Home landscape, softened behind main-page content. */
+.main-page-stripes {
+  --stripe-light: color-mix(in srgb, var(--tomato) 8%, transparent);
+  --stripe-middle: color-mix(in srgb, var(--tomato) 10%, transparent);
+  --stripe-deep: color-mix(in srgb, var(--tomato-deep) 10%, transparent);
+  background-color: var(--stripe-base, var(--parchment));
+  background-image:
+    linear-gradient(15deg, transparent 0 68%, var(--stripe-deep) 68.3%),
+    linear-gradient(4deg, transparent 0 53%, var(--stripe-middle) 53.3%),
+    linear-gradient(11deg, transparent 0 38%, var(--stripe-light) 38.3%);
+  background-repeat: no-repeat;
+  background-size: 100% min(100%, 850px);
+}

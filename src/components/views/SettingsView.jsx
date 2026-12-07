@@ -76,6 +76,7 @@ export default function SettingsView({
     setActiveSectionState(id)
     try { localStorage.setItem('settings-section', id) } catch { /* private mode */ }
   }
+  const [searchMatch, setSearchMatch] = useState(null)
   const [tagsSubTab, setTagsSubTab] = useState('recipe')
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState(null)
@@ -126,7 +127,7 @@ export default function SettingsView({
   )
 
   return (
-    <div className="settings-view">
+    <div className="settings-view main-page-stripes">
       <header className="settings-view__head">
         <h1>{t('settings.title')}</h1>
         <InstanceCard updateReady={updateReady} onApplyUpdate={onApplyUpdate} onCheckUpdate={onCheckUpdate} />
@@ -139,22 +140,22 @@ export default function SettingsView({
         {activeSection === 'general' && (
           <div className="settings-general">
             <GeneralSection userEmail={userEmail} />
-            <SettingsSearch sections={SECTIONS} onJump={setActiveSection} />
+            <SettingsSearch sections={SECTIONS} onJump={(section, key) => { setSearchMatch(key); if (key === 'settings.manageAllergenTags') setTagsSubTab('allergen'); else if (key === 'settings.manageTags') setTagsSubTab('recipe'); setActiveSection(section) }} />
             <SettingsQuickLinks />
           </div>
         )}
 
         {activeSection === 'appearance' && (
           <>
-            <SectionLabel>{nl ? 'Taal' : 'Language'}</SectionLabel>
-            <div style={cardStyle}>
-              <SegmentedControl value={draft.language} onChange={value => patch('language', value)}
+            <SettingsGroup title={nl ? 'Taal' : 'Language'} open={searchMatch === 'settings.language'}>
+              <div style={cardStyle}>
+                <SegmentedControl value={draft.language} onChange={value => patch('language', value)}
                 options={[{ value: 'en', label: 'English' }, { value: 'nl', label: 'Nederlands' }]} />
-            </div>
-            <NotebookSettings scope={notebookScope} />
-            <SectionLabel>{t('settings.themeLabel')}</SectionLabel>
-            <div style={cardStyle}>
-              <SegmentedControl
+              </div>
+            </SettingsGroup>
+            <SettingsGroup title={t('settings.themeLabel')} open>
+              <div style={cardStyle}>
+                <SegmentedControl
                 value={draft.theme}
                 onChange={v => patch('theme', v)}
                 options={[
@@ -162,34 +163,37 @@ export default function SettingsView({
                   { value: 'dark',  label: t('settings.themeDark') },
                   { value: 'auto',  label: t('settings.themeAuto') },
                 ]}
-              />
-              <div style={hintStyle}>{t('settings.themeHint')}</div>
-              <RowLabel>{t('settings.paletteLabel')}</RowLabel>
-              <PaletteControl value={draft.palette || 'blush'} onChange={v => patch('palette', v)} />
-            </div>
+                />
+                <div style={hintStyle}>{t('settings.themeHint')}</div>
+                <RowLabel>{t('settings.paletteLabel')}</RowLabel>
+                <PaletteControl value={draft.palette || 'blush'} onChange={v => patch('palette', v)} />
+              </div>
 
-            <SectionLabel>{t('settings.navigationLabel')}</SectionLabel>
-            <div style={cardStyle}>
-              <RowLabel>{t('settings.homeIconChoice')}</RowLabel>
-              <SegmentedControl
+            </SettingsGroup>
+            <SettingsGroup title={t('settings.navigationLabel')} open={searchMatch === 'settings.homeIconLabel'}>
+                <NotebookSettings scope={notebookScope} />
+              <div style={cardStyle}>
+                <RowLabel>{t('settings.homeIconChoice')}</RowLabel>
+                <SegmentedControl
                 value={draft.homeIcon}
                 onChange={v => patch('homeIcon', v)}
                 options={[
                   { value: 'compass',  label: t('settings.homeIconCompass') },
                   { value: 'cookbook', label: t('settings.homeIconCookbook') },
                 ]}
-              />
-              <div style={hintStyle}>{t('settings.homeIconHint')}</div>
-            </div>
+                />
+                <div style={hintStyle}>{t('settings.homeIconHint')}</div>
+              </div>
+            </SettingsGroup>
           </>
         )}
 
         {activeSection === 'recipes' && (
           <>
-            <SectionLabel>{t('settings.defaultViewLabel')}</SectionLabel>
-            <div style={cardStyle}>
-              <RowLabel>{t('settings.browseAs')}</RowLabel>
-              <SegmentedControl
+            <SettingsGroup title={t('settings.defaultViewLabel')} open>
+              <div style={cardStyle}>
+                <RowLabel>{t('settings.browseAs')}</RowLabel>
+                <SegmentedControl
                 value={draft.recipeViewMode}
                 onChange={v => patch('recipeViewMode', v)}
                 options={[
@@ -197,102 +201,109 @@ export default function SettingsView({
                   { value: 'list',    label: t('settings.viewList') },
                   { value: 'grid',    label: t('settings.viewGrid') },
                 ]}
-              />
-              <div style={{ ...hintStyle, marginBottom: 16 }}>{t('settings.viewHint')}</div>
+                />
+                <div style={{ ...hintStyle, marginBottom: 16 }}>{t('settings.viewHint')}</div>
 
-              <RowLabel>{t('settings.searchBy')}</RowLabel>
-              <SegmentedControl
+                <RowLabel>{t('settings.searchBy')}</RowLabel>
+                <SegmentedControl
                 value={draft.recipeSearchMode}
                 onChange={v => patch('recipeSearchMode', v)}
                 options={[
                   { value: 'title',      label: t('settings.searchByName') },
                   { value: 'ingredient', label: t('settings.searchByIngredient') },
                 ]}
-              />
-              <div style={{ ...hintStyle, marginBottom: 16 }}>{t('settings.searchHint')}</div>
+                />
+                <div style={{ ...hintStyle, marginBottom: 16 }}>{t('settings.searchHint')}</div>
 
-              <RowLabel>{t('settings.defaultUnits')}</RowLabel>
-              <SegmentedControl
+                <RowLabel>{t('settings.defaultUnits')}</RowLabel>
+                <SegmentedControl
                 value={draft.unitSystem}
                 onChange={v => patch('unitSystem', v)}
                 options={[
                   { value: 'metric', label: 'g / ml' },
                   { value: 'us',     label: 'cup / oz' },
                 ]}
-              />
-              <div style={{ ...hintStyle, marginBottom: 16 }}>{t('settings.unitsHint')}</div>
+                />
+                <div style={{ ...hintStyle, marginBottom: 16 }}>{t('settings.unitsHint')}</div>
 
-              <ToggleRow
+                <ToggleRow
                 label={t('settings.compactMode')}
                 sub={t('settings.compactSub')}
                 checked={draft.compactMode}
                 onChange={v => patch('compactMode', v)}
-              />
-            </div>
+                />
+              </div>
 
-            <SectionLabel>{t('settings.cookbookLabel')}</SectionLabel>
-            <div style={cardStyle}>
-              <RowLabel>{t('settings.defaultOpenCategory')}</RowLabel>
-              <select
+            </SettingsGroup>
+            <SettingsGroup title={t('settings.cookbookLabel')} open={searchMatch === 'settings.cookbookLabel'}>
+              <div style={cardStyle}>
+                <RowLabel>{t('settings.defaultOpenCategory')}</RowLabel>
+                <select
                 value={draft.defaultCategory || ''}
                 onChange={e => patch('defaultCategory', e.target.value || null)}
                 style={selectStyle}
-              >
+                >
                 <option value="">{t('settings.defaultCategoryNone')}</option>
                 {categories.map(c => <option key={c} value={c}>{c}</option>)}
-              </select>
-              <div style={hintStyle}>{t('settings.defaultCategoryHint')}</div>
-            </div>
+                </select>
+                <div style={hintStyle}>{t('settings.defaultCategoryHint')}</div>
+              </div>
 
-            <SectionLabel>{t('settings.pantryLabel')}</SectionLabel>
-            <AlwaysStockedEditor />
-            <SectionLabel>{t('settings.tags')}</SectionLabel>
-            <div style={{ marginBottom: 16 }}>
-              <SegmentedControl
+            </SettingsGroup>
+            <SettingsGroup title={t('settings.pantryLabel')}>
+              <AlwaysStockedEditor />
+            </SettingsGroup>
+            <SettingsGroup title={t('settings.tags')} open={['settings.manageTags', 'settings.manageAllergenTags'].includes(searchMatch)}>
+              <div style={{ marginBottom: 16 }}>
+                <SegmentedControl
                 value={tagsSubTab}
                 onChange={setTagsSubTab}
                 options={[
                   { value: 'recipe',     label: t('settings.recipeTags') },
                   { value: 'allergen',   label: t('settings.allergenTagsTab') },
                 ]}
-              />
-            </div>
-            {tagsSubTab === 'recipe' && (
-              <TagsSection recipes={recipes} onRecipesChanged={onRecipesChanged} />
-            )}
-            {tagsSubTab === 'allergen' && (
-              <IngredientAllergenSection />
-            )}
+                />
+              </div>
+              {tagsSubTab === 'recipe' && (
+                <TagsSection recipes={recipes} onRecipesChanged={onRecipesChanged} />
+              )}
+              {tagsSubTab === 'allergen' && (
+                <IngredientAllergenSection />
+              )}
+            </SettingsGroup>
           </>
         )}
 
         {activeSection === 'backup' && (
           <>
-            <SectionLabel>{t('settings.keepCopyLabel')}</SectionLabel>
-            <div className="settings-backup-card" style={cardStyle}>
-              <div><RowLabel>{t('settings.fullBackup')}</RowLabel><div style={hintStyle}>{t('settings.fullBackupDesc')}</div></div>
-              <button onClick={handleExportBackup} disabled={exporting} style={secondaryBtnStyle}>
+            <SettingsGroup title={t('settings.keepCopyLabel')} open>
+              <div className="settings-backup-card" style={cardStyle}>
+                <div><RowLabel>{t('settings.fullBackup')}</RowLabel><div style={hintStyle}>{t('settings.fullBackupDesc')}</div></div>
+                <button onClick={handleExportBackup} disabled={exporting} style={secondaryBtnStyle}>
                 {exporting ? t('settings.exporting') : t('settings.downloadJson')}
-              </button>
-              {exportError && (
+                </button>
+                {exportError && (
                 <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--tomato-deep)', marginTop: 6 }}>
                   {exportError}
                 </div>
-              )}
+                )}
 
-              <div><RowLabel>{t('settings.printableCookbook')}</RowLabel><div style={hintStyle}>{t('settings.printableDesc')(recipes.length)}</div></div>
-              <button onClick={handleExportPDF} style={secondaryBtnStyle}>{t('settings.exportPdf')}</button>
-            </div>
+                <div><RowLabel>{t('settings.printableCookbook')}</RowLabel><div style={hintStyle}>{t('settings.printableDesc')(recipes.length)}</div></div>
+                <button onClick={handleExportPDF} style={secondaryBtnStyle}>{t('settings.exportPdf')}</button>
+              </div>
 
-            <SectionLabel>{t('settings.restoreLabel')}</SectionLabel>
-            <TemplateImportCard existingRecipes={recipes} onImported={onRecipesChanged} />
-            <ImportBackupCard
-              existingRecipes={recipes}
-              onImported={onRecipesChanged}
-            />
+            </SettingsGroup>
+            <SettingsGroup title={t('settings.restoreLabel')} open={searchMatch === 'settings.importBackup'}>
+              <TemplateImportCard existingRecipes={recipes} onImported={onRecipesChanged} />
+              <ImportBackupCard
+                existingRecipes={recipes}
+                onImported={onRecipesChanged}
+              />
 
-            <SectionLabel>{t('settings.onThisDevice')}</SectionLabel>
-            <StorageCard />
+            </SettingsGroup>
+            <SettingsGroup title={t('settings.onThisDevice')} open={searchMatch === 'settings.storageLabel'}>
+              <StorageCard />
+            </SettingsGroup>
           </>
         )}
         <SettingsCredits />
@@ -352,7 +363,7 @@ function SettingsSearch({ sections, onJump }) {
           {results.map(result => (
             <button
               key={result.key}
-              onClick={() => { onJump(result.section); setQuery('') }}
+              onClick={() => { onJump(result.section, result.key); setQuery('') }}
               style={{
                 display: 'flex', width: '100%', alignItems: 'baseline', gap: 8,
                 padding: '9px 12px', border: 'none', borderBottom: '1px solid var(--line)',
@@ -1234,13 +1245,15 @@ function IngredientAllergenSection() {
   )
 }
 
+function SettingsGroup({ title, open, children }) {
+  return <details className="settings-group" open={open}>
+    <summary>{title}</summary>
+    <div className="settings-group__content">{children}</div>
+  </details>
+}
+
 function SectionLabel({ children }) {
-  return (
-    <div style={{
-      fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--charcoal-soft)',
-      textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8, marginTop: 18,
-    }}>{children}</div>
-  )
+  return <h3 className="settings-group__label">{children}</h3>
 }
 
 function RowLabel({ children }) {
@@ -1306,7 +1319,7 @@ function ToggleRow({ label, sub, checked, onChange }) {
 }
 
 const cardStyle = {
-  background: 'var(--card)', border: '1px solid var(--line)', borderRadius: 11, padding: '10px 14px', marginBottom: 12,
+  background: 'var(--settings-card, var(--card))', border: '1px solid var(--line)', borderRadius: 11, padding: '10px 14px', marginBottom: 12,
 }
 const hintStyle = {
   fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--charcoal-soft)', marginTop: 8,
