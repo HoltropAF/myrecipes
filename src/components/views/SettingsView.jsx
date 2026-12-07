@@ -1247,7 +1247,7 @@ function IngredientAllergenSection() {
 
 function SettingsGroup({ title, open, children }) {
   return <details className="settings-group" name="settings-section" open={open}>
-    <summary>{title}</summary>
+    <summary className="cookbook-disclosure"><strong>{title}</strong></summary>
     <div className="settings-group__content">{children}</div>
   </details>
 }

@@ -164,3 +164,12 @@
   background-repeat: no-repeat;
   background-size: 100% min(100%, 850px);
 }
+
+.cookbook-disclosure {
+  padding: 10px 0;
+  color: var(--charcoal);
+  font: 13px/1.4 var(--font-body);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.cookbook-disclosure::marker { color: var(--charcoal-soft); }

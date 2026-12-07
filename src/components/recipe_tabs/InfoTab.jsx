@@ -53,7 +53,7 @@ export default function InfoTab({ recipe, variants, activeVariant, onVariantChan
           {recipe.category && <div><dt>{nl ? 'Categorie' : 'Category'}</dt><dd>{recipe.category}</dd></div>}
         </dl>}
         <details style={dietDetailsStyle}>
-          <summary style={dietSummaryStyle}>
+          <summary className="cookbook-disclosure">
             <strong>{nl ? 'Dieet en allergenen' : 'Diet & allergens'}</strong>
             <span style={dietSummaryTagsStyle}>{allergenNames.length ? allergenNames.join(' · ') : (nl ? 'Geen gedetecteerd' : 'None detected')}</span>
           </summary>
@@ -135,5 +135,4 @@ const clusterStyle = { position: 'relative', display: 'block', width: 48, height
 const sealStyle = { position: 'absolute', width: 23, height: 23, display: 'grid', placeItems: 'center', padding: 3, boxSizing: 'border-box', border: '1px solid var(--tomato-deep)', borderRadius: '50%', background: 'var(--card)' }
 
 const dietDetailsStyle = { margin: '18px 0 8px', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }
-const dietSummaryStyle = { cursor: 'pointer', padding: '10px 0', color: 'var(--charcoal)', fontSize: 13, overflowWrap: 'anywhere' }
 const dietSummaryTagsStyle = { marginInlineStart: 8, color: 'var(--charcoal-soft)', fontWeight: 400 }
