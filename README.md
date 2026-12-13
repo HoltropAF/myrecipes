@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/readme/home.png" alt="The Home tab: a recipe index with Can't decide? and Kitchen stats" width="150">
-  <img src="docs/readme/recipes.png" alt="The Recipes tab with search, filters and recipe cards" width="150">
+  <img src="docs/readme/home.png" alt="The Home tab: a notebook-style recipe index with Tonight, In the fridge and Almost ready" width="150">
+  <img src="docs/readme/recipes.png" alt="The Recipes tab with search, Name and Ingredient chips, filters and recipe cards" width="150">
   <img src="docs/readme/ingredients.png" alt="A recipe's ingredients, with servings you can scale and a button to add them to the shopping list" width="150">
   <img src="docs/readme/cooking.png" alt="Cooking mode: one step at a time in big letters" width="150">
   <img src="docs/readme/list.png" alt="The shopping list, sorted by supermarket aisle" width="150">
