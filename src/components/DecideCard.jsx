@@ -1,5 +1,7 @@
 import { useState, useMemo } from 'react'
 import { createPortal } from 'react-dom'
+import FridgeShoppingOffer from './FridgeShoppingOffer'
+import { readNotebook } from '../lib/notebookPreferences'
 import { useT } from '../lib/i18n'
 import { suggestForNow, shufflePick } from '../lib/suggest'
 import { parseHaveList } from '../lib/fridgeMatch'
@@ -27,6 +29,7 @@ export default function DecideCard({ recipes, cookStats = {}, onSelect, homeComp
   const [compactAccepted, setCompactAccepted] = useState(false)
   const [addingToList, setAddingToList] = useState(false)
   const [addedToList, setAddedToList] = useState(false)
+  const [fridgeOffer, setFridgeOffer] = useState(null)
   const [compactError, setCompactError] = useState('')
   useBackLayer(showIngredients, () => setShowIngredients(false), 'ingredient-match')
   useBackLayer(showMealTypes, () => setShowMealTypes(false), 'meal-types')
@@ -117,6 +120,7 @@ export default function DecideCard({ recipes, cookStats = {}, onSelect, homeComp
       setCompactError('The ingredients could not be added. Please try again.')
       return
     }
+    if (!readNotebook(userId).recipeIds.includes(compactSuggestion.id)) setFridgeOffer({ recipe: compactSuggestion, scope: userId })
     await rememberRecipesForPlanning([compactSuggestion.id])
     setAddedToList(true)
   }
@@ -126,15 +130,13 @@ export default function DecideCard({ recipes, cookStats = {}, onSelect, homeComp
       <>
         <button className="decide-home-row" onClick={() => { setShowMealTypes(true); setCompactSuggestion(null); setCompactAccepted(false) }}>
           <span className="decide-home-row__icon" aria-hidden="true"><DinnerBellIcon /></span>
-          <span className="decide-home-row__copy">
-            <b>{t('decide.compactTitle', "Can't decide?")}</b>
-            <small>{t('decide.compactHint', 'Let the cookbook choose for you')}</small>
-          </span>
-          <span className="decide-home-row__arrow" aria-hidden="true">&gt;</span>
+          <span>{t('decide.compactTitle', "Can't decide?")}</span>
+          <span className="decide-home-row__arrow" aria-hidden="true">›</span>
         </button>
+        {fridgeOffer && <FridgeShoppingOffer recipe={fridgeOffer.recipe} scope={fridgeOffer.scope} recipes={recipes} onClose={() => setFridgeOffer(null)} />}
         {showMealTypes && createPortal(
           <div className="decide-meal-picker" role="presentation" onClick={closeCompactPicker}>
-            <section role="dialog" aria-modal="true" aria-labelledby="meal-picker-title" onClick={event => event.stopPropagation()}>
+            <section className="cookbook-sheet" role="dialog" aria-modal="true" aria-labelledby="meal-picker-title" onClick={event => event.stopPropagation()}>
               <button className="decide-meal-picker__close" onClick={closeCompactPicker} aria-label={t('decide.closePicker', 'Close')}>×</button>
               {!compactSuggestion ? <>
                 <h3 id="meal-picker-title">{t('decide.pickMealType', 'What kind of recipe?')}</h3>

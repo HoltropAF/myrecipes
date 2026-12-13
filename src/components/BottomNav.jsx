@@ -1,3 +1,4 @@
+import HomeButtonIcon from './HomeButtonIcon'
 // The bottom navigation bar with the app's five tabs.
 
 import { useT } from '../lib/i18n'
@@ -14,25 +15,9 @@ export default function BottomNav({ active, onChange, homeIcon = 'compass' }) {
       <span style={id === 'home' ? { width: compact ? 52 : 58, height: compact ? 52 : 58, marginTop: compact ? -28 : -33, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'var(--tomato)', color: '#fffdf9', border: '4px solid var(--card)', boxShadow: '0 0 0 2px color-mix(in srgb, var(--tomato) 38%, transparent), 0 7px 18px rgba(138,52,49,.3)' } : { opacity: active === id ? 1 : .55, color: active === id ? 'var(--tomato-deep)' : 'var(--charcoal-soft)' }}>
         {id === 'home' ? <HomeButtonIcon variant={homeIcon} size={compact ? 32 : 36} /> : <TabIcon id={id} size={compact ? 17 : 20} />}
       </span>
-      {id !== 'home' && <span style={{ fontFamily: 'var(--font-mono)', fontSize: compact ? '0.625rem' : '0.6875rem', color: active === id ? 'var(--tomato-deep)' : 'var(--charcoal-soft)', fontWeight: active === id ? 700 : 400, overflowWrap: 'anywhere', maxWidth: '100%', paddingInline: 2 }}>{labels[id]}</span>}
+      {<span style={{ fontFamily: 'var(--font-mono)', fontSize: compact ? '0.625rem' : '0.6875rem', color: active === id ? 'var(--tomato-deep)' : 'var(--charcoal-soft)', fontWeight: active === id ? 700 : 400, overflowWrap: 'anywhere', maxWidth: '100%', paddingInline: 2 }}>{labels[id]}</span>}
     </button>)}
   </nav>
-}
-
-function HomeButtonIcon({ variant, size }) {
-  if (variant === 'cookbook') {
-    return <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="16" cy="16" r="13" opacity=".82" />
-      <path d="M9 9.5h6.5c1.5 0 2.5 1 2.5 2.5v11c0-1.5-1-2.5-2.5-2.5H9v-11Zm14 0h-3c-1.2 0-2 .8-2 2.2V23c0-1.5 1-2.5 2.5-2.5H23v-11Z" />
-      <path d="m16 5 1.2 2.4L20 8.5l-2.8 1.1L16 12l-1.2-2.4L12 8.5l2.8-1.1L16 5Z" fill="var(--mustard)" stroke="none" />
-    </svg>
-  }
-  return <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-    <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" strokeWidth="2.1" />
-    <path d="m16 4 3.5 8.5L28 16l-8.5 3.5L16 28l-3.5-8.5L4 16l8.5-3.5L16 4Z" fill="currentColor" />
-    <circle cx="16" cy="16" r="4.3" fill="var(--mustard)" />
-    <path d="m16 12.8 1.2 3.2-1.2 3.2-1.2-3.2 1.2-3.2Z" fill="#fff8f1" />
-  </svg>
 }
 
 function TabIcon({ id, size }) {

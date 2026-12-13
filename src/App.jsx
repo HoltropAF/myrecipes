@@ -133,8 +133,11 @@ import { DEMO_RECIPES, DEMO_COOK_LOG, DEMO_MEAL_GROUPS, DEMO_SHOPPING_LIST } fro
 import AuthScreen from './components/AuthScreen'
 import BottomNav from './components/BottomNav'
 import FloatingActionButton from './components/FloatingActionButton'
+import { loadSortPrefs, saveSortPrefs } from './lib/recipeSort'
 import AllRecipesView from './components/views/AllRecipesView'
 import HomeView from './components/views/HomeView'
+import { MAX_FRIDGE_RECIPES, readNotebook, saveNotebook } from './lib/notebookPreferences'
+import NotebookSettings from './components/views/NotebookSettings'
 import UndoToast from './components/UndoToast'
 import PullToRefresh from './components/PullToRefresh'
 import FirstRunWizard from './components/FirstRunWizard'
@@ -151,6 +154,7 @@ const SettingsView     = lazy(() => import('./components/views/SettingsView'))
 import ErrorBoundary from './components/ErrorBoundary'
 import { useOnline } from './lib/useOnline'
 import './App.css'
+import './cookbook.css'
 
 // Every lazily-loaded screen gets an error boundary as well as a Suspense
 // boundary. Without one, a render error (or a chunk 404 after a deploy) leaves
@@ -170,7 +174,10 @@ function AppInner({ setLanguage }) {
   const [recipes, setRecipes] = useState(() => readCachedRecipes(session?.user?.id))
   const [cookCounts, setCookCounts] = useState({})
   const [showWizard, setShowWizard] = useState(false)
+  const wizardBack = useRef(null)
+  const [addToFridge, setAddToFridge] = useState(false)
   const [editingRecipe, setEditingRecipe] = useState(null)
+  const [importDraft, setImportDraft] = useState(null)
   const [editInitialStep, setEditInitialStep] = useState(0)
   // True until the first fetch resolves. With a warm cache there is something
   // to read immediately, so the spinner is only for a genuinely empty screen.
@@ -182,6 +189,13 @@ function AppInner({ setLanguage }) {
   const [activeTab, setActiveTab] = useState(readLastAppTab)
   const [unitSystem, setUnitSystem] = useState('metric')
   const [showQuickLog, setShowQuickLog] = useState(false)
+  const [recipeToPlan, setRecipeToPlan] = useState(null)
+  const [guestMealGroups, setGuestMealGroups] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('mr-guest-meal-groups'))
+      return Array.isArray(saved) && saved.length ? [...saved, ...DEMO_MEAL_GROUPS.filter(group => !saved.some(item => item.name === group.name))] : DEMO_MEAL_GROUPS
+    } catch { return DEMO_MEAL_GROUPS }
+  })
   const [showImport, setShowImport] = useState(false)
   const [theme, setTheme] = useState('auto') // 'light' | 'dark' | 'auto'
   const [palette, setPalette] = useState(() => {
@@ -195,7 +209,11 @@ function AppInner({ setLanguage }) {
   // whenever a recipe is opened (App swaps to RecipeDetail), so state kept
   // there resets on every trip back from a recipe. Doesn't need to survive
   // a full reload the way compactMode does, just this mount/unmount cycle.
-  const [groupedView, setGroupedView] = useState(false)
+  // The sort, grouped view and "Linked first" choices are remembered on this
+  // device (same lifting reason as above, plus they should survive a reload).
+  const [sortPrefs, setSortPrefs] = useState(() => loadSortPrefs())
+  const groupedView = sortPrefs.groupedView
+  const updateSortPrefs = change => { saveSortPrefs(change); setSortPrefs(prev => ({ ...prev, ...change })) }
   const [mergeMode, setMergeMode] = useState(false)
   const [homeIcon, setHomeIcon] = useState(() => {
     try { return localStorage.getItem('mr_home_icon_v1') === 'cookbook' ? 'cookbook' : 'compass' } catch { return 'compass' }
@@ -336,13 +354,15 @@ function AppInner({ setLanguage }) {
     setSelectedRecipe(null)
   }
   const closeWizard = () => {
+    setImportDraft(null)
+    setAddToFridge(false)
     setShowWizard(false)
     setEditingRecipe(null)
     setPrefillCategory(null)
   }
 
   useBackLayer(!!selectedRecipe, closeRecipe, 'recipe')
-  useBackLayer(showWizard, closeWizard, 'wizard')
+  useBackLayer(showWizard, () => wizardBack.current ? wizardBack.current() : closeWizard(), 'wizard')
   useBackLayer(showQuickLog, () => setShowQuickLog(false), 'quick-log')
   useBackLayer(showImport, () => setShowImport(false), 'recipe-import')
   useBackLayer(showFirstRun, () => setShowFirstRun(false), 'first-run')
@@ -616,14 +636,18 @@ function AppInner({ setLanguage }) {
 
   if (showWizard && isGuest) return null
 
-  if (showImport && !isGuest) {
-    return <LazyScreen><RecipeImportScreen recipes={recipes} onImported={loadRecipes} onClose={() => setShowImport(false)} /></LazyScreen>
-  }
+  const importScreen = showImport && !isGuest ? <LazyScreen><RecipeImportScreen recipes={recipes} onImported={loadRecipes} onReview={draft => {
+      const open = () => { openWizard(); setImportDraft(draft) }
+      if (history.state?.mrLayers?.at(-1)?.startsWith('mr-recipe-import-')) window.addEventListener('popstate', open, { once: true })
+      else open()
+      setShowImport(false)
+    }} onClose={() => setShowImport(false)} /></LazyScreen> : null
 
-  if (showWizard) {
-    return (
+  const wizardScreen = showWizard ? (
       <LazyScreen>
         <AddRecipeWizard
+          collections={collections}
+          backHandlerRef={wizardBack}
           existingCategories={[...new Set(recipes.map(r => r.category).filter(Boolean))]}
           existingSubcategories={recipes.reduce((map, r) => {
             if (r.category && r.subcategory) {
@@ -635,33 +659,39 @@ function AppInner({ setLanguage }) {
           existingGroups={[...new Set(recipes.flatMap(r => (r.ingredients || []).map(g => g.group).filter(Boolean)))]}
           existingTags={[...new Set(recipes.flatMap(r => r.tags || []))]}
           existingRecipe={editingRecipe}
+          initialRecipe={importDraft}
           initialStep={editingRecipe ? editInitialStep : 0}
           prefillCategory={prefillCategory}
           onClose={closeWizard}
-          onSwitchToImport={() => {
+          onSwitchToImport={addToFridge ? null : () => {
             closeWizard()
             // Let the wizard's deferred history.back() run before the import
             // screen pushes its own history entry (same race as DecideCard).
             setTimeout(() => setShowImport(true), 0)
           }}
           onSaved={async (updated) => {
+            if (addToFridge && updated?.id && session?.user?.id) {
+              const scope = session.user.id
+              const { recipeIds, foodItems } = readNotebook(scope)
+              if (recipeIds.length + foodItems.length < MAX_FRIDGE_RECIPES) {
+                saveNotebook(scope, { recipeIds: [...new Set([...recipeIds, updated.id])] })
+              }
+            }
             closeWizard()
             // The row returned by .select().single() has no allergen_tags/diet
             // flags — those are merged in from recipe_computed_tags during
             // loadRecipes. Re-select from the refreshed list so the Info tab
             // doesn't lose its badges after an edit.
-            const fresh = await loadRecipes()
+            const [fresh] = await Promise.all([loadRecipes(), loadCollections()])
             if (selectedRecipe) {
               setSelectedRecipe(fresh?.find(r => r.id === updated?.id) || updated)
             }
           }}
         />
       </LazyScreen>
-    )
-  }
+  ) : null
 
-  if (selectedRecipe) {
-    return (
+  const detailScreen = selectedRecipe ? (
       <LazyScreen>
         <RecipeDetail
           key={selectedRecipe.id}
@@ -676,14 +706,22 @@ function AppInner({ setLanguage }) {
           collectionRecipeMap={isGuest ? {} : collectionRecipeMap}
           onCollectionsChanged={loadCollections}
           onCookLogged={isGuest ? null : loadRecipes}
+          onSchedule={recipe => {
+            const open = () => { setRecipeToPlan(recipe); navigateTab('mealprep') }
+            const recipeLayer = history.state?.mrLayers?.some(layer => layer.startsWith('mr-recipe-'))
+            if (recipeLayer) window.addEventListener('popstate', open, { once: true })
+            closeRecipe()
+            if (!recipeLayer) open()
+          }}
+          catalog={recipes}
           onFavouriteChanged={(id, value) => setRecipes(prev => prev.map(r => r.id === id ? { ...r, wishlist: value } : r))}
         />
       </LazyScreen>
-    )
-  }
+  ) : null
 
   return (
-    <div style={{ height: '100dvh', overflow: 'hidden', background: 'var(--parchment)', display: 'flex', flexDirection: 'column' }}>
+    <>
+    <div inert={Boolean(importScreen || wizardScreen || detailScreen)} style={{ height: '100dvh', overflow: 'hidden', background: 'var(--parchment)', display: importScreen || wizardScreen || detailScreen ? 'none' : 'flex', flexDirection: 'column' }}>
       {showFirstRun && (
         <FirstRunWizard
           userId={session?.user?.id}
@@ -806,9 +844,9 @@ function AppInner({ setLanguage }) {
           >×</button>
         </div>
       )}
-      <PullToRefresh onRefresh={loadRecipes} style={{ flex: 1, minHeight: 0, overflowY: activeTab === 'home' ? 'hidden' : 'auto', paddingTop: 20 }}>
+      <PullToRefresh onRefresh={loadRecipes} className={activeTab !== "home" && (activeTab !== "settings" || isGuest) ? "main-page-stripes" : undefined} style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingTop: activeTab === 'home' || (activeTab === 'settings' && !isGuest) ? 0 : 20, containerType: activeTab === 'home' ? 'size' : undefined }}>
         {activeTab === 'home' && (
-          <HomeView recipes={recipes} cookStats={cookCounts} onSelectRecipe={openRecipe} onAddRecipe={openWizard} onImportRecipe={() => setShowImport(true)} onLogCook={() => setShowQuickLog(true)} onOpenStats={() => navigateTab('stats')} isGuest={isGuest} />
+          <HomeView recipes={recipes} cookStats={cookCounts} onSelectRecipe={openRecipe} onAddRecipe={openWizard} onImportRecipe={() => setShowImport(true)} onLogCook={() => setShowQuickLog(true)} onCreateFridgeRecipe={isGuest ? undefined : () => { openWizard(); setAddToFridge(true) }} onOpenStats={() => navigateTab('stats')} onOpenPlanner={(recipe = null) => { setRecipeToPlan(recipe); navigateTab('mealprep') }} isGuest={isGuest} scope={isGuest ? 'guest' : session?.user?.id} demoMealGroups={isGuest ? guestMealGroups : null} />
         )}
         {activeTab === 'recipes' && (
           <AllRecipesView
@@ -821,9 +859,13 @@ function AppInner({ setLanguage }) {
             compactMode={compactMode}
             onCompactModeChange={value => { setCompactMode(value); savePreferences({ compact_mode: value }) }}
             groupedView={groupedView}
+            sortBy={sortPrefs.sortBy}
+            onSortChange={sortBy => updateSortPrefs({ sortBy })}
+            linkedFirst={sortPrefs.linkedFirst}
+            onLinkedFirstChange={linkedFirst => updateSortPrefs({ linkedFirst })}
             mergeMode={mergeMode}
             onMergeModeChange={setMergeMode}
-            onGroupedViewChange={setGroupedView}
+            onGroupedViewChange={groupedView => updateSortPrefs({ groupedView })}
             cookCounts={cookCounts}
             collections={isGuest ? [] : collections}
             collectionRecipeMap={isGuest ? {} : collectionRecipeMap}
@@ -846,10 +888,16 @@ function AppInner({ setLanguage }) {
         {activeTab === 'mealprep' && (
           <LazyScreen>
             <MealPrepView
+              initialRecipe={recipeToPlan}
+              onInitialRecipeOpened={() => setRecipeToPlan(null)}
+              onGuestMealGroupsChanged={groups => {
+                setGuestMealGroups(groups)
+                try { localStorage.setItem('mr-guest-meal-groups', JSON.stringify(groups)) } catch { /* unavailable storage */ }
+              }}
               recipes={recipes}
               onSelectRecipe={openRecipe}
               isGuest={isGuest}
-              demoMealGroups={isGuest ? DEMO_MEAL_GROUPS : null}
+              demoMealGroups={isGuest ? guestMealGroups : null}
               demoShoppingRecipeIds={isGuest ? [...new Set(DEMO_SHOPPING_LIST.map(item => item.recipe_id).filter(Boolean))] : []}
               cookStats={cookCounts}
               collections={isGuest ? [] : collections}
@@ -867,6 +915,7 @@ function AppInner({ setLanguage }) {
                   {t('app.guestSettingsMsg')}
                 </div>
               </div>
+              <NotebookSettings scope="guest" />
               <button
                 onClick={exitGuestMode}
                 style={{
@@ -878,6 +927,7 @@ function AppInner({ setLanguage }) {
           ) : (
             <LazyScreen>
               <SettingsView
+                notebookScope={session.user.id}
                 userEmail={session.user.email}
                 recipes={recipes}
                 onRecipesChanged={loadRecipes}
@@ -899,7 +949,7 @@ function AppInner({ setLanguage }) {
           )
         )}
       </PullToRefresh>
-      {!isGuest && activeTab !== 'home' && !(activeTab === 'recipes' && mergeMode) && <FloatingActionButton onAddRecipe={openWizard} onImportRecipe={() => setShowImport(true)} onGroupRecipes={() => { navigateTab('recipes'); setMergeMode(true) }} onLogCook={() => setShowQuickLog(true)} />}
+      {!isGuest && activeTab !== 'home' && activeTab !== 'settings' && !(activeTab === 'recipes' && mergeMode) && <FloatingActionButton onAddRecipe={openWizard} onImportRecipe={() => setShowImport(true)} onGroupRecipes={() => { navigateTab('recipes'); setMergeMode(true) }} onLogCook={() => setShowQuickLog(true)} />}
       <BottomNav active={activeTab} onChange={navigateTab} homeIcon={homeIcon} />
 
       {showQuickLog && !isGuest && (
@@ -922,6 +972,8 @@ function AppInner({ setLanguage }) {
         />
       )}
     </div>
+    {importScreen || wizardScreen || detailScreen}
+    </>
   )
 }
 

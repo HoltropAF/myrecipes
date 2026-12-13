@@ -8,34 +8,35 @@ import { useT } from '../../lib/i18n'
 import DopamineShelf from '../DopamineShelf'
 import { useBackLayer } from '../../lib/useBackLayer'
 import { PLANNER_BACKLOG_NAME, PLANNER_BACKLOG_NOTE, rememberRecipesForPlanning } from '../../lib/mealPlanning'
-import { assignmentDates, mealOnDay, readDayNotes } from '../../lib/mealAssignments'
+import { addDays, assignmentDates, dateKey, isPlannerWeek, mealOnDay, readAssignments, readDayNotes, startOfWeek, weekName, WEEK_PREFIX } from '../../lib/mealAssignments'
 import MealDayPicker from '../MealDayPicker'
 import MealNotePicker from '../MealNotePicker'
 
-const WEEK_PREFIX = 'myrecipes-week-v1:'
-const dateKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-const addDays = (date, amount) => { const d = new Date(date); d.setDate(d.getDate() + amount); return d }
-const startOfWeek = (date = new Date()) => { const d = new Date(date); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() || 7) + 1); return d }
-const weekName = start => `Week of ${dateKey(start)}`
-const isPlannerWeek = group => group?.notes?.startsWith(WEEK_PREFIX)
-const readAssignments = notes => {
-  if (!notes?.startsWith(WEEK_PREFIX)) return {}
-  try { return JSON.parse(notes.slice(WEEK_PREFIX.length))?.assignments || {} } catch { return {} }
-}
-
-export default function MealPrepView({ recipes, onSelectRecipe, isGuest = false, demoMealGroups = null, demoShoppingRecipeIds = [], cookStats = {}, collections = [], collectionRecipeMap = {}, onCollectionsChanged }) {
+export default function MealPrepView({ recipes, onSelectRecipe, isGuest = false, demoMealGroups = null, demoShoppingRecipeIds = [], cookStats = {}, collections = [], collectionRecipeMap = {}, onCollectionsChanged, initialRecipe, onInitialRecipeOpened, onGuestMealGroupsChanged }) {
   const { t, lang } = useT()
   const [weekStart, setWeekStart] = useState(startOfWeek)
   const [focusedDayIndex, setFocusedDayIndex] = useState(() => (new Date().getDay() + 6) % 7)
   const [groups, setGroups] = useState(() => isGuest ? (demoMealGroups || []) : [])
   const [shoppingIds, setShoppingIds] = useState(() => new Set(isGuest ? demoShoppingRecipeIds : []))
-  const [pickerRecipe, setPickerRecipe] = useState(null)
-  const [pickerDay, setPickerDay] = useState(null)
+  const [pickerRecipe, setPickerRecipe] = useState(() => initialRecipe?.id ? initialRecipe : null)
+  const [includeToday, setIncludeToday] = useState(Boolean(initialRecipe?.id))
+  const [plannerReady, setPlannerReady] = useState(isGuest)
+  const [pickerDay, setPickerDay] = useState(() => initialRecipe?.foodTitle ? new Date() : null)
+  const [initialNote, setInitialNote] = useState(initialRecipe?.foodTitle || '')
   const [recipePickerOpen, setRecipePickerOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  useBackLayer(!!pickerRecipe, () => setPickerRecipe(null), 'day-picker')
-  useBackLayer(!!pickerDay, () => setPickerDay(null), 'meal-note')
+  useEffect(() => { if (initialRecipe) onInitialRecipeOpened?.() }, [initialRecipe, onInitialRecipeOpened])
+  function closeRecipePicker() {
+    setPickerRecipe(null)
+    setIncludeToday(false)
+  }
+  useBackLayer(!!pickerRecipe && plannerReady, closeRecipePicker, 'day-picker')
+  function closeNotePicker() {
+    setPickerDay(null)
+    setInitialNote('')
+  }
+  useBackLayer(!!pickerDay && plannerReady, closeNotePicker, 'meal-note')
   useBackLayer(recipePickerOpen, () => setRecipePickerOpen(false), 'recipe-picker')
 
   useEffect(() => {
@@ -56,6 +57,7 @@ export default function MealPrepView({ recipes, onSelectRecipe, isGuest = false,
       const loadedGroups = groupResult.data || []
       const loadedShoppingIds = [...new Set((shoppingResult.data || []).map(row => row.recipe_id).filter(Boolean))]
       setGroups(loadedGroups)
+      setPlannerReady(true)
       setShoppingIds(new Set(loadedShoppingIds))
       // A recipe is planning intent, not disposable shopping-list state. Remember
       // every recipe encountered on the list in a small persistent planner inbox.
@@ -106,14 +108,16 @@ export default function MealPrepView({ recipes, onSelectRecipe, isGuest = false,
   }
 
   const saveWeek = async (next, nextDayNotes = dayNotes) => {
-    if (saving) return
+    if (saving || !plannerReady) return
     setSaving(true); setError('')
     const recipe_ids = Object.keys(next)
     const notes = `${WEEK_PREFIX}${JSON.stringify({ assignments: next, dayNotes: nextDayNotes })}`
     if (isGuest) {
       const row = { ...(weekGroup || { id: `guest-week-${dateKey(weekStart)}`, name: weekName(weekStart) }), recipe_ids, notes }
-      setGroups(old => weekGroup ? old.map(group => group.id === weekGroup.id ? row : group) : [row, ...old])
-      setPickerRecipe(null); setPickerDay(null); setSaving(false); return
+      const updatedGroups = weekGroup ? groups.map(group => group.id === weekGroup.id ? row : group) : [row, ...groups]
+      setGroups(updatedGroups)
+      onGuestMealGroupsChanged?.(updatedGroups)
+      closeRecipePicker(); closeNotePicker(); setSaving(false); return
     }
     let result
     if (weekGroup) {
@@ -125,7 +129,7 @@ export default function MealPrepView({ recipes, onSelectRecipe, isGuest = false,
     }
     if (result.error) { setError(t('mealPrep.saveError')); setSaving(false); return }
     else setGroups(old => weekGroup ? old.map(group => group.id === weekGroup.id ? result.data : group) : [result.data, ...old])
-    setPickerRecipe(null); setPickerDay(null); setSaving(false)
+    closeRecipePicker(); closeNotePicker(); setSaving(false)
   }
 
   const saveAssignment = (recipe, selectedDates) => {
@@ -143,9 +147,9 @@ export default function MealPrepView({ recipes, onSelectRecipe, isGuest = false,
   const focusedDay = days[focusedDayIndex]
   const focusedMeals = scheduled.filter(item => dateKey(item.day) === dateKey(focusedDay))
 
-  return <div className="meal-planner">
+  return <div className="meal-planner cookbook-page">
     <div className="meal-planner__hero">
-    <header className="meal-planner__heading"><div><span className="meal-planner__eyebrow">{t('mealPrep.title')}</span><h1>{lang === 'nl' ? 'Een dag tegelijk.' : 'One day at a time.'}</h1><p>{lang === 'nl' ? 'Een klein plan. Een rustigere week.' : 'A small plan. A calmer week.'}</p></div></header>
+    <header className="meal-planner__heading"><div><h1 className="cookbook-heading">{t("mealPrep.title")}</h1></div></header>
     <div className="meal-planner__week">
       <button type="button" className="meal-planner__arrow" aria-label={t('mealPrep.previousWeek')} onClick={() => setWeekStart(addDays(weekStart, -7))}>‹</button>
       <div><strong>{dateKey(weekStart) === dateKey(startOfWeek()) ? t('mealPrep.thisWeek') : (lang === 'nl' ? 'Weekmenu' : 'Your week')}</strong><small>{weekLabel}</small></div>
@@ -183,8 +187,8 @@ export default function MealPrepView({ recipes, onSelectRecipe, isGuest = false,
     {shoppingToPlan.length > 0 && <details className="meal-planner__inbox"><summary><span><strong>{lang === 'nl' ? 'Van je boodschappenlijst' : 'From your shopping list'}</strong><small>{lang === 'nl' ? 'Deze recepten zijn klaar om in te plannen' : 'These recipes are ready to plan'}</small></span><b className="meal-planner__count">{shoppingToPlan.length}</b></summary><div className="meal-planner__inbox-items">{shoppingToPlan.map(recipe => <div className="meal-planner__inbox-item" key={recipe.id}><RecipeCard compact recipe={recipe} shopping onOpen={() => onSelectRecipe?.(recipe)} onPlan={() => startPlanning(recipe)} t={t} /></div>)}</div></details>}
     <details className="meal-planner__fold"><summary>{t('mealPrep.waiting')} <span>{otherWaiting.length}</span></summary><div className="meal-planner__fold-body">{!otherWaiting.length ? <p style={monoStyle}>{t('mealPrep.nothingWaiting')}</p> : otherWaiting.map(recipe => <div className="meal-planner__waiting-row" key={recipe.id}><RecipeCard compact recipe={recipe} shopping={shoppingIds.has(recipe.id)} onOpen={() => onSelectRecipe?.(recipe)} onPlan={() => setPickerRecipe(recipe)} t={t} /></div>)}</div></details>
     <details className="meal-planner__fold"><summary>{lang === 'nl' ? 'Inspiratie & favorieten' : 'Inspiration & favourites'}</summary><div className="meal-planner__fold-body"><DopamineShelf recipes={recipes} cookStats={cookStats} collections={collections} collectionRecipeMap={collectionRecipeMap} onSelect={onSelectRecipe} onCreateCollection={null} isGuest={isGuest} onCollectionsChanged={onCollectionsChanged} /></div></details>
-    {pickerRecipe && <MealDayPicker recipe={pickerRecipe} days={days} assignedDate={assignments[pickerRecipe.id]} initialDate={dateKey(focusedDay)} saving={saving} onChoose={selected => saveAssignment(pickerRecipe, selected)} onClose={() => setPickerRecipe(null)} error={error} />}
-    {pickerDay && <MealNotePicker key={dateKey(pickerDay)} day={pickerDay} days={days} onDayChange={setPickerDay} value={dayNotes[dateKey(pickerDay)] || ''} saving={saving} error={error} onClose={() => setPickerDay(null)} onSave={text => {
+    {pickerRecipe && plannerReady && <MealDayPicker recipe={pickerRecipe} days={days} assignedDate={assignments[pickerRecipe.id]} initialDate={includeToday ? today : dateKey(focusedDay)} includeInitialDate={includeToday} saving={saving} onChoose={selected => saveAssignment(pickerRecipe, selected)} onClose={closeRecipePicker} error={error} />}
+    {pickerDay && plannerReady && <MealNotePicker key={dateKey(pickerDay)} day={pickerDay} days={days} onDayChange={setPickerDay} initialText={initialNote} value={dayNotes[dateKey(pickerDay)] || ''} saving={saving} error={error} onClose={closeNotePicker} onSave={text => {
       const nextNotes = { ...dayNotes }
       if (text) nextNotes[dateKey(pickerDay)] = text; else delete nextNotes[dateKey(pickerDay)]
       return saveWeek(assignments, nextNotes)
@@ -205,7 +209,7 @@ function RecipePicker({ recipes, plannedIds, onChoose, onClose }) {
   const [query, setQuery] = useState('')
   const shown = recipes.filter(recipe => !query.trim() || `${recipe.title} ${recipe.category || ''}`.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 40)
   return <div onMouseDown={event => event.target === event.currentTarget && onClose()} style={sheetBackdropStyle}>
-    <section style={pickerSheetStyle} role="dialog" aria-modal="true" aria-labelledby="recipe-picker-title">
+    <section style={pickerSheetStyle} className="cookbook-sheet" role="dialog" aria-modal="true" aria-labelledby="recipe-picker-title">
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ flex: 1 }}><h2 id="recipe-picker-title" style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 20, color: 'var(--tomato-deep)' }}>Add a recipe</h2><p style={{ margin: '4px 0 12px', ...monoStyle }}>Tap one, then choose its day.</p></div><button onClick={onClose} aria-label="Close" style={closeButtonStyle}>×</button></div>
       <input aria-label="Search recipes…" autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder="Search recipes…" style={searchStyle} />
       <div style={{ display: 'grid', gap: 6, marginTop: 10 }}>

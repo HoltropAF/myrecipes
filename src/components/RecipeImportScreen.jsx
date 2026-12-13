@@ -13,7 +13,7 @@ import { recipeImportPrompt } from '../lib/recipeImportPrompt'
 import template from '../../docs/recipe-template.txt?raw'
 import TemplateImportCard from './TemplateImportCard'
 
-export default function RecipeImportScreen({ recipes, onImported, onClose }) {
+export default function RecipeImportScreen({ recipes, onImported, onReview, onClose }) {
   const { lang } = useT()
   const nl = lang === 'nl'
   const [source, setSource] = useState('')
@@ -95,7 +95,7 @@ export default function RecipeImportScreen({ recipes, onImported, onClose }) {
       </>}
     </section>
 
-    <TemplateImportCard key={fetched?.key || 'manual'} initialText={fetched?.template || ''} existingRecipes={recipes} onImported={onImported} />
+    <TemplateImportCard key={fetched?.key || 'manual'} initialText={fetched?.template || ''} existingRecipes={recipes} onImported={onImported} onReview={onReview} />
   </main>
 }
 

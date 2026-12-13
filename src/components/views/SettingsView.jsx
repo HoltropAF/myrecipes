@@ -1,7 +1,9 @@
 // The Settings tab: language, theme, units, ingredient dictionary, backup and
 // restore, PDF cookbook, and app/storage info.
 
-import { useMemo, useState, useEffect, useRef } from 'react'
+import NotebookSettings from './NotebookSettings'
+import HomeButtonIcon from '../HomeButtonIcon'
+import { useMemo, useState, useEffect, useRef, useId } from 'react'
 import { supabase } from '../../lib/supabase'
 import { exportFullBackup, exportCookbookPDF } from '../../lib/exportUtils'
 import { parseBackup, summariseAgainst, importBackup, ImportError, IMPORT_TABLES } from '../../lib/importUtils'
@@ -36,6 +38,7 @@ const SEARCH_INDEX = [
   { section: 'recipes',    key: 'settings.defaultViewLabel',     extra: 'view list folders cookbook weergave lijst mappen' },
   { section: 'recipes',    key: 'settings.searchBy',             extra: 'search ingredient title zoeken ingredient titel' },
   { section: 'recipes',    key: 'settings.cookbookLabel',        extra: 'category default open categorie standaard' },
+  { section: 'recipes', key: 'settings.alwaysStocked', extra: 'pantry shopping staples always stocked voorraad boodschappen' },
   { section: 'tags',       key: 'settings.manageTags',           extra: 'tags labels recipe tags beheren' },
   { section: 'tags',       key: 'settings.manageAllergenTags',   extra: 'allergens allergy gluten dairy nuts allergenen lactose noten' },
   { section: 'backup',     key: 'settings.fullBackup',           extra: 'backup export json download reservekopie' },
@@ -47,7 +50,7 @@ const SEARCH_INDEX = [
 ]
 
 export default function SettingsView({
-  userEmail, recipes = [], onRecipesChanged,
+  userEmail, recipes = [], onRecipesChanged, notebookScope,
   theme, palette, defaultCategory, unitSystem,
   recipeViewMode, recipeSearchMode, compactMode, homeIcon,
   language,
@@ -56,14 +59,15 @@ export default function SettingsView({
   onApplyUpdate,
   onCheckUpdate,
 }) {
-  const { t } = useT()
+  const { t, lang } = useT()
+  const nl = lang === 'nl'
 
   const SECTIONS = [
     { id: 'general',    label: t('settings.general') },
-    { id: 'appearance', label: t('settings.appearance') },
+    { id: 'appearance', label: 'App' },
     { id: 'recipes',    label: t('settings.recipes') },
-    { id: 'tags',       label: t('settings.tags') },
-    { id: 'backup',     label: t('settings.backup') },
+    { id: 'tags', label: t('settings.tags') },
+    { id: 'backup',     label: 'Data' },
   ]
 
   const [activeSection, setActiveSectionState] = useState(() => {
@@ -75,6 +79,7 @@ export default function SettingsView({
     setActiveSectionState(id)
     try { localStorage.setItem('settings-section', id) } catch { /* private mode */ }
   }
+  const [searchMatch, setSearchMatch] = useState(null)
   const [tagsSubTab, setTagsSubTab] = useState('recipe')
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState(null)
@@ -125,179 +130,136 @@ export default function SettingsView({
   )
 
   return (
-    <div className="settings-view">
-      {/* Sticky header — title + binder-divider tabs, same pattern as RecipeDetail */}
-      <div className="settings-view__head">
-        <h1><SettingsGear />{t('settings.title')}</h1>
-
-        <SettingsSearch
-          sections={SECTIONS}
-          onJump={(sectionId) => setActiveSection(sectionId)}
-        />
-
-        <nav className="settings-view__tabs" role="tablist" aria-label={t('settings.title')}>{SECTIONS.map(section => <button key={section.id} type="button" role="tab" aria-selected={activeSection === section.id} onClick={() => setActiveSection(section.id)}>{section.label}</button>)}</nav>
-      </div>
-
-      {/* Content — background shade matches active tab */}
-      <div className="settings-view__body" role="tabpanel">
+    <div className="settings-view main-page-stripes">
+      <header className="settings-view__head">
+        <h1>{t('settings.title')}</h1>
+        <InstanceCard updateReady={updateReady} onApplyUpdate={onApplyUpdate} onCheckUpdate={onCheckUpdate} />
+      </header>
+      <div className="settings-view__binder">
+        <nav className="settings-view__tabs" role="tablist" aria-label={t('settings.title')}>
+          {SECTIONS.map(section => <button key={section.id} id={'settings-tab-' + section.id} type="button" role="tab" aria-controls="settings-panel" aria-selected={activeSection === section.id} onClick={() => { setSearchMatch(null); setActiveSection(section.id) }}>{section.label}</button>)}
+        </nav>
+        <div id="settings-panel" className="settings-view__body" role="tabpanel" aria-labelledby={'settings-tab-' + activeSection}>
         {activeSection === 'general' && (
-          <GeneralSection
-            userEmail={userEmail}
-            updateReady={updateReady}
-            onApplyUpdate={onApplyUpdate}
-            onCheckUpdate={onCheckUpdate}
-          />
+          <div className="settings-general">
+            <GeneralSection userEmail={userEmail} />
+            <SettingsSearch sections={SECTIONS} onJump={(section, key) => { setSearchMatch(key); if (key === 'settings.manageAllergenTags') setTagsSubTab('allergen'); else if (key === 'settings.manageTags') setTagsSubTab('recipe'); setActiveSection(section) }} />
+            <SettingsQuickLinks />
+          </div>
         )}
 
         {activeSection === 'appearance' && (
-          <>
-            <SectionLabel>{t('settings.themeLabel')}</SectionLabel>
-            <div style={cardStyle}>
-              <SegmentedControl
-                value={draft.theme}
-                onChange={v => patch('theme', v)}
-                options={[
-                  { value: 'light', label: t('settings.themeLight') },
-                  { value: 'dark',  label: t('settings.themeDark') },
-                  { value: 'auto',  label: t('settings.themeAuto') },
-                ]}
-              />
-              <div style={hintStyle}>{t('settings.themeHint')}</div>
-              <RowLabel>{t('settings.paletteLabel')}</RowLabel>
-              <PaletteControl value={draft.palette || 'blush'} onChange={v => patch('palette', v)} />
-            </div>
-
-            <SectionLabel>{t('settings.navigationLabel')}</SectionLabel>
-            <div style={cardStyle}>
-              <RowLabel>{t('settings.homeIconChoice')}</RowLabel>
-              <SegmentedControl
-                value={draft.homeIcon}
-                onChange={v => patch('homeIcon', v)}
-                options={[
-                  { value: 'compass',  label: t('settings.homeIconCompass') },
-                  { value: 'cookbook', label: t('settings.homeIconCookbook') },
-                ]}
-              />
-              <div style={hintStyle}>{t('settings.homeIconHint')}</div>
-            </div>
-          </>
+          <div className="settings-app-form">
+            <section className="settings-app-theme">
+              <h2>{nl ? 'Thema' : 'Theme'}</h2>
+              <SegmentedControl variant="theme" label={nl ? 'Thema' : 'Theme'} value={draft.theme} onChange={value => patch('theme', value)}
+                options={['light', 'dark', 'auto'].map((value, index) => ({
+                  value,
+                  label: [t('settings.themeLight'), t('settings.themeDark'), t('settings.themeAuto')][index],
+                  icon: <ThemeIcon value={value} />,
+                }))} />
+            </section>
+            <SettingsPicker label="Accent" value={draft.palette || 'blush'} onChange={value => patch('palette', value)}
+              options={PALETTE_OPTIONS} />
+            <SettingsPicker label={nl ? 'Taal' : 'Language'} value={draft.language} onChange={value => patch('language', value)}
+              options={[{ value: 'en', label: 'English' }, { value: 'nl', label: 'Nederlands' }]} />
+            <SettingsPicker label={nl ? 'Starticoon' : 'Home icon'} value={draft.homeIcon || 'compass'} onChange={value => patch('homeIcon', value)}
+              options={['compass', 'cookbook'].map((value, index) => ({
+                value,
+                label: [t('settings.homeIconCompass'), t('settings.homeIconCookbook')][index],
+                icon: <HomeButtonIcon variant={value} size={19} />,
+              }))} />
+            <NotebookSettings scope={notebookScope} />
+          </div>
         )}
 
         {activeSection === 'recipes' && (
           <>
-            <SectionLabel>{t('settings.defaultViewLabel')}</SectionLabel>
-            <div style={cardStyle}>
-              <RowLabel>{t('settings.browseAs')}</RowLabel>
-              <SegmentedControl
-                value={draft.recipeViewMode}
-                onChange={v => patch('recipeViewMode', v)}
+            <div className="settings-app-form settings-recipe-form">
+              <SettingsPicker label={t('settings.browseAs')} value={draft.recipeViewMode} onChange={value => patch('recipeViewMode', value)}
                 options={[
                   { value: 'folders', label: t('settings.viewCookbook') },
-                  { value: 'list',    label: t('settings.viewList') },
-                  { value: 'grid',    label: t('settings.viewGrid') },
-                ]}
-              />
-              <div style={{ ...hintStyle, marginBottom: 16 }}>{t('settings.viewHint')}</div>
-
-              <RowLabel>{t('settings.searchBy')}</RowLabel>
-              <SegmentedControl
-                value={draft.recipeSearchMode}
-                onChange={v => patch('recipeSearchMode', v)}
+                  { value: 'list', label: t('settings.viewList') },
+                  { value: 'grid', label: t('settings.viewGrid') },
+                ]} />
+              <SettingsPicker label={t('settings.searchBy')} value={draft.recipeSearchMode} onChange={value => patch('recipeSearchMode', value)}
                 options={[
-                  { value: 'title',      label: t('settings.searchByName') },
+                  { value: 'title', label: t('settings.searchByName') },
                   { value: 'ingredient', label: t('settings.searchByIngredient') },
-                ]}
-              />
-              <div style={{ ...hintStyle, marginBottom: 16 }}>{t('settings.searchHint')}</div>
-
-              <RowLabel>{t('settings.defaultUnits')}</RowLabel>
-              <SegmentedControl
-                value={draft.unitSystem}
-                onChange={v => patch('unitSystem', v)}
+                ]} />
+              <SettingsPicker label={t('settings.defaultUnits')} value={draft.unitSystem} onChange={value => patch('unitSystem', value)}
+                options={[{ value: 'metric', label: 'g / ml' }, { value: 'us', label: 'cup / oz' }]} />
+              <SettingsPicker label={t('settings.compactMode')} value={draft.compactMode ? 'on' : 'off'}
+                onChange={value => patch('compactMode', value === 'on')}
+                options={[{ value: 'off', label: nl ? 'Uit' : 'Off' }, { value: 'on', label: nl ? 'Aan' : 'On' }]} />
+              <SettingsPicker label={t('settings.defaultOpenCategory')} value={draft.defaultCategory || ''}
+                onChange={value => patch('defaultCategory', value || null)}
                 options={[
-                  { value: 'metric', label: 'g / ml' },
-                  { value: 'us',     label: 'cup / oz' },
-                ]}
-              />
-              <div style={{ ...hintStyle, marginBottom: 16 }}>{t('settings.unitsHint')}</div>
-
-              <ToggleRow
-                label={t('settings.compactMode')}
-                sub={t('settings.compactSub')}
-                checked={draft.compactMode}
-                onChange={v => patch('compactMode', v)}
-              />
+                  { value: '', label: t('settings.defaultCategoryNone') },
+                  ...categories.map(category => ({ value: category, label: category })),
+                ]} />
             </div>
-
-            <SectionLabel>{t('settings.cookbookLabel')}</SectionLabel>
-            <div style={cardStyle}>
-              <RowLabel>{t('settings.defaultOpenCategory')}</RowLabel>
-              <select
-                value={draft.defaultCategory || ''}
-                onChange={e => patch('defaultCategory', e.target.value || null)}
-                style={selectStyle}
-              >
-                <option value="">{t('settings.defaultCategoryNone')}</option>
-                {categories.map(c => <option key={c} value={c}>{c}</option>)}
-              </select>
-              <div style={hintStyle}>{t('settings.defaultCategoryHint')}</div>
-            </div>
-
-            <SectionLabel>{t('settings.pantryLabel')}</SectionLabel>
-            <AlwaysStockedEditor />
+            <SettingsGroup title={t('settings.alwaysStocked')} open={searchMatch === 'settings.alwaysStocked'}>
+              <AlwaysStockedEditor />
+            </SettingsGroup>
           </>
         )}
 
         {activeSection === 'tags' && (
           <>
-            <div style={{ marginBottom: 16 }}>
-              <SegmentedControl
+              <div style={{ marginBottom: 16 }}>
+                <SegmentedControl
                 value={tagsSubTab}
                 onChange={setTagsSubTab}
                 options={[
                   { value: 'recipe',     label: t('settings.recipeTags') },
                   { value: 'allergen',   label: t('settings.allergenTagsTab') },
                 ]}
-              />
-            </div>
-            {tagsSubTab === 'recipe' && (
-              <TagsSection recipes={recipes} onRecipesChanged={onRecipesChanged} />
-            )}
-            {tagsSubTab === 'allergen' && (
-              <IngredientAllergenSection />
-            )}
+                />
+              </div>
+              {tagsSubTab === 'recipe' && (
+                <TagsSection recipes={recipes} onRecipesChanged={onRecipesChanged} />
+              )}
+              {tagsSubTab === 'allergen' && (
+                <IngredientAllergenSection />
+              )}
           </>
         )}
 
         {activeSection === 'backup' && (
           <>
-            <SectionLabel>{t('settings.keepCopyLabel')}</SectionLabel>
-            <div className="settings-backup-card" style={cardStyle}>
-              <div><RowLabel>{t('settings.fullBackup')}</RowLabel><div style={hintStyle}>{t('settings.fullBackupDesc')}</div></div>
-              <button onClick={handleExportBackup} disabled={exporting} style={secondaryBtnStyle}>
+            <SettingsGroup title={t('settings.keepCopyLabel')} open={!['settings.importBackup', 'settings.storageLabel'].includes(searchMatch)}>
+              <div className="settings-backup-card" style={cardStyle}>
+                <div><RowLabel>{t('settings.fullBackup')}</RowLabel><div style={hintStyle}>{t('settings.fullBackupDesc')}</div></div>
+                <button onClick={handleExportBackup} disabled={exporting} style={secondaryBtnStyle}>
                 {exporting ? t('settings.exporting') : t('settings.downloadJson')}
-              </button>
-              {exportError && (
+                </button>
+                {exportError && (
                 <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--tomato-deep)', marginTop: 6 }}>
                   {exportError}
                 </div>
-              )}
+                )}
 
-              <div><RowLabel>{t('settings.printableCookbook')}</RowLabel><div style={hintStyle}>{t('settings.printableDesc')(recipes.length)}</div></div>
-              <button onClick={handleExportPDF} style={secondaryBtnStyle}>{t('settings.exportPdf')}</button>
-            </div>
+                <div><RowLabel>{t('settings.printableCookbook')}</RowLabel><div style={hintStyle}>{t('settings.printableDesc')(recipes.length)}</div></div>
+                <button onClick={handleExportPDF} style={secondaryBtnStyle}>{t('settings.exportPdf')}</button>
+              </div>
 
-            <SectionLabel>{t('settings.restoreLabel')}</SectionLabel>
-            <TemplateImportCard existingRecipes={recipes} onImported={onRecipesChanged} />
-            <ImportBackupCard
-              existingRecipes={recipes}
-              onImported={onRecipesChanged}
-            />
+            </SettingsGroup>
+            <SettingsGroup title={t('settings.restoreLabel')} open={searchMatch === 'settings.importBackup'}>
+              <TemplateImportCard existingRecipes={recipes} onImported={onRecipesChanged} />
+              <ImportBackupCard
+                existingRecipes={recipes}
+                onImported={onRecipesChanged}
+              />
 
-            <SectionLabel>{t('settings.onThisDevice')}</SectionLabel>
-            <StorageCard />
+            </SettingsGroup>
+            <SettingsGroup title={t('settings.onThisDevice')} open={searchMatch === 'settings.storageLabel'}>
+              <StorageCard />
+            </SettingsGroup>
           </>
         )}
+        {activeSection === 'general' && <SettingsCredits />}
+        </div>
       </div>
 
       {showPdfFilter && (
@@ -331,7 +293,7 @@ function SettingsSearch({ sections, onJump }) {
   const sectionLabel = (id) => sections.find(s => s.id === id)?.label || id
 
   return (
-    <div style={{ position: 'relative', marginBottom: 12 }}>
+    <div className="settings-search">
       <input aria-label={t('settings.searchPlaceholder')}
         type="search"
         value={query}
@@ -339,7 +301,7 @@ function SettingsSearch({ sections, onJump }) {
         placeholder={t('settings.searchPlaceholder')}
         style={{
           width: '100%', padding: '8px 11px', borderRadius: 8,
-          border: '1px solid var(--line)', background: 'var(--parchment)',
+          border: '1px solid var(--line)', background: 'var(--settings-field)',
           color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 13.5,
           boxSizing: 'border-box',
         }}
@@ -353,7 +315,7 @@ function SettingsSearch({ sections, onJump }) {
           {results.map(result => (
             <button
               key={result.key}
-              onClick={() => { onJump(result.section); setQuery('') }}
+              onClick={() => { onJump(result.section, result.key); setQuery('') }}
               style={{
                 display: 'flex', width: '100%', alignItems: 'baseline', gap: 8,
                 padding: '9px 12px', border: 'none', borderBottom: '1px solid var(--line)',
@@ -444,7 +406,8 @@ function StorageRow({ label, value }) {
 // Which build and which database — the two things you need before you can
 // report a problem on a self-hosted copy.
 function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
-  const { t } = useT()
+  const { t, lang } = useT()
+  const detailsRef = useRef(null)
   const info = useMemo(() => readInstanceInfo(), [])
   const [checking, setChecking] = useState(false)
   const [result, setResult] = useState(null)
@@ -469,58 +432,28 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
     unsupported: t('settings.updateUnsupported'),
   }
 
-  return (
-    <div style={cardStyle}>
-      <RowLabel>{t('settings.instanceLabel')}</RowLabel>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 4 }}>
-        <StorageRow label={t('settings.instanceProject')} value={info.projectRef || t('settings.instanceUnknown')} />
-        {info.buildDate && (
-          <StorageRow label={t('settings.instanceBuild')} value={info.buildDate.slice(0, 10)} />
-        )}
-      </div>
-
-      <div style={{ height: 1, background: 'var(--line)', margin: '12px 0' }} />
-
-      {updateReady ? (
-        <>
-          <div style={{ fontFamily: 'var(--font-body)', fontSize: 13, color: 'var(--tomato-deep)', fontWeight: 600, marginBottom: 8 }}>
-            {t('settings.updateWaiting')}
-          </div>
-          <button
-            onClick={onApplyUpdate}
-            style={{
-              width: '100%', padding: '11px 0', borderRadius: 9, border: 'none',
-              background: 'var(--tomato)', color: '#fffdf9',
-              fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 14, cursor: 'pointer',
-            }}
-          >{t('settings.updateNow')}</button>
-        </>
-      ) : (
-        <>
-          <button
-            onClick={handleCheck}
-            disabled={checking}
-            style={{ ...secondaryBtnStyle, width: '100%' }}
-          >{checking ? t('settings.updateChecking') : t('settings.checkForUpdates')}</button>
-          {result && (
-            <div style={{
-              ...hintStyle, marginTop: 6,
-              color: result === 'current' ? 'var(--sage)' : 'var(--charcoal-soft)',
-            }}>{RESULT_TEXT[result]}</div>
-          )}
-        </>
-      )}
-
-      <a
-        href="https://github.com/HoltropAF/myrecipes/commits/main"
-        target="_blank" rel="noopener noreferrer"
-        style={{
-          display: 'inline-block', marginTop: 10, fontFamily: 'var(--font-mono)', fontSize: 11.5,
-          color: 'var(--tomato-deep)', fontWeight: 600, textDecoration: 'none',
-        }}
-      >{t('settings.instanceChangelog')}</a>
+  return <section className="settings-instance" aria-label={t('settings.instanceLabel')}>
+    <div className="settings-instance__strip">
+      <span>{lang === 'nl' ? 'Geïnstalleerd' : 'Installed'} · v{__APP_VERSION__}</span>
+      <button type="button" disabled={checking || (updateReady && !onApplyUpdate)} onClick={updateReady ? onApplyUpdate : handleCheck}>
+        {updateReady ? t('settings.updateNow') : checking ? t('settings.updateChecking') : lang === 'nl' ? 'Check op updates' : 'Check updates'}
+      </button>
+      <button className="settings-instance__news" type="button" onClick={() => detailsRef.current?.showModal()}>{lang === 'nl' ? 'Wat is nieuw' : "What's new"}</button>
     </div>
-  )
+    <p className="settings-instance__status" role="status">{updateReady ? t('settings.updateWaiting') : checking ? t('settings.updateChecking') : RESULT_TEXT[result]}</p>
+    <dialog className="settings-release" ref={detailsRef} aria-labelledby="settings-release-title">
+      <h2 id="settings-release-title">{lang === 'nl' ? 'Wat is nieuw' : "What's new"}</h2>
+      <p>{lang === 'nl' ? 'Instellingen heeft compacte tabbladen, snelle links en versie-informatie bovenaan.' : 'Settings has compact binder tabs, quick links, and update controls at the top.'}</p>
+      <dl>
+        <div><dt>{t('settings.instanceVersion')}</dt><dd>v{__APP_VERSION__}</dd></div>
+        <div><dt>{t('settings.instanceBuild')}</dt><dd>{info.buildDate ? info.buildDate.replace('T', ' ').slice(0, 19) + ' UTC' : t('settings.instanceUnknown')}</dd></div>
+        <div><dt>{t('settings.instanceProject')}</dt><dd>{info.projectRef || t('settings.instanceUnknown')}</dd></div>
+        {__BUILD_COMMIT__ && <div><dt>Git commit</dt><dd><a href={REPOSITORY_URL + '/commit/' + __BUILD_COMMIT__}>{__BUILD_COMMIT__.slice(0, 7)}</a></dd></div>}
+      </dl>
+      <a href={REPOSITORY_URL + '/commits/main'}>{t('settings.instanceChangelog')}</a>
+      <form method="dialog"><button type="submit">{lang === 'nl' ? 'Sluiten' : 'Close'}</button></form>
+    </dialog>
+  </section>
 }
 
 function ImportBackupCard({ existingRecipes, onImported }) {
@@ -807,37 +740,54 @@ function PdfFilterSheet({ recipes, onConfirm, onCancel }) {
   )
 }
 
-function GeneralSection({ userEmail, updateReady, onApplyUpdate, onCheckUpdate }) {
+function GeneralSection({ userEmail }) {
   const { t } = useT()
   const online = useOnline()
-  return (
-    <>
-      <SectionLabel>{t('settings.kitchenLabel')}</SectionLabel>
-      <div className="settings-account-card" style={cardStyle}>
-        <span className="settings-account-card__avatar">{userEmail?.slice(0, 1).toUpperCase() || 'A'}</span>
-        <span><b>{t('settings.cookbookAccount')}</b><small>{userEmail || t('settings.signedIn')}</small></span>
-        <strong>{online ? t('settings.statusOnline') : t('settings.statusOffline')}</strong>
-      </div>
+  return <details className="settings-profile">
+    <summary className="settings-account-card">
+      <span className="settings-account-card__avatar" aria-hidden="true">{userEmail?.slice(0, 1).toUpperCase() || 'A'}</span>
+      <span><b>{t('settings.cookbookAccount')}</b><small>{userEmail || t('settings.signedIn')}</small></span>
+      <span className="settings-profile__status">{online ? t('settings.statusOnline') : t('settings.statusOffline')} <span aria-hidden="true">›</span></span>
+    </summary>
+    <button className="settings-sign-out" type="button" onClick={() => supabase.auth.signOut()}>{t('settings.signOut')}</button>
+  </details>
+}
 
-      <SectionLabel>{t('settings.updatesLabel')}</SectionLabel>
-      <InstanceCard updateReady={updateReady} onApplyUpdate={onApplyUpdate} onCheckUpdate={onCheckUpdate} />
+const REPOSITORY_URL = 'https://github.com/HoltropAF/myrecipes'
+const CREATOR_LINKS = [
+  ['GitHub', REPOSITORY_URL], ['Instagram', 'https://instagram.com/AnnuhFloor'],
+  ['Threads', 'https://www.threads.com/@annuhfloor'], ['TikTok', 'https://www.tiktok.com/@annuhfloor98'],
+  ['Vinted', 'https://www.vinted.nl/member/50873825'], ['Spotify', 'https://open.spotify.com/user/lxvqdy1rt317aiskee5fh6bpm'],
+]
 
-      <SectionLabel>{t('settings.accountLabel')}</SectionLabel>
-      <button
-        onClick={() => supabase.auth.signOut()}
-        style={{
-          width: '100%', padding: '12px 0', borderRadius: 10, border: '1px solid var(--line)',
-          background: 'none', color: 'var(--tomato-deep)', fontFamily: 'var(--font-body)',
-          fontWeight: 600, fontSize: 15, cursor: 'pointer', marginTop: 4,
-        }}
-      >{t('settings.signOut')}</button>
-      <footer className="settings-footer-links"><div>Built by @AnnuhFloor</div><div><a href="https://github.com/HoltropAF/myrecipes">Repository</a><i>/</i><a href="https://github.com/HoltropAF/myrecipes/issues">Issues</a><i>/</i><a href="https://github.com/HoltropAF/myrecipes/wiki">Wiki</a><i>/</i><a href="https://instagram.com/AnnuhFloor">Instagram</a></div></footer>
-    </>
-  )
+function SettingsQuickLinks() {
+  const { lang } = useT()
+  const nl = lang === 'nl'
+  return <section className="settings-quick-links">
+    <h2>{nl ? 'Snelle links' : 'Quick links'}</h2>
+    <a href={REPOSITORY_URL + '/issues/new'}>{nl ? 'Meld een probleem of stel iets voor' : 'Report a bug or suggest a feature'} <span aria-hidden="true">↗</span></a>
+    <a href={REPOSITORY_URL}>{nl ? 'Bekijk de repository' : 'View the repository'} <span aria-hidden="true">↗</span></a>
+    <a href={REPOSITORY_URL + '/wiki'}>{nl ? 'Documentatie en hulp' : 'Documentation & help'} <span aria-hidden="true">↗</span></a>
+  </section>
+}
+
+function SettingsCredits() {
+  const { t } = useT()
+  return <footer className="settings-footer-links">
+    <div>Built by</div>
+    <div className="settings-footer-signature">AnnuhFloor</div>
+    <div className="settings-credit-social">{CREATOR_LINKS.map(([label, url], index) => <span key={label}>
+      {index > 0 && <span aria-hidden="true"> · </span>}<a href={url}>{label}</a>
+    </span>)}</div>
+    <p className="settings-footer-afterword">{t('settings.creatorThanks')}<br />
+      <a href="https://buymeacoffee.com/annuhfloor" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
+    </p>
+  </footer>
 }
 
 function AlwaysStockedEditor() {
-  const { t } = useT()
+  const { t, lang } = useT()
+  const addLabel = lang === 'nl' ? 'Ingrediënt toevoegen' : 'Add an ingredient'
   const [items, setItems] = useState(() => [...getAlwaysStocked()])
   const [input, setInput] = useState('')
   const update = next => { setItems(next); saveAlwaysStocked(next) }
@@ -849,13 +799,12 @@ function AlwaysStockedEditor() {
   const reset = () => update([...ALWAYS_STOCKED])
 
   return <div style={cardStyle}>
-    <RowLabel>{t('settings.alwaysStocked')}</RowLabel>
     <div style={hintStyle}>{t('settings.alwaysStockedHint')}</div>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '12px 0' }}>
       {items.map(item => <button key={item} onClick={() => update(items.filter(value => value !== item))} title={t('settings.removeItem')(item)} aria-label={t('settings.removeItem')(item)} style={stockedChipStyle}>{item} ×</button>)}
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 7 }}>
-      <input aria-label="Add an ingredient" value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') add() }} placeholder="Add an ingredient" style={selectStyle} />
+      <input aria-label={addLabel} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') add() }} placeholder={addLabel} style={selectStyle} />
       <button onClick={add} disabled={!input.trim()} style={secondaryBtnStyle}>{t('settings.addBtn')}</button>
     </div>
     <button onClick={reset} style={{ ...secondaryBtnStyle, marginTop: 9 }}>{t('settings.restoreDefaults')}</button>
@@ -1248,13 +1197,15 @@ function IngredientAllergenSection() {
   )
 }
 
+function SettingsGroup({ title, open, children }) {
+  return <details className="settings-group" name="settings-section" open={open}>
+    <summary className="cookbook-disclosure"><span aria-hidden="true" className="settings-group__arrow">›</span>{title}</summary>
+    <div className="settings-group__content">{children}</div>
+  </details>
+}
+
 function SectionLabel({ children }) {
-  return (
-    <div style={{
-      fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--charcoal-soft)',
-      textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8, marginTop: 18,
-    }}>{children}</div>
-  )
+  return <h3 className="settings-group__label">{children}</h3>
 }
 
 function RowLabel({ children }) {
@@ -1265,77 +1216,85 @@ function RowLabel({ children }) {
   )
 }
 
-function SegmentedControl({ value, onChange, options }) {
-  return (
-    <div style={{ display: 'flex', gap: 6 }}>
-      {options.map(opt => (
-        <button
-          key={opt.value}
-          onClick={() => onChange(opt.value)}
-          style={{
-            flex: 1, height: 29, padding: '2px 0', borderRadius: 7, cursor: 'pointer',
-            border: `1px solid ${value === opt.value ? 'var(--tomato)' : 'var(--line)'}`,
-            background: value === opt.value ? 'var(--tomato)' : 'var(--card)',
-            color: value === opt.value ? '#fffdf9' : 'var(--charcoal)',
-            fontFamily: 'var(--font-mono)', fontWeight: 600, fontSize: 9,
-          }}
-        >{opt.label}</button>
-      ))}
+function SegmentedControl({ label, value, onChange, options, variant }) {
+  return <div className={variant === "theme" ? "settings-theme-buttons" : "settings-segments"} role="group" aria-label={label}>
+    {options.map(option => <button key={option.value} type="button" aria-pressed={value === option.value}
+      onClick={() => onChange(option.value)}>{option.icon}{option.label}</button>)}
+  </div>
+}
+
+const PALETTE_OPTIONS = [
+  ['blush', 'Blush', '#b96f72', '#803c44'],
+  ['forest', 'Forest', '#477a5e', '#315c47'],
+  ['sunset', 'Sunset', '#dc704c', '#b95034'],
+  ['ocean', 'Ocean', '#4f8995', '#356b78'],
+  ['midnight', 'Midnight', '#8876b7', '#6654a0'],
+].map(([value, label, accent, deep]) => ({
+  value,
+  label,
+  icon: <span className="settings-picker__swatch" aria-hidden="true"
+    style={{ backgroundImage: 'linear-gradient(135deg, ' + accent + ' 50%, ' + deep + ' 50%)' }} />,
+}))
+
+function ThemeIcon({ value }) {
+  const paths = {
+    light: 'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+    dark: 'M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z',
+    auto: 'M4 5h16v11H4zM8 20h8m-4-4v4',
+  }
+  return <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[value]} /></svg>
+}
+
+function SettingsPicker({ label, value, onChange, options }) {
+  const id = useId()
+  const menuRef = useRef(null)
+  const triggerRef = useRef(null)
+  const current = options.find(option => option.value === value) || options[0]
+
+  function positionMenu(event) {
+    const menu = menuRef.current
+    if (menu.matches(':popover-open')) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const width = Math.max(rect.width, 138)
+    const below = window.innerHeight - rect.bottom - 8
+    const above = rect.top - 8
+    const openUp = below < options.length * 38 && above > below
+    menu.style.left = Math.max(8, rect.right - width) + 'px'
+    menu.style.width = width + 'px'
+    menu.style.maxHeight = Math.min(200, openUp ? above : below) + 'px'
+    menu.style.top = openUp ? 'auto' : rect.bottom + 2 + 'px'
+    menu.style.bottom = openUp ? window.innerHeight - rect.top + 2 + 'px' : 'auto'
+  }
+
+  return <div className="settings-app-row">
+    <span className="settings-app-label">{label}</span>
+    <button className="settings-picker" type="button" ref={triggerRef} popoverTarget={id}
+      aria-label={label + ': ' + current.label} onClick={positionMenu}>
+      {current.label}<span aria-hidden="true">›</span>
+    </button>
+    <div id={id} ref={menuRef} popover="auto" className="settings-picker__overlay" role="group" aria-label={label}>
+      {options.map(option => <button key={option.value} type="button" aria-pressed={current.value === option.value}
+        onClick={() => { menuRef.current.hidePopover(); onChange(option.value); triggerRef.current.focus() }}>
+        {option.icon}<span>{option.label}</span>{current.value === option.value && <span className="settings-picker__check" aria-hidden="true">✓</span>}
+      </button>)}
     </div>
-  )
-}
-
-function PaletteControl({ value, onChange }) {
-  const palettes = [
-    ['blush', 'Blush', '#b96f72'],
-    ['forest', 'Forest', '#477a5e'],
-    ['sunset', 'Sunset', '#dc704c'],
-    ['ocean', 'Ocean', '#4f8995'],
-    ['midnight', 'Midnight', '#7665a5'],
-  ]
-  return <div className="settings-palette">{palettes.map(([id, label, color]) => <button key={id} aria-pressed={value === id} onClick={() => onChange(id)}><i style={{ background: color }} />{label}</button>)}</div>
-}
-
-function SettingsGear() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></svg>
-}
-
-function ToggleRow({ label, sub, checked, onChange }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: 14, color: 'var(--charcoal)' }}>{label}</div>
-        {sub && <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--charcoal-soft)', marginTop: 2 }}>{sub}</div>}
-      </div>
-      <button
-        onClick={() => onChange(!checked)}
-        style={{
-          width: 46, height: 27, borderRadius: 99, border: 'none', cursor: 'pointer', flexShrink: 0,
-          background: checked ? 'var(--tomato)' : 'var(--line)', position: 'relative', transition: 'background 0.15s ease',
-        }}
-      >
-        <span style={{
-          position: 'absolute', top: 3, left: checked ? 22 : 3, width: 21, height: 21, borderRadius: 99,
-          background: '#fffdf9', transition: 'left 0.15s ease', boxShadow: '0 1px 3px rgba(0,0,0,0.25)',
-        }} />
-      </button>
-    </div>
-  )
+  </div>
 }
 
 const cardStyle = {
-  background: 'var(--card)', border: '1px solid var(--line)', borderRadius: 11, padding: '10px 14px', marginBottom: 12,
+  background: 'var(--settings-card, var(--card))', border: '1px solid var(--line)', borderRadius: 11, padding: '10px 14px', marginBottom: 12,
 }
 const hintStyle = {
   fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--charcoal-soft)', marginTop: 8,
 }
 const selectStyle = {
   width: '100%', padding: '10px 12px', borderRadius: 9, border: '1px solid var(--line)',
-  background: 'var(--card)', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 14,
+  background: 'var(--settings-field)', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 14,
 }
 const inputLikeStyle = {
   padding: '9px 12px', borderRadius: 9, border: '1px solid var(--line)',
-  background: 'var(--card)', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 14,
+  background: 'var(--settings-field)', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 14,
 }
 const secondaryBtnStyle = {
   minHeight: 29, padding: '5px 12px', borderRadius: 7, border: '1px solid var(--tomato)',

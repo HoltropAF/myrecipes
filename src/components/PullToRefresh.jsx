@@ -4,7 +4,7 @@ import { useState, useRef } from 'react'
  * Wraps scrollable content with a pull-to-refresh gesture. Only triggers when
  * the wrapped content is scrolled to the very top, so it doesn't fight normal scrolling.
  */
-export default function PullToRefresh({ onRefresh, children, style }) {
+export default function PullToRefresh({ onRefresh, children, style, className }) {
   const [pullDistance, setPullDistance] = useState(0)
   const [refreshing, setRefreshing] = useState(false)
   const startY = useRef(null)
@@ -45,6 +45,7 @@ export default function PullToRefresh({ onRefresh, children, style }) {
   return (
     <div
       ref={containerRef}
+      className={className}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}

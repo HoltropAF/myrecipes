@@ -1,13 +1,18 @@
 // The five-step add/edit recipe wizard (title, ingredients, steps, extras,
 // variant). Saves to the recipes table and uploads the photo to recipe-photos.
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { formatIngredientRow, parseIngredientBlock } from '../lib/ingredientParser'
+import { parseStepBlock } from '../lib/stepParser'
+import './wizard/recipe-editor.css'
 import { supabase } from '../lib/supabase'
 import { useT } from '../lib/i18n'
 import TitleStep from './wizard/TitleStep'
 import IngredientsStep from './wizard/IngredientsStep'
 import StepsStep from './wizard/StepsStep'
-import ExtrasStep from './wizard/ExtrasStep'
+import ExtrasStep, { PickOrNew } from './wizard/ExtrasStep'
+import RecipeEditorPhoto from './wizard/RecipeEditorPhoto'
+import { cropRecipePhoto } from './wizard/cropRecipePhoto'
 import VariantStep from './wizard/VariantStep'
 
 const STEPS = ['title', 'ingredients', 'steps', 'extras', 'variant']
@@ -34,46 +39,86 @@ async function uploadPhoto(file, userId, t, suffix = '') {
   return urlData.publicUrl
 }
 
-export default function AddRecipeWizard({ onClose, onSaved, existingCategories = [], existingSubcategories = {}, existingGroups = [], existingTags = [], existingRecipe = null, prefillCategory = null, initialStep = 0, onSwitchToImport = null }) {
-  const { t } = useT()
+export default function AddRecipeWizard({ onClose, onSaved, existingCategories = [], existingSubcategories = {}, existingGroups = [], existingTags = [], existingRecipe = null, initialRecipe = null, prefillCategory = null, collections = [], backHandlerRef, initialStep = 0, onSwitchToImport = null }) {
+  const { t, lang } = useT()
   const isEditing = !!existingRecipe
+  const seed = existingRecipe || initialRecipe
+  const initialMethod = (initialRecipe?.steps || []).flatMap(group => group.items.map(item => item.content)).join('\n')
+  const importedGroups = (initialRecipe?.ingredients || []).map((group, index) => ({ id: index, name: group.group || '', text: group.items.map(formatIngredientRow).join('\n') }))
   const [stepIndex, setStepIndex] = useState(initialStep)
+  const nl = lang === 'nl'
+  const confirmation = useRef(null)
+  const pendingAction = useRef(null)
+  const [activeTab, setActiveTab] = useState(0)
+  const [collectionId, setCollectionId] = useState('')
+  const [crop, setCrop] = useState(null)
+  const savedRecipe = useRef(null)
+  const [dirty, setDirty] = useState(Boolean(initialRecipe))
+  const [method, setMethod] = useState(initialMethod)
+  const [manualGroups, setManualGroups] = useState(importedGroups)
+
   const [saving, setSaving] = useState(false)
+  function leave(action) {
+    if (saving) return
+    if (!dirty) { action(); return }
+    pendingAction.current = action
+    confirmation.current.returnValue = ''
+    confirmation.current.showModal()
+  }
+
+  useEffect(() => {
+    if (!backHandlerRef) return
+    backHandlerRef.current = () => {
+      if (saving) return false
+      if (!dirty || isEditing) { onClose(); return }
+      if (!confirmation.current.open) {
+        pendingAction.current = onClose
+        confirmation.current.returnValue = ''
+        confirmation.current.showModal()
+      }
+      return false
+    }
+    return () => { backHandlerRef.current = null }
+  }, [backHandlerRef, dirty, isEditing, onClose, saving])
+
+  function changeGroup(id, change) {
+    setManualGroups(current => current.map(group => group.id === id ? { ...group, ...change } : group))
+  }
   const [error, setError] = useState(null)
 
   // Form state — pre-filled from existingRecipe when editing
-  const [title, setTitle] = useState(existingRecipe?.title || '')
-  const [tagline, setTagline] = useState(existingRecipe?.tagline || '')
+  const [title, setTitle] = useState(seed?.title || '')
+  const [tagline, setTagline] = useState(seed?.tagline || '')
 
   const [ingredientGroups, setIngredientGroups] = useState(
-    existingRecipe?.ingredients?.length ? existingRecipe.ingredients : [emptyGroup()]
+    seed?.ingredients?.length ? seed.ingredients : [emptyGroup()]
   )
   const [ingredientPaste, setIngredientPaste] = useState('')
   const [showIngredientGrouping, setShowIngredientGrouping] = useState(
-    (existingRecipe?.ingredients?.length || 0) > 1
+    (seed?.ingredients?.length || 0) > 1
   )
 
   const [stepGroups, setStepGroups] = useState(
-    existingRecipe?.steps?.length ? existingRecipe.steps : [{ group: t('stepsStep.commonSections')[0], items: [] }]
+    seed?.steps?.length ? seed.steps : [{ group: t('stepsStep.commonSections')[0], items: [] }]
   )
   // Keyed by group index — StepsStep renders one paste box per section.
   const [stepPaste, setStepPaste] = useState({})
 
-  const [servings, setServings] = useState(existingRecipe?.servings ? String(existingRecipe.servings) : '')
-  const [totalMinutes, setTotalMinutes] = useState(existingRecipe?.total_minutes ? String(existingRecipe.total_minutes) : '')
-  const [category, setCategory] = useState(existingRecipe?.category || prefillCategory?.category || '')
-  const [subcategory, setSubcategory] = useState(existingRecipe?.subcategory || prefillCategory?.subcategory || '')
+  const [servings, setServings] = useState(seed?.servings ? String(seed.servings) : '')
+  const [totalMinutes, setTotalMinutes] = useState(seed?.total_minutes ? String(seed.total_minutes) : '')
+  const [category, setCategory] = useState(seed?.category || prefillCategory?.category || '')
+  const [subcategory, setSubcategory] = useState(seed?.subcategory || prefillCategory?.subcategory || '')
   const [photoFile, setPhotoFile] = useState(null)
-  const [photoPreview, setPhotoPreview] = useState(existingRecipe?.photo_url || null)
-  const [notes, setNotes] = useState(existingRecipe?.notes || '')
-  const [tags, setTags] = useState(existingRecipe?.tags || [])
-  const [fridgeStorage, setFridgeStorage] = useState(existingRecipe?.fridge_storage || '')
-  const [freezerFriendly, setFreezerFriendly] = useState(existingRecipe?.freezer_friendly ?? null)
-  const [reheatInstructions, setReheatInstructions] = useState(existingRecipe?.reheat_instructions || '')
-  const [prepAhead, setPrepAhead] = useState(existingRecipe?.prep_ahead || '')
+  const [photoPreview, setPhotoPreview] = useState(seed?.photo_url || null)
+  const [notes, setNotes] = useState(seed?.notes || '')
+  const [tags, setTags] = useState(seed?.tags || [])
+  const [fridgeStorage, setFridgeStorage] = useState(seed?.fridge_storage || '')
+  const [freezerFriendly, setFreezerFriendly] = useState(seed?.freezer_friendly ?? null)
+  const [reheatInstructions, setReheatInstructions] = useState(seed?.reheat_instructions || '')
+  const [prepAhead, setPrepAhead] = useState(seed?.prep_ahead || '')
 
   // Variants — support multiple (existing recipes like Gyoza/Tiramisu have several)
-  const [variants, setVariants] = useState(existingRecipe?.variants || [])
+  const [variants, setVariants] = useState(seed?.variants || [])
   const [variantLabel, setVariantLabel] = useState('')
   const [variantIngredientGroups, setVariantIngredientGroups] = useState([emptyGroup()])
   const [variantIngredientPaste, setVariantIngredientPaste] = useState('')
@@ -174,7 +219,20 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
     if (editingVariantId === id) resetVariantForm()
   }
 
+  const hasIngredients = [ingredientPaste, ...manualGroups.map(group => group.text)].some(text => text.trim())
+  const canSaveNew = Boolean(title.trim() && hasIngredients && method.trim())
+
   const handleSave = async () => {
+    if (saving || (!isEditing && !canSaveNew)) return
+    const savedIngredients = isEditing ? ingredientGroups : [
+      { group: null, items: parseIngredientBlock(ingredientPaste) },
+      ...manualGroups.map(({ id, name, text }) => ({ group: name.trim() || null, items: importedGroups[id]?.text === text ? initialRecipe.ingredients[id].items : parseIngredientBlock(text) })),
+    ]
+    const savedSteps = isEditing || (initialRecipe && method === initialMethod) ? stepGroups : [{ group: t('stepsStep.commonSections')[0], items: parseStepBlock(method) }]
+    if (!isEditing && (!savedIngredients.some(group => group.items.length) || !savedSteps.some(group => group.items.some(item => item.content.trim())))) {
+      setError(nl ? 'Vul minstens één ingrediënt en één bereidingsstap in.' : 'Enter at least one ingredient and one method step.')
+      return
+    }
     setSaving(true)
     setError(null)
     try {
@@ -182,9 +240,11 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
       const user_id = userData?.user?.id
       if (!user_id) throw new Error('Not signed in')
 
+      const cropped = !isEditing && crop && photoPreview ? await cropRecipePhoto(photoFile || photoPreview, crop) : null
+      const uploadFile = cropped || photoFile
       let photo_url = existingRecipe?.photo_url || null
-      if (photoFile) {
-        photo_url = await uploadPhoto(photoFile, user_id, t)
+      if (uploadFile) {
+        photo_url = await uploadPhoto(uploadFile, user_id, t)
       } else {
         // No file to upload: photoPreview is either null (removed), an
         // unchanged existing photo_url, or a freshly pasted external link.
@@ -210,14 +270,15 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
         subcategory: subcategory.trim() || null,
         servings: servings ? parseInt(servings, 10) : null,
         total_minutes: totalMinutes ? parseInt(totalMinutes, 10) : null,
-        ingredients: ingredientGroups
+        ingredients: savedIngredients
           .map(g => ({ ...g, items: g.items.filter(item => item.name.trim().length > 0) }))
           .filter(g => g.items.length > 0),
-        steps: stepGroups
+        steps: savedSteps
           .map(g => ({ ...g, items: g.items.filter(item => item.content.trim().length > 0) }))
           .filter(g => g.items.length > 0),
         variants: finalVariants,
         notes: notes.trim() || null,
+        ...(initialRecipe?.source ? { source: initialRecipe.source } : {}),
         tags,
         photo_url,
         fridge_storage: fridgeStorage.trim() || null,
@@ -237,9 +298,19 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
           .select()
           .single())
       } else {
-        ;({ data, error: saveError } = await supabase.from('recipes').insert(payload).select().single())
+        ;({ data, error: saveError } = savedRecipe.current
+          ? await supabase.from('recipes').update({ ...payload, updated_at: new Date().toISOString() }).eq('id', savedRecipe.current.id).select().single()
+          : await supabase.from('recipes').insert(payload).select().single())
       }
       if (saveError) throw saveError
+      if (!isEditing) {
+        savedRecipe.current = data
+        if (collectionId) {
+          const { error: linkError } = await supabase.from('collection_recipes')
+            .upsert({ collection_id: collectionId, recipe_id: data.id }, { onConflict: 'collection_id,recipe_id', ignoreDuplicates: true })
+          if (linkError) throw new Error(nl ? 'Het recept is opgeslagen, maar koppelen aan de collectie is niet gelukt. Probeer opnieuw.' : 'The recipe was saved, but linking the collection failed. Try again.')
+        }
+      }
       onSaved?.(data)
     } catch (err) {
       setError(err.message || 'Something went wrong saving the recipe.')
@@ -249,27 +320,83 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
   }
 
   return (
-    <div className="recipe-wizard" style={{ minHeight: '100dvh', background: 'var(--parchment)', display: 'flex', flexDirection: 'column' }}>
-      <WizardHeader stepIndex={stepIndex} total={STEPS.length} onClose={onClose} onBack={stepIndex > 0 ? goBack : null} isEditing={isEditing} onJump={setStepIndex} />
+    <div className={isEditing ? 'recipe-wizard' : 'recipe-editor recipe-wizard'} style={isEditing ? { minHeight: '100dvh', background: 'var(--parchment)', display: 'flex', flexDirection: 'column' } : undefined}>
+      {isEditing ? <WizardHeader stepIndex={stepIndex} total={STEPS.length} onClose={onClose} onBack={stepIndex > 0 ? goBack : null} isEditing onJump={setStepIndex} /> : (
+        <header className="recipe-editor__header">
+          <button type="button" className="recipe-editor__close" onClick={() => leave(onClose)}>{t('wizard.close')}</button>
+          <h1>{nl ? 'Recept toevoegen' : 'Add recipe'}</h1>
+        </header>
+      )}
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '20px 20px 100px' }}>
-        {step === 'title' && (
+      <div className={isEditing ? undefined : 'recipe-editor__body'} onChangeCapture={() => setDirty(true)} style={isEditing ? { flex: 1, overflowY: 'auto', padding: '20px 20px 100px' } : undefined}>
+        {isEditing && step === 'title' && (
           <TitleStep title={title} setTitle={setTitle} tagline={tagline} setTagline={setTagline} />
         )}
-        {step === 'title' && !isEditing && onSwitchToImport && (
-          <button
-            type="button" onClick={onSwitchToImport}
-            style={{
-              display: 'block', width: '100%', marginTop: 18, padding: '11px 14px', borderRadius: 10, textAlign: 'left',
-              border: '1px dashed var(--tomato)', background: 'var(--card)', cursor: 'pointer',
-              fontFamily: 'var(--font-body)', fontSize: 13.5, color: 'var(--charcoal)', lineHeight: 1.4,
-            }}
-          >
-            <b style={{ color: 'var(--tomato-deep)' }}>{t('wizard.importInsteadTitle', "Don't feel like typing?")}</b>{' '}
-            {t('wizard.importInsteadHint', 'Import it from a link instead →')}
+        {!isEditing && <>
+          {onSwitchToImport && <div className="recipe-editor__switch">
+            <button type="button" aria-pressed="true" onClick={() => document.getElementById('new-recipe-name')?.focus()}>{nl ? 'Zelf schrijven' : 'Write it'}</button>
+            <button type="button" onClick={() => leave(onSwitchToImport)}>{nl ? 'Importeren via link' : 'Import from link'}</button>
+          </div>}
+          <div className="recipe-editor__tabs" role="tablist" aria-label={nl ? 'Receptonderdelen' : 'Recipe sections'}>
+            {(nl ? ['Recept', 'Ingrediënten', 'Bereiding', 'Overig'] : ['Recipe', 'Ingredients', 'Method', 'Other']).map((label, index) => (
+              <button type="button" role="tab" id={'editor-tab-' + index} aria-selected={activeTab === index}
+                aria-controls={'editor-panel-' + index} key={label} onClick={() => setActiveTab(index)}>{label}</button>
+            ))}
+          </div>
+          <div className="recipe-editor__binder">
+          <section id="editor-panel-0" role="tabpanel" aria-labelledby="editor-tab-0" hidden={activeTab !== 0}>
+          <label>{nl ? 'Naam van het recept' : 'Recipe name'}
+            <input id="new-recipe-name" value={title} onChange={event => setTitle(event.target.value)} placeholder={nl ? 'Bijv. noedels met misoboter' : 'e.g. Miso butter noodles'} />
+          </label>
+          <RecipeEditorPhoto title={title} src={photoPreview} nl={nl} onCrop={setCrop}
+            onFile={file => { setCrop(null); setDirty(true); handlePhotoChange(file) }}
+            onUrl={url => { setCrop(null); setDirty(true); handlePhotoUrlPaste(url) }} />
+          <div className="recipe-editor__meta">
+            <label>{nl ? 'Collectie' : 'Collection'}
+              <select value={collectionId} onChange={event => setCollectionId(event.target.value)}>
+                <option value="">{nl ? 'Geen collectie' : 'No collection'}</option>
+                {collections.map(collection => <option value={collection.id} key={collection.id}>{collection.name}</option>)}
+              </select>
+            </label>
+            <div className="recipe-editor__meta-row"><span>{nl ? 'Categorie' : 'Category'}</span>
+              <PickOrNew value={category} onChange={value => { setDirty(true); setCategory(value); setSubcategory('') }}
+                options={existingCategories} placeholder={nl ? 'Kies een categorie' : 'Choose a category'} />
+            </div>
+            {category && <div className="recipe-editor__meta-row"><span>{nl ? 'Subcategorie' : 'Subcategory'}</span>
+              <PickOrNew value={subcategory} onChange={value => { setDirty(true); setSubcategory(value) }}
+                options={existingSubcategories[category] || []} placeholder={nl ? 'Optioneel' : 'Optional'} />
+            </div>}
+            <label>{nl ? 'Minuten' : 'Minutes'}<span><input type="number" min="1" value={totalMinutes}
+              onChange={event => setTotalMinutes(event.target.value)} /><small>min</small></span></label>
+            <label>{nl ? 'Porties' : 'Servings'}<span><input type="number" min="1" value={servings}
+              onChange={event => setServings(event.target.value)} /><small>{nl ? 'porties' : Number(servings) === 1 ? 'serving' : 'servings'}</small></span></label>
+          </div>
+          </section>
+          <section id="editor-panel-1" role="tabpanel" aria-labelledby="editor-tab-1" hidden={activeTab !== 1}>
+          <h2>{nl ? 'Ingrediënten' : 'Ingredients'}</h2>
+          <p>{nl ? 'Plak of schrijf één ingrediënt per regel.' : 'Paste or write one ingredient per line.'}</p>
+          <textarea value={ingredientPaste} onChange={event => setIngredientPaste(event.target.value)} rows={3}
+            aria-label={nl ? 'Ingrediënten' : 'Ingredients'} placeholder={'200 g noodles\n1 tbsp miso'} />
+          {manualGroups.map(group => <fieldset key={group.id}>
+            <legend>{nl ? 'Ingrediëntengroep' : 'Ingredient group'}</legend>
+            <label>{nl ? 'Groepsnaam' : 'Group name'}<input value={group.name} onChange={event => changeGroup(group.id, { name: event.target.value })} /></label>
+            <label>{nl ? 'Ingrediënten' : 'Ingredients'}<textarea rows={2} value={group.text} onChange={event => changeGroup(group.id, { text: event.target.value })} /></label>
+            <button type="button" className="recipe-editor__quiet" onClick={() => setManualGroups(current => current.filter(item => item.id !== group.id))}>{nl ? 'Verwijderen' : 'Remove'}</button>
+          </fieldset>)}
+          <button type="button" className="recipe-editor__quiet" onClick={() => setManualGroups(current => [...current, { id: crypto.randomUUID(), name: '', text: '' }])}>
+            <span className="recipe-editor__plus" aria-hidden="true">+</span> {nl ? 'Ingrediëntengroep toevoegen' : 'Add ingredient group'}
           </button>
-        )}
-        {step === 'ingredients' && (
+          <p className="recipe-editor__hint">{nl ? 'Optioneel. Maak een aparte lijst voor bijvoorbeeld een saus of topping.' : 'Optional. Add a separate list for a sauce, topping, or another part of the recipe.'}</p>
+          </section>
+          <section id="editor-panel-2" role="tabpanel" aria-labelledby="editor-tab-2" hidden={activeTab !== 2}>
+          <h2>{nl ? 'Bereiding' : 'Method'}</h2>
+          <p>{nl ? 'Plak of schrijf één stap per regel.' : 'Write or paste one step per line.'}</p>
+          <textarea value={method} onChange={event => setMethod(event.target.value)} rows={3}
+            aria-label={nl ? 'Bereiding' : 'Method'} placeholder={nl ? 'Kook de noedels.' : 'Cook the noodles.'} />
+          </section>
+          </div>
+        </>}
+        {isEditing && step === 'ingredients' && (
           <IngredientsStep
             groups={ingredientGroups} setGroups={setIngredientGroups}
             paste={ingredientPaste} setPaste={setIngredientPaste}
@@ -277,11 +404,14 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
             existingGroups={existingGroups}
           />
         )}
-        {step === 'steps' && (
+        {isEditing && step === 'steps' && (
           <StepsStep groups={stepGroups} setGroups={setStepGroups} paste={stepPaste} setPaste={setStepPaste} />
         )}
-        {step === 'extras' && (
-          <ExtrasStep
+        {(!isEditing || step === 'extras' || step === 'variant') && <section id={isEditing ? undefined : 'editor-panel-3'}
+          className={isEditing ? undefined : 'recipe-editor__other'} role={isEditing ? undefined : 'tabpanel'}
+          aria-labelledby={isEditing ? undefined : 'editor-tab-3'} hidden={!isEditing && activeTab !== 3}>
+          {!isEditing && <h2>{nl ? 'Notities en bewaren' : 'Notes & storage'}</h2>}
+          {(!isEditing || step === 'extras') && <ExtrasStep section={isEditing ? 'all' : 'storage'}
             title={title}
             servings={servings} setServings={setServings}
             totalMinutes={totalMinutes} setTotalMinutes={setTotalMinutes}
@@ -296,9 +426,8 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
             freezerFriendly={freezerFriendly} setFreezerFriendly={setFreezerFriendly}
             reheatInstructions={reheatInstructions} setReheatInstructions={setReheatInstructions}
             prepAhead={prepAhead} setPrepAhead={setPrepAhead}
-          />
-        )}
-        {step === 'variant' && (
+          />}
+        {(!isEditing || step === 'variant') && <>
           <VariantStep
             variantLabel={variantLabel} setVariantLabel={setVariantLabel}
             groups={variantIngredientGroups} setGroups={setVariantIngredientGroups}
@@ -316,18 +445,29 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
             onPhotoChange={handleVariantPhotoChange}
             onPhotoUrlPaste={handleVariantPhotoUrlPaste}
           />
-        )}
+        </>}
+        </section>}
 
       </div>
 
       <WizardFooter
         error={error}
-        canGoNext={canProceed(step, { title, ingredientGroups, stepGroups })}
-        onNext={stepIndex === STEPS.length - 1 ? handleSave : goNext}
+        canGoNext={isEditing ? canProceed(step, { title, ingredientGroups, stepGroups }) : canSaveNew}
+        onNext={!isEditing || stepIndex === STEPS.length - 1 ? handleSave : goNext}
         saving={saving}
-        isLast={stepIndex === STEPS.length - 1}
+        isLast={!isEditing || stepIndex === STEPS.length - 1}
         isEditing={isEditing}
       />
+      {!isEditing && <dialog ref={confirmation} className="recipe-editor__dialog" onClose={() => {
+        if (confirmation.current.returnValue === 'discard') pendingAction.current?.()
+        pendingAction.current = null
+      }}>
+        <h2>{nl ? 'Wijzigingen weggooien?' : 'Discard changes?'}</h2>
+        <form method="dialog" className="recipe-editor__switch">
+          <button value="keep">{nl ? 'Verder schrijven' : 'Keep editing'}</button>
+          <button value="discard">{nl ? 'Weggooien' : 'Discard changes'}</button>
+        </form>
+      </dialog>}
     </div>
   )
 }
@@ -393,7 +533,7 @@ function WizardFooter({ error, canGoNext, onNext, saving, isLast, isEditing }) {
   const { t } = useT()
   return (
     <div style={{
-      position: 'sticky', bottom: 0, padding: '14px 20px', background: 'var(--card)',
+      position: 'sticky', bottom: 0, padding: '14px var(--recipe-editor-gutter, 20px)', background: 'var(--card)',
       borderTop: '1px solid var(--line)',
     }}>
       {error && <p role="alert" style={{ margin: '0 0 8px', color: 'var(--tomato-deep)', overflowWrap: 'anywhere' }}>{error}</p>}
