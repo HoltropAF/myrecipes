@@ -13,6 +13,7 @@ import { DEFAULT_COLLECTION_EMOJI } from '../../lib/collectionEmojis'
 import { useBackLayer } from '../../lib/useBackLayer'
 import MergeRecipesSheet from '../MergeRecipesSheet'
 import { pressable } from '../../lib/pressable'
+import { validateCollectionName, collectionChanges, collectionRecipeCount, isDopamineMenu } from '../../lib/collectionEdit'
 
 
 
@@ -750,6 +751,52 @@ function CollectionsBar({ collections, collectionRecipeMap, activeId, onSelect, 
   const [newName, setNewName] = useState('')
   const [newEmoji, setNewEmoji] = useState(DEFAULT_COLLECTION_EMOJI)
   const [busy, setBusy] = useState(false)
+  const [editingId, setEditingId] = useState(null)
+  const [editName, setEditName] = useState('')
+  const [editEmoji, setEditEmoji] = useState(DEFAULT_COLLECTION_EMOJI)
+  const [editError, setEditError] = useState('')
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const activeCollection = collections.find(col => col.id === activeId)
+  const editing = activeCollection && editingId === activeCollection.id ? activeCollection : null
+
+  const openEditor = () => {
+    setEditingId(activeCollection.id)
+    setEditName(activeCollection.name)
+    setEditEmoji(activeCollection.emoji || DEFAULT_COLLECTION_EMOJI)
+    setEditError('')
+    setConfirmingDelete(false)
+    setCreating(false)
+  }
+  const closeEditor = () => { setEditingId(null); setConfirmingDelete(false); setEditError('') }
+
+  // Renaming only touches the collection row: recipes are linked by id, so
+  // every recipe in it follows automatically.
+  const handleSave = async () => {
+    if (!editing || busy) return
+    const check = validateCollectionName(editName, collections, editing)
+    if (!check.ok) { setEditError(t('collections.error.' + check.error)); return }
+    const patch = collectionChanges(editing, { name: check.name, emoji: editEmoji })
+    if (!patch) { closeEditor(); return }
+    setBusy(true)
+    const { error } = await supabase.from('collections').update(patch).eq('id', editing.id)
+    setBusy(false)
+    if (error) { setEditError(t('collections.error.save')); return }
+    closeEditor()
+    onChanged?.()
+  }
+
+  // Deleting removes the collection and its links only (the link rows cascade);
+  // the recipes themselves stay in the cookbook.
+  const handleDelete = async () => {
+    if (!editing || busy) return
+    setBusy(true)
+    const { error } = await supabase.from('collections').delete().eq('id', editing.id)
+    setBusy(false)
+    if (error) { setEditError(t('collections.error.delete')); setConfirmingDelete(false); return }
+    closeEditor()
+    onSelect(null)
+    onChanged?.()
+  }
 
   const handleCreate = async () => {
     const name = newName.trim()
@@ -808,13 +855,59 @@ function CollectionsBar({ collections, collectionRecipeMap, activeId, onSelect, 
             )
           })}
           <button
-            onClick={() => { setCreating(true); setNewName(''); setNewEmoji('📚') }}
+            onClick={() => { closeEditor(); setCreating(true); setNewName(''); setNewEmoji('📚') }}
             style={{
               flexShrink: 0, padding: '6px 12px', borderRadius: 99,
               border: '1px dashed var(--line)', background: 'none',
               color: 'var(--charcoal-soft)', fontFamily: 'var(--font-mono)', fontSize: 12, cursor: 'pointer',
             }}
           >+</button>
+        </div>
+      )}
+
+      {activeCollection && !editing && !creating && (
+        <button type="button" onClick={openEditor} style={{
+          padding: '4px 4px', border: 'none', background: 'none', cursor: 'pointer',
+          color: 'var(--tomato-deep)', fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600,
+        }}>✎ {t('collections.edit')}</button>
+      )}
+
+      {editing && (
+        <div role="group" aria-label={t('collections.edit')} style={{ background: 'var(--card)', border: '1px solid var(--line)', borderRadius: 10, padding: 12 }}>
+          <CollectionForm
+            name={editName} setName={value => { setEditName(value); setEditError('') }}
+            emoji={editEmoji} setEmoji={setEditEmoji}
+            onCreate={handleSave}
+            onCancel={closeEditor}
+            busy={busy}
+            compactPadding
+            submitLabel={t('collections.save')}
+            nameDisabled={isDopamineMenu(editing)}
+          />
+          {isDopamineMenu(editing) && <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--charcoal-soft)' }}>{t('collections.dopamineLocked')}</p>}
+          {editError && <p role="alert" style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--tomato-deep)' }}>{editError}</p>}
+          {!confirmingDelete ? (
+            <button type="button" onClick={() => setConfirmingDelete(true)} style={{
+              marginTop: 10, padding: '7px 12px', borderRadius: 8, border: '1px solid var(--tomato)',
+              background: 'none', color: 'var(--tomato-deep)', fontFamily: 'var(--font-body)', fontSize: 13, cursor: 'pointer',
+            }}>{t('collections.delete')}</button>
+          ) : (
+            <div role="alertdialog" aria-label={t('collections.delete')} style={{ marginTop: 10, padding: 10, borderRadius: 8, background: 'var(--parchment)' }}>
+              <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--charcoal)' }}>
+                {t('collections.deleteConfirm')(editing.name, collectionRecipeCount(editing, collectionRecipeMap))}
+              </p>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button type="button" disabled={busy} onClick={handleDelete} style={{
+                  padding: '7px 12px', borderRadius: 8, border: 'none', background: 'var(--tomato)', color: '#fffdf9',
+                  fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 13, cursor: 'pointer', opacity: busy ? 0.6 : 1,
+                }}>{t('collections.deleteYes')}</button>
+                <button type="button" disabled={busy} onClick={() => setConfirmingDelete(false)} style={{
+                  padding: '7px 12px', borderRadius: 8, border: '1px solid var(--line)', background: 'none', color: 'var(--charcoal-soft)',
+                  fontFamily: 'var(--font-body)', fontSize: 13, cursor: 'pointer',
+                }}>{t('collections.deleteNo')}</button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

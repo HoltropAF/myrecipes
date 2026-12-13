@@ -16,6 +16,7 @@ import { COLLECTION_EMOJIS } from '../lib/collectionEmojis'
  */
 export default function CollectionForm({
   name, setName, emoji, setEmoji, onCreate, onCancel, busy = false, compactPadding = false,
+  submitLabel, nameDisabled = false,
 }) {
   const { t } = useT()
   const pad = compactPadding ? '8px' : '9px'
@@ -37,7 +38,8 @@ export default function CollectionForm({
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
         <input aria-label={t('collections.namePlaceholder')}
-          autoFocus
+          autoFocus={!nameDisabled}
+          disabled={nameDisabled}
           value={name}
           onChange={e => setName(e.target.value)}
           onKeyDown={e => {
@@ -61,7 +63,7 @@ export default function CollectionForm({
             cursor: busy || !name.trim() ? 'default' : 'pointer',
             opacity: busy || !name.trim() ? 0.6 : 1,
           }}
-        >{t('collections.create')}</button>
+        >{submitLabel || t('collections.create')}</button>
         {onCancel && (
           <button
             onClick={onCancel}
