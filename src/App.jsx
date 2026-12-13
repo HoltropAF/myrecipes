@@ -133,6 +133,7 @@ import { DEMO_RECIPES, DEMO_COOK_LOG, DEMO_MEAL_GROUPS, DEMO_SHOPPING_LIST } fro
 import AuthScreen from './components/AuthScreen'
 import BottomNav from './components/BottomNav'
 import FloatingActionButton from './components/FloatingActionButton'
+import { loadSortPrefs, saveSortPrefs } from './lib/recipeSort'
 import AllRecipesView from './components/views/AllRecipesView'
 import HomeView from './components/views/HomeView'
 import { MAX_FRIDGE_RECIPES, readNotebook, saveNotebook } from './lib/notebookPreferences'
@@ -208,7 +209,11 @@ function AppInner({ setLanguage }) {
   // whenever a recipe is opened (App swaps to RecipeDetail), so state kept
   // there resets on every trip back from a recipe. Doesn't need to survive
   // a full reload the way compactMode does, just this mount/unmount cycle.
-  const [groupedView, setGroupedView] = useState(false)
+  // The sort, grouped view and "Linked first" choices are remembered on this
+  // device (same lifting reason as above, plus they should survive a reload).
+  const [sortPrefs, setSortPrefs] = useState(() => loadSortPrefs())
+  const groupedView = sortPrefs.groupedView
+  const updateSortPrefs = change => { saveSortPrefs(change); setSortPrefs(prev => ({ ...prev, ...change })) }
   const [mergeMode, setMergeMode] = useState(false)
   const [homeIcon, setHomeIcon] = useState(() => {
     try { return localStorage.getItem('mr_home_icon_v1') === 'cookbook' ? 'cookbook' : 'compass' } catch { return 'compass' }
@@ -860,9 +865,13 @@ function AppInner({ setLanguage }) {
             compactMode={compactMode}
             onCompactModeChange={value => { setCompactMode(value); savePreferences({ compact_mode: value }) }}
             groupedView={groupedView}
+            sortBy={sortPrefs.sortBy}
+            onSortChange={sortBy => updateSortPrefs({ sortBy })}
+            linkedFirst={sortPrefs.linkedFirst}
+            onLinkedFirstChange={linkedFirst => updateSortPrefs({ linkedFirst })}
             mergeMode={mergeMode}
             onMergeModeChange={setMergeMode}
-            onGroupedViewChange={setGroupedView}
+            onGroupedViewChange={groupedView => updateSortPrefs({ groupedView })}
             cookCounts={cookCounts}
             collections={isGuest ? [] : collections}
             collectionRecipeMap={isGuest ? {} : collectionRecipeMap}
