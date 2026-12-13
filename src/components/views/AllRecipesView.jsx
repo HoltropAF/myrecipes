@@ -1,7 +1,7 @@
-// The Recipes tab: cookbook, list and grid views with search, filters
+﻿// The Recipes tab: cookbook, list and grid views with search, filters
 // (including Favourites only), collections and linked recipe groups.
 
-import { useState, useMemo } from 'react'
+import { Fragment, useState, useMemo } from 'react'
 import LoadingGyoza from '../LoadingGyoza'
 import { CATEGORY_ICONS } from '../../lib/categories'
 import { MEAL_TYPES, ALLERGEN_LABELS, DIET_TAGS } from '../../lib/recipeTags'
@@ -14,6 +14,7 @@ import { useBackLayer } from '../../lib/useBackLayer'
 import MergeRecipesSheet from '../MergeRecipesSheet'
 import { pressable } from '../../lib/pressable'
 import { validateCollectionName, collectionChanges, collectionRecipeCount, isDopamineMenu } from '../../lib/collectionEdit'
+import { buildSections, SORT_KEYS } from '../../lib/recipeSort'
 
 
 
@@ -27,13 +28,12 @@ const relativeLabels = (t) => ({
   years: (n) => t('relative.years')(n),
 })
 
-export default function AllRecipesView({ recipes, loading, onSelect, searchMode: defaultSearchMode = 'title', compactMode = false, cookCounts = {}, collections = [], collectionRecipeMap = {}, onCollectionsChanged, onRecipesChanged, recipeGroups = [], groupedView = false, onGroupedViewChange, mergeMode = false, onMergeModeChange }) {
+export default function AllRecipesView({ recipes, loading, onSelect, searchMode: defaultSearchMode = 'title', compactMode = false, cookCounts = {}, collections = [], collectionRecipeMap = {}, onCollectionsChanged, onRecipesChanged, recipeGroups = [], groupedView = false, onGroupedViewChange, sortBy = 'recent', onSortChange, linkedFirst = false, onLinkedFirstChange, mergeMode = false, onMergeModeChange }) {
   const { t, lang } = useT()
   const nl = lang === 'nl'
   const [query, setQuery] = useState('')
   const [searchOverride, setSearchOverride] = useState(null)
   const searchMode = searchOverride || defaultSearchMode
-  const [sortBy, setSortBy] = useState('recent')
   const [mealTypeFilter, setMealTypeFilter] = useState(null)
   const [tagFilter, setTagFilter] = useState(null)
   const [dietFilter, setDietFilter] = useState(null)
@@ -102,18 +102,8 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
         )
       }
     }
-    const sorted = [...base]
-    if (sortBy === 'name') sorted.sort((a, b) => a.title.localeCompare(b.title))
-    else if (sortBy === 'category') sorted.sort((a, b) => {
-      const first = a.category?.trim() || ''
-      const second = b.category?.trim() || ''
-      return Number(!first) - Number(!second) || first.localeCompare(second) || a.title.localeCompare(b.title)
-    })
-    else if (sortBy === 'last-cooked') sorted.sort((a, b) => (cookCounts[b.id]?.lastCooked || '').localeCompare(cookCounts[a.id]?.lastCooked || ''))
-    else if (sortBy === 'time') sorted.sort((a, b) => (a.total_minutes || Number.MAX_SAFE_INTEGER) - (b.total_minutes || Number.MAX_SAFE_INTEGER))
-    else sorted.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-    return sorted
-  }, [recipes, query, searchMode, sortBy, mealTypeFilter, tagFilter, dietFilter, wishlistOnly, cookCounts])
+    return base
+  }, [recipes, query, searchMode, mealTypeFilter, tagFilter, dietFilter, wishlistOnly])
 
   function clearRecipeFilters() {
     setMealTypeFilter(null); setTagFilter(null); setDietFilter(null); setWishlistOnly(false); setActiveCollection(null)
@@ -126,7 +116,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
     ? filtered.filter(r => (collectionRecipeMap[activeCollection] || new Set()).has(r.id))
     : filtered
 
-  const showGrouped = groupedView || sortBy === 'category' || mergeMode
+  const showGrouped = groupedView || linkedFirst || sortBy === 'category' || mergeMode
   const groupMap = new Map(recipeGroups.map(group => [group.id, group]))
   const groupedMembers = new Map()
   for (const recipe of recipes) {
@@ -135,28 +125,9 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
     members.push(recipe)
     groupedMembers.set(recipe.group_id, members)
   }
-  const seenGroups = new Set()
-  const sections = new Map()
-  const existingGroups = []
-  for (const recipe of visibleRecipes) {
-    const group = showGrouped && groupMap.get(recipe.group_id)
-    if (group && seenGroups.has(group.id)) continue
-    if (group) seenGroups.add(group.id)
-    const members = group ? groupedMembers.get(group.id) || [] : []
-    if (mergeMode && group) {
-      existingGroups.push({ group, members })
-      continue
-    }
-    const category = sortBy !== 'category' ? '' : group
-      ? groupCategory(members)
-      : recipe.category?.trim() || ''
-    const items = sections.get(category) || []
-    items.push(group ? { group, members } : { recipe })
-    sections.set(category, items)
-  }
-  const displaySections = [...sections].sort(([first], [second]) =>
-    Number(!first) - Number(!second) || first.localeCompare(second)
-  )
+  const { sections: displaySections, existingGroups } = buildSections({
+    visibleRecipes, allRecipes: recipes, recipeGroups, sortBy, cookCounts, showGrouped, linkedFirst, mergeMode,
+  })
   const targetGroup = groupMap.get(targetGroupId)
   const minimumSelected = targetGroup ? 1 : 2
   const activeGroup = groupMap.get(openGroupId)
@@ -199,7 +170,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
-        {[['title', nl ? 'Naam' : 'Name'], ['ingredient', nl ? 'Ingrediënt' : 'Ingredient']].map(([mode, label]) => (
+        {[['title', nl ? 'Naam' : 'Name'], ['ingredient', nl ? 'IngrediÃ«nt' : 'Ingredient']].map(([mode, label]) => (
           <button type="button" key={mode} aria-pressed={searchMode === mode} onClick={() => setSearchOverride(mode)}
             style={{ ...toolbarButtonStyle, width: 'auto', padding: '4px 10px', height: 'auto', minHeight: 36, background: searchMode === mode ? 'var(--sage-light)' : 'var(--card)' }}>{label}</button>
         ))}
@@ -208,13 +179,14 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
         </button>}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 8, position: 'relative' }}>
-        <select value={sortBy} onChange={e => setSortBy(e.target.value)} style={sortSelectStyle} aria-label={t('recipesView.sortLabel')}>
-          <option value="recent">{t('recipesView.sortRecent')}</option>
-          <option value="name">{t('recipesView.sortName')}</option>
-          <option value="category">{t('recipesView.sortCategory')}</option>
-          <option value="last-cooked">{t('recipesView.sortLastCooked')}</option>
-          <option value="time">{t('recipesView.sortTime')}</option>
+        <select value={sortBy} onChange={e => onSortChange?.(e.target.value)} style={sortSelectStyle} aria-label={t('recipesView.sortLabel')}>
+          {SORT_KEYS.map(key => <option key={key} value={key}>{t('recipesView.sort.' + key)}</option>)}
         </select>
+        <button type="button" onClick={() => onLinkedFirstChange?.(!linkedFirst)} aria-pressed={linkedFirst} disabled={mergeMode}
+          aria-label={t('recipesView.linkedFirst')} title={t('recipesView.linkedFirstHint')}
+          style={{ ...toolbarButtonStyle, opacity: mergeMode ? 0.5 : 1, background: linkedFirst ? 'var(--tomato)' : 'var(--card)', color: linkedFirst ? '#fffdf9' : 'var(--charcoal-soft)' }}>
+          <LinkedFirstIcon />
+        </button>
         <button type="button" onClick={() => onGroupedViewChange?.(!groupedView)} aria-label={lang === 'nl' ? 'Gegroepeerde weergave' : 'Grouped view'} title={groupedView ? (lang === 'nl' ? 'Recepten apart tonen' : 'Show recipes separately') : (lang === 'nl' ? 'Recepten gegroepeerd tonen' : 'Show recipes grouped')} aria-pressed={groupedView} disabled={mergeMode}
           style={{ ...toolbarButtonStyle, opacity: mergeMode ? 0.5 : 1, background: groupedView ? 'var(--tomato)' : 'var(--card)', color: groupedView ? '#fffdf9' : 'var(--charcoal-soft)' }}>
           <GroupViewIcon grouped={groupedView} />
@@ -340,11 +312,17 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
             {sortBy === 'category' && <h2 id={'recipe-category-' + index} tabIndex={-1} className='cookbook-section-title' style={{ scrollMarginTop: 12, margin: '8px 0 0', color: 'var(--tomato-deep)', fontFamily: 'var(--font-display)', fontSize: 17 }}>
               {category || (lang === 'nl' ? 'Zonder categorie' : 'Uncategorized')}
             </h2>}
-            {items.map(item => item.group ? (
-              <GroupCard key={item.group.id} group={item.group} members={item.members}
+            {items.map((item, itemIndex) => <Fragment key={item.group ? 'g' + item.group.id : item.recipe.id}>
+              {linkedFirst && !mergeMode && sortBy !== 'category' && items[0]?.group && (itemIndex === 0 || (!item.group && itemIndex === items.findIndex(entry => !entry.group))) && (
+                <h2 className='cookbook-section-title' style={{ margin: itemIndex ? '10px 0 0' : '0', color: 'var(--tomato-deep)', fontSize: 15 }}>
+                  {item.group ? t('recipesView.linkedSection') : t('recipesView.otherSection')}
+                </h2>
+              )}
+              {item.group ? (
+              <GroupCard group={item.group} members={item.members} matched={item.matched}
                 onOpen={() => setOpenGroupId(item.group.id)} />
             ) : (
-              <RecipeCard key={item.recipe.id} recipe={item.recipe}
+              <RecipeCard recipe={item.recipe}
                 onClick={() => {
                   if (!mergeMode) onSelect(item.recipe)
                   else if (!item.recipe.group_id) toggleMergeSelected(item.recipe.id)
@@ -352,7 +330,8 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
                 highlightIngredient={searchMode === 'ingredient' ? query : null}
                 compactMode={compactMode} cookStat={cookCounts[item.recipe.id]}
                 mergeMode={mergeMode} mergeSelected={mergeSelectedIds.has(item.recipe.id)} />
-            ))}
+            )}
+            </Fragment>)}
           </section>)}
         </div>
       )}
@@ -409,6 +388,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
 
 function SearchIcon() { return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> }
 function FilterIcon() { return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg> }
+function LinkedFirstIcon() { return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 9l5-5 5 5"/><path d="M5 20h14"/></svg> }
 function GroupViewIcon({ grouped }) { return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{grouped ? <><rect x="4" y="8" width="16" height="12" rx="2" /><path d="M6 4h12M5 6h14" /></> : <><rect x="3" y="4" width="7" height="16" rx="1.5" /><rect x="14" y="4" width="7" height="16" rx="1.5" /></>}</svg> }
 function CloseIcon() { return <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 6 12 12M18 6 6 18"/></svg> }
 function HeartIcon({ filled }) { return <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg> }
@@ -418,7 +398,7 @@ function MergeCheckbox({ selected }) {
       width: 22, height: 22, borderRadius: 99, flexShrink: 0, display: 'grid', placeItems: 'center',
       border: `1.5px solid ${selected ? 'var(--tomato)' : 'var(--line)'}`,
       background: selected ? 'var(--tomato)' : 'transparent', color: '#fffdf9', fontSize: 12, fontWeight: 700,
-    }}>{selected ? '✓' : ''}</span>
+    }}>{selected ? 'âœ“' : ''}</span>
   )
 }
 
@@ -448,7 +428,7 @@ function FilterGroup({ label, options, active, onSelect }) {
 export function RecipeCard({ recipe: r, onClick, highlightIngredient, compactMode = false, cookStat, mergeMode = false, mergeSelected = false }) {
   const { t } = useT()
   const cookCount = cookStat?.count || 0
-  // How long ago beats how many times when you're deciding what to cook —
+  // How long ago beats how many times when you're deciding what to cook â€”
   // "3 weeks ago" tells you something "7x" does not.
   const lastCooked = relativeDayLabel(cookStat?.lastCooked, relativeLabels(t))
   const ingredientGroups = Array.isArray(r.ingredients) ? r.ingredients : []
@@ -497,7 +477,7 @@ export function RecipeCard({ recipe: r, onClick, highlightIngredient, compactMod
         <div style={{
           width: 48, height: 48, borderRadius: 8, flexShrink: 0, background: 'var(--parchment-dim)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22,
-        }}>{CATEGORY_ICONS[r.category] || '🍽'}</div>
+        }}>{CATEGORY_ICONS[r.category] || 'ðŸ½'}</div>
       )}
       <div style={{ minWidth: 0, flex: 1 }}>
         <div style={{ fontFamily: 'var(--font-display)', fontSize: 17, fontWeight: 600, color: 'var(--charcoal)' }}>
@@ -508,14 +488,14 @@ export function RecipeCard({ recipe: r, onClick, highlightIngredient, compactMod
           {matchedIngredient
             ? t('recipesView.contains')(matchedIngredient.name)
             : <>
-                {ingredientGroups.reduce((s, g) => s + (Array.isArray(g?.items) ? g.items.length : 0), 0)} {t('recipesView.ingredients')} · {(Array.isArray(r.steps) ? r.steps : []).reduce((s, g) => s + (Array.isArray(g?.items) ? g.items.length : 0), 0)} {t('recipesView.steps')}
-                {r.variants?.length > 0 ? ` · ${t('recipesView.variants')(r.variants.length)}` : ''}
+                {ingredientGroups.reduce((s, g) => s + (Array.isArray(g?.items) ? g.items.length : 0), 0)} {t('recipesView.ingredients')} Â· {(Array.isArray(r.steps) ? r.steps : []).reduce((s, g) => s + (Array.isArray(g?.items) ? g.items.length : 0), 0)} {t('recipesView.steps')}
+                {r.variants?.length > 0 ? ` Â· ${t('recipesView.variants')(r.variants.length)}` : ''}
               </>
           }
         </div>
         {(r.category || lastCooked) && !matchedIngredient && (
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--charcoal-soft)', marginTop: 2 }}>
-            {[r.category, lastCooked ? t('recipesView.lastCooked')(lastCooked) : null].filter(Boolean).join(' · ')}
+            {[r.category, lastCooked ? t('recipesView.lastCooked')(lastCooked) : null].filter(Boolean).join(' Â· ')}
           </div>
         )}
         {recipeTags.length > 0 && (
@@ -543,7 +523,7 @@ export function RecipeCard({ recipe: r, onClick, highlightIngredient, compactMod
   )
 }
 
-function GroupCard({ group, members, onOpen, showMembers = false, selected }) {
+function GroupCard({ group, members, matched, onOpen, showMembers = false, selected }) {
   const { t } = useT()
   const photoMembers = members.filter(m => m.photo_url).slice(0, 3)
   return (
@@ -565,6 +545,7 @@ function GroupCard({ group, members, onOpen, showMembers = false, selected }) {
         <div style={{ fontFamily: 'var(--font-display)', fontSize: 17, fontWeight: 600, color: 'var(--charcoal)' }}>{group.name}</div>
         <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--charcoal-soft)', marginTop: 4 }}>
           {t('recipesView.groupCount')(members.length)}
+          {matched > 0 && matched < members.length && t('recipesView.groupMatched')(matched, members.length)}
         </div>
         {showMembers && <ul style={{ margin: '6px 0 0', paddingInlineStart: 16, color: 'var(--charcoal-soft)', fontSize: 13, overflowWrap: 'anywhere' }}>
           {members.map(member => <li key={member.id}>{member.title}</li>)}
@@ -573,17 +554,6 @@ function GroupCard({ group, members, onOpen, showMembers = false, selected }) {
       {selected === undefined ? <span style={{ color: 'var(--tomato-deep)', fontSize: 20 }}>&gt;</span> : <MergeCheckbox selected={selected} />}
     </div>
   )
-}
-
-function groupCategory(members) {
-  const counts = new Map()
-  for (const recipe of members) {
-    const category = recipe.category?.trim()
-    if (category) counts.set(category, (counts.get(category) || 0) + 1)
-  }
-  return [...counts].sort(([first, countFirst], [second, countSecond]) =>
-    countSecond - countFirst || first.localeCompare(second)
-  )[0]?.[0] || ''
 }
 
 function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRecipe, onUngrouped, onMembersAdded }) {
@@ -691,7 +661,7 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
                     {r.photo_url ? (
                       <img src={r.photo_url} alt="" style={{ width: 40, height: 40, borderRadius: 8, objectFit: 'cover' }} />
                     ) : (
-                      <span style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', borderRadius: 8, background: 'var(--parchment-dim)', fontSize: 18 }}>🍽</span>
+                      <span style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', borderRadius: 8, background: 'var(--parchment-dim)', fontSize: 18 }}>ðŸ½</span>
                     )}
                     <b style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'var(--font-display)', fontSize: 14, fontWeight: 600, color: 'var(--charcoal)' }}>{r.title}</b>
                   </button>
@@ -718,10 +688,10 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
                     {m.photo_url ? (
                       <img src={m.photo_url} alt="" style={{ width: 46, height: 46, borderRadius: 8, objectFit: 'cover' }} />
                     ) : (
-                      <span style={{ width: 46, height: 46, display: 'grid', placeItems: 'center', borderRadius: 8, background: 'var(--parchment-dim)', fontSize: 20 }}>🍽</span>
+                      <span style={{ width: 46, height: 46, display: 'grid', placeItems: 'center', borderRadius: 8, background: 'var(--parchment-dim)', fontSize: 20 }}>ðŸ½</span>
                     )}
                     <b style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'var(--font-display)', fontSize: 14, fontWeight: 600, color: 'var(--charcoal)' }}>{m.title}</b>
-                    <span aria-hidden="true" style={{ color: 'var(--tomato-deep)', fontSize: 20 }}>›</span>
+                    <span aria-hidden="true" style={{ color: 'var(--tomato-deep)', fontSize: 20 }}>â€º</span>
                   </button>
                   {editing && <button type="button" disabled={busy} style={ungroupButtonStyle}
                     aria-label={(nl ? 'Verwijder ' : 'Remove ') + m.title}
@@ -817,13 +787,13 @@ function CollectionsBar({ collections, collectionRecipeMap, activeId, onSelect, 
     return (
       <div style={{ marginBottom: 14 }}>
         <button
-          onClick={() => { setCreating(true); setNewName(t('collections.dopamineMenu')); setNewEmoji('✨') }}
+          onClick={() => { setCreating(true); setNewName(t('collections.dopamineMenu')); setNewEmoji('âœ¨') }}
           style={{
             padding: '7px 14px', borderRadius: 99, border: '1px dashed var(--line)',
             background: 'none', color: 'var(--charcoal-soft)', fontFamily: 'var(--font-mono)',
             fontSize: 12, cursor: 'pointer',
           }}
-        >✨ {t('collections.dopamineMenu')}</button>
+        >âœ¨ {t('collections.dopamineMenu')}</button>
       </div>
     )
   }
@@ -855,7 +825,7 @@ function CollectionsBar({ collections, collectionRecipeMap, activeId, onSelect, 
             )
           })}
           <button
-            onClick={() => { closeEditor(); setCreating(true); setNewName(''); setNewEmoji('📚') }}
+            onClick={() => { closeEditor(); setCreating(true); setNewName(''); setNewEmoji('ðŸ“š') }}
             style={{
               flexShrink: 0, padding: '6px 12px', borderRadius: 99,
               border: '1px dashed var(--line)', background: 'none',
@@ -869,7 +839,7 @@ function CollectionsBar({ collections, collectionRecipeMap, activeId, onSelect, 
         <button type="button" onClick={openEditor} style={{
           padding: '4px 4px', border: 'none', background: 'none', cursor: 'pointer',
           color: 'var(--tomato-deep)', fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 600,
-        }}>✎ {t('collections.edit')}</button>
+        }}>âœŽ {t('collections.edit')}</button>
       )}
 
       {editing && (
@@ -940,7 +910,7 @@ export function GridCard({ recipe: r, onClick, cookStat }) {
         <div style={{
           width: '100%', aspectRatio: '1', background: placeholderColor,
           display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32,
-        }}>{CATEGORY_ICONS[r.category] || '🍽'}</div>
+        }}>{CATEGORY_ICONS[r.category] || 'ðŸ½'}</div>
       )}
       <div style={{ padding: '7px 9px 9px' }}>
         <div style={{
@@ -948,7 +918,7 @@ export function GridCard({ recipe: r, onClick, cookStat }) {
           overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', lineHeight: 1.3,
         }}>{r.title}</div>
         {cookCount > 0 && (
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--tomato-deep)', marginTop: 3, fontWeight: 600 }}>×{cookCount}</div>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--tomato-deep)', marginTop: 3, fontWeight: 600 }}>Ã—{cookCount}</div>
         )}
       </div>
     </div>
