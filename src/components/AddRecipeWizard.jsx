@@ -320,7 +320,7 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
   }
 
   return (
-    <div className={isEditing ? undefined : 'recipe-editor'} style={isEditing ? { minHeight: '100dvh', background: 'var(--parchment)', display: 'flex', flexDirection: 'column' } : undefined}>
+    <div className={isEditing ? 'recipe-wizard' : 'recipe-editor recipe-wizard'} style={isEditing ? { minHeight: '100dvh', background: 'var(--parchment)', display: 'flex', flexDirection: 'column' } : undefined}>
       {isEditing ? <WizardHeader stepIndex={stepIndex} total={STEPS.length} onClose={onClose} onBack={stepIndex > 0 ? goBack : null} isEditing onJump={setStepIndex} /> : (
         <header className="recipe-editor__header">
           <button type="button" className="recipe-editor__close" onClick={() => leave(onClose)}>{t('wizard.close')}</button>
@@ -448,15 +448,10 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
         </>}
         </section>}
 
-        {error && (
-          <div style={{
-            marginTop: 16, padding: '10px 12px', borderRadius: 8, background: '#fbeae6',
-            color: 'var(--tomato-deep)', fontSize: 13, fontFamily: 'var(--font-body)',
-          }}>{error}</div>
-        )}
       </div>
 
       <WizardFooter
+        error={error}
         canGoNext={isEditing ? canProceed(step, { title, ingredientGroups, stepGroups }) : canSaveNew}
         onNext={!isEditing || stepIndex === STEPS.length - 1 ? handleSave : goNext}
         saving={saving}
@@ -499,23 +494,25 @@ function WizardHeader({ stepIndex, total, onClose, onBack, isEditing, onJump }) 
         </div>
         <button onClick={onClose} style={{ ...navBtnStyle, textAlign: 'right' }}>{t('wizard.close')}</button>
       </div>
-      <div style={{ display: 'flex', gap: 5, overflowX: 'auto', paddingBottom: 1 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, paddingBottom: 1 }}>
         {labels.map((label, i) => {
           const isActive = i === stepIndex
           const canJump = isEditing || i <= stepIndex
           return (
             <button
               key={i}
-              onClick={() => canJump && onJump(i)}
+              aria-current={isActive ? 'step' : undefined}
+              disabled={!canJump}
+              onClick={() => onJump(i)}
               style={{
-                padding: '4px 9px', borderRadius: 6, flexShrink: 0,
+                minHeight: 36, padding: '5px 9px', borderRadius: 6, maxWidth: '100%',
                 border: isActive ? '1.5px solid var(--tomato)' : '1.5px solid var(--line)',
-                background: isActive ? 'var(--tomato)' : 'transparent',
+                background: isActive ? 'var(--tomato-deep)' : 'transparent',
                 color: isActive ? 'var(--card)' : canJump ? 'var(--charcoal)' : 'var(--charcoal-soft)',
-                fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700,
+                fontFamily: 'var(--font-mono)', fontSize: '0.6875rem', fontWeight: 700,
                 cursor: canJump ? 'pointer' : 'default',
                 opacity: canJump ? 1 : 0.35,
-                whiteSpace: 'nowrap',
+                overflowWrap: 'anywhere',
               }}
             >
               {label}
@@ -529,23 +526,24 @@ function WizardHeader({ stepIndex, total, onClose, onBack, isEditing, onJump }) 
 
 const navBtnStyle = {
   background: 'none', border: 'none', cursor: 'pointer', color: 'var(--tomato-deep)',
-  fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 600, width: 50, textAlign: 'left',
+  fontFamily: 'var(--font-body)', fontSize: '0.875rem', fontWeight: 600, minWidth: 50, minHeight: 44, textAlign: 'left',
 }
 
-function WizardFooter({ canGoNext, onNext, saving, isLast, isEditing }) {
+function WizardFooter({ error, canGoNext, onNext, saving, isLast, isEditing }) {
   const { t } = useT()
   return (
     <div style={{
       position: 'sticky', bottom: 0, padding: '14px var(--recipe-editor-gutter, 20px)', background: 'var(--card)',
       borderTop: '1px solid var(--line)',
     }}>
+      {error && <p role="alert" style={{ margin: '0 0 8px', color: 'var(--tomato-deep)', overflowWrap: 'anywhere' }}>{error}</p>}
       <button
         onClick={onNext}
         disabled={!canGoNext || saving}
         style={{
           width: '100%', padding: '13px 0', borderRadius: 10, border: 'none',
-          background: 'var(--tomato)', color: 'var(--card)', fontFamily: 'var(--font-body)',
-          fontWeight: 700, fontSize: 15, cursor: canGoNext && !saving ? 'pointer' : 'default',
+          background: 'var(--tomato-deep)', color: 'var(--card)', fontFamily: 'var(--font-body)',
+          fontWeight: 700, fontSize: '0.9375rem', cursor: canGoNext && !saving ? 'pointer' : 'default',
           opacity: canGoNext && !saving ? 1 : 0.5,
         }}
       >

@@ -256,20 +256,20 @@ function IngredientRow({ item, onChange, onRemove }) {
 
   return (
     <div>
-      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
         <input
-          type="text" inputMode="decimal" value={amountText} placeholder="—"
+          type="text" inputMode="decimal" value={amountText} placeholder="—" aria-label={t('ingredientsStep.amountField')}
           onChange={e => handleAmountChange(e.target.value)}
           style={{ ...inputStyle, width: 48, padding: '8px 6px', fontSize: 14, textAlign: 'center' }}
         />
         <input
-          type="text" value={item.unit ?? ''} placeholder="unit"
+          type="text" value={item.unit ?? ''} placeholder="unit" aria-label={t('ingredientsStep.unitField')}
           onChange={e => onChange({ unit: e.target.value || null })}
           style={{ ...inputStyle, width: 56, padding: '8px 6px', fontSize: 14, textAlign: 'center' }}
         />
-        <div style={{ position: 'relative', flex: 1 }}>
+        <div style={{ position: 'relative', flex: '1 1 7rem', minWidth: 0 }}>
           <input
-            type="text" value={item.name} placeholder="ingredient"
+            type="text" value={item.name} placeholder="ingredient" aria-label={t('ingredientsStep.nameField')}
             onChange={e => handleNameChange(e.target.value)}
             onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
             style={{ ...inputStyle, width: '100%', padding: '8px 10px', fontSize: 14, boxSizing: 'border-box' }}
