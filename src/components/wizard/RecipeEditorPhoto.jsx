@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
+import { useT } from '../../lib/i18n'
 
 const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value))
 
-export default function RecipeEditorPhoto({ title, src, nl, onFile, onUrl, onCrop }) {
+export default function RecipeEditorPhoto({ title, src, onFile, onUrl, onCrop }) {
+  const { t } = useT()
   const dialog = useRef(null)
   const frame = useRef(null)
   const drag = useRef(null)
@@ -19,7 +21,7 @@ export default function RecipeEditorPhoto({ title, src, nl, onFile, onUrl, onCro
 
   return <div className="recipe-editor__photo">
     <div className="recipe-editor__photo-frame" ref={frame}>
-      {src ? <img src={src} alt={nl ? 'Receptfoto' : 'Recipe photo'} draggable={false}
+      {src ? <img src={src} alt={t('inline.recipe_photo')} draggable={false}
         style={{ transform: 'translate(' + crop.x * 100 + '%,' + crop.y * 100 + '%) scale(' + crop.zoom + ')' }}
         onPointerDown={event => {
           drag.current = { x: event.clientX, y: event.clientY }
@@ -32,23 +34,23 @@ export default function RecipeEditorPhoto({ title, src, nl, onFile, onUrl, onCro
           drag.current = { x: event.clientX, y: event.clientY }
         }}
         onLostPointerCapture={() => { drag.current = null }} /> : <div>
-        <strong>{nl ? 'Receptfoto' : 'Recipe photo'}</strong><small>4:3</small>
+        <strong>{t('inline.recipe_photo')}</strong><small>4:3</small>
       </div>}
     </div>
-    {src && <label className="recipe-editor__zoom">{nl ? 'Zoomen' : 'Zoom'}
+    {src && <label className="recipe-editor__zoom">{t('inline.zoom')}
       <input type="range" min="1" max="3" step=".05" value={crop.zoom} onChange={event => move({ ...crop, zoom: Number(event.target.value) })} />
     </label>}
     <div className="recipe-editor__photo-actions">
       <button type="button" className="recipe-editor__close" onClick={() => {
         if (!title.trim()) { document.getElementById('new-recipe-name')?.focus(); return }
         window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(title.trim()), '_blank', 'noopener,noreferrer')
-      }}>{nl ? 'Zoek foto ↗' : 'Search photo ↗'}</button>
+      }}>{t('inline.search_photo')}</button>
       <button type="button" className="recipe-editor__close" onClick={() => { setFile(null); setUrl(''); dialog.current.showModal() }}>
-        {nl ? 'Foto toevoegen' : 'Add photo'}
+        {t('inline.add_photo')}
       </button>
     </div>
     <dialog ref={dialog} className="recipe-editor__dialog">
-      <h2>{nl ? 'Foto toevoegen' : 'Add photo'}</h2>
+      <h2>{t('inline.add_photo')}</h2>
       <form onSubmit={event => {
         event.preventDefault()
         if (!file && !/^https?:\/\//i.test(url.trim())) return
@@ -57,11 +59,11 @@ export default function RecipeEditorPhoto({ title, src, nl, onFile, onUrl, onCro
         else onUrl(url.trim())
         dialog.current.close()
       }}>
-        <label>{nl ? 'Kies een foto' : 'Choose a photo'}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={event => setFile(event.target.files[0] || null)} /></label>
-        <label>{nl ? 'Fotolink' : 'Photo link'}<input type="url" value={url} onChange={event => setUrl(event.target.value)} placeholder="https://…" /></label>
+        <label>{t('inline.choose_a_photo')}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={event => setFile(event.target.files[0] || null)} /></label>
+        <label>{t('inline.photo_link')}<input type="url" value={url} onChange={event => setUrl(event.target.value)} placeholder="https://…" /></label>
         <div className="recipe-editor__switch">
-          <button type="button" onClick={() => dialog.current.close()}>{nl ? 'Annuleren' : 'Cancel'}</button>
-          <button type="submit">{nl ? 'Gebruik foto' : 'Use photo'}</button>
+          <button type="button" onClick={() => dialog.current.close()}>{t('inline.cancel')}</button>
+          <button type="submit">{t('inline.use_photo')}</button>
         </div>
       </form>
     </dialog>

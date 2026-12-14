@@ -140,7 +140,7 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
         })
     )
     if (rows.length === 0) {
-      setShoppingMessage(lang === 'nl' ? 'Er zijn geen onafgevinkte ingrediënten.' : 'There are no unchecked ingredients to add.')
+      setShoppingMessage(t('inline.there_are_no_unchecked_ingredients'))
       return
     }
 
