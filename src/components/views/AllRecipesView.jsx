@@ -5,6 +5,8 @@ import ModalSheet from '../ModalSheet'
 import { Fragment, useState, useMemo } from 'react'
 import LoadingGyoza from '../LoadingGyoza'
 import EmptyState from '../EmptyState'
+import { ingredientSummary } from '../../lib/flipText'
+import '../../fun/flip.css'
 import SwipeActions from '../SwipeActions'
 import QuickActionsSheet from '../QuickActionsSheet'
 import UndoToast from '../UndoToast'
@@ -480,6 +482,7 @@ function FilterGroup({ label, options, active, onSelect }) {
 
 export function RecipeCard({ recipe: r, onClick, highlightIngredient, compactMode = false, cookStat, mergeMode = false, mergeSelected = false }) {
   const { t } = useT()
+  const [flipped, setFlipped] = useState(false)
   const cookCount = cookStat?.count || 0
   // How long ago beats how many times when you're deciding what to cook —
   // "3 weeks ago" tells you something "7x" does not.
@@ -517,12 +520,14 @@ export function RecipeCard({ recipe: r, onClick, highlightIngredient, compactMod
     )
   }
 
+  const summary = ingredientSummary(ingredientGroups)
   return (
-    <div {...pressable(onClick)} className="mr-card mr-in" style={{
+    <div className="mr-flip-wrap">
+    <div {...pressable(onClick)} className={'mr-card mr-in mr-flip' + (flipped ? ' is-flipped' : '')} style={{
       background: 'var(--card)', borderRadius: 10, padding: '14px 16px', cursor: 'pointer',
       border: `1px solid ${mergeSelected ? 'var(--tomato)' : 'var(--line)'}`,
-      display: 'flex', gap: 12, alignItems: 'center',
     }}>
+      <div className="mr-flip__face mr-flip__front" inert={flipped} style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
       {mergeMode && <MergeCheckbox selected={mergeSelected} />}
       {r.photo_url ? (
         <img src={r.photo_url} alt="" style={{ width: 48, height: 48, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }} />
@@ -572,6 +577,18 @@ export function RecipeCard({ recipe: r, onClick, highlightIngredient, compactMod
           </div>
         )}
       </div>
+      </div>
+      <div className="mr-flip__face mr-flip__back" inert={!flipped} aria-hidden={!flipped}>
+        <div className="mr-flip__label">{t('fun.flip.ingredients')}</div>
+        <div className="mr-flip__text">{summary || t('fun.flip.none')}</div>
+      </div>
+    </div>
+    {!mergeMode && (
+      <button type="button" className="mr-flip__btn" aria-pressed={flipped} aria-label={flipped ? t('fun.flip.hide')(r.title) : t('fun.flip.show')(r.title)}
+        onClick={() => { haptic('tick'); setFlipped(value => !value) }}>
+        <span aria-hidden="true">↻</span>
+      </button>
+    )}
     </div>
   )
 }

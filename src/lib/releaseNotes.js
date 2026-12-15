@@ -15,7 +15,7 @@ export const RELEASE_NOTES = [
       streak: { en: 'Cooking streak: Stats shows a flame with how many weeks in a row you have cooked, plus the last eight weeks as dots. It uses the cooks you already log; nothing new is stored.', nl: 'Kookreeks: Statistieken toont een vlammetje met hoeveel weken achter elkaar je hebt gekookt, plus de afgelopen acht weken als stippen. Het gebruikt de kookbeurten die je al noteert; er wordt niets nieuws opgeslagen.' },
       swipe: { en: 'Recipe cards: swipe right to favourite, left for collections, or use the ⋯ button on the card. Every change has an Undo.', nl: 'Receptkaarten: veeg naar rechts voor favoriet, naar links voor collecties, of gebruik de ⋯-knop op de kaart. Elke wijziging heeft Ongedaan maken.' },
       shopping: { en: 'Shopping list: a pop when you tick an item, Undo after removing items (or clearing the checked ones), and a Share list button that sends the unchecked items as text.', nl: 'Boodschappenlijst: een plopje als je iets afvinkt, Ongedaan maken na het verwijderen van items (of het wissen van afgevinkte) en een knop Lijst delen die de niet-afgevinkte items als tekst verstuurt.' },
-      flip: null,
+      flip: { en: 'Recipe cards flip: tap the ↻ button to see the ingredients on the back of a card. With Reduce Motion it fades instead of turning.', nl: 'Receptkaarten draaien om: tik op de ↻-knop om de ingrediënten op de achterkant te zien. Met Minder beweging vervaagt het in plaats van te draaien.' },
     },
   },
 ]

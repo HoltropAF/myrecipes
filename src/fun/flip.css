@@ -1,0 +1,19 @@
+/* Recipe card flip: photo and title on the front, ingredients on the back.
+   Full motion turns the card over; Reduce Motion and "off" swap the faces with a
+   fade (or instantly). The back sits on top of the front inside the card's own
+   box, so flipping never changes the card's height. */
+.mr-flip-wrap { position: relative; }
+.mr-flip { position: relative; overflow: hidden; perspective: 900px; }
+.mr-flip__face { backface-visibility: hidden; transition: transform 420ms var(--mr-ease), opacity var(--mr-dur) ease; }
+.mr-flip__back { position: absolute; inset: 0; padding: 12px 16px; display: flex; flex-direction: column; justify-content: center; gap: 4px; background: var(--card); transform: rotateY(180deg); }
+.mr-flip.is-flipped .mr-flip__front { transform: rotateY(-180deg); }
+.mr-flip.is-flipped .mr-flip__back { transform: none; }
+.mr-flip__label { font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--tomato-deep); }
+.mr-flip__text { font: 13px/1.4 var(--font-body); color: var(--charcoal); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; padding-right: 40px; }
+.mr-flip__btn { position: absolute; right: 2px; bottom: 2px; z-index: 2; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--charcoal-soft); font-size: 18px; cursor: pointer; }
+.mr-flip__btn:focus-visible { outline: 2px solid var(--tomato); }
+html:not([data-motion="full"]) .mr-flip__face { transform: none !important; backface-visibility: visible; }
+html:not([data-motion="full"]) .mr-flip__back { opacity: 0; visibility: hidden; }
+html:not([data-motion="full"]) .mr-flip.is-flipped .mr-flip__back { opacity: 1; visibility: visible; }
+html:not([data-motion="full"]) .mr-flip.is-flipped .mr-flip__front { opacity: 0; visibility: hidden; }
+html[data-motion="off"] .mr-flip__face { transition: none; }
