@@ -13,7 +13,7 @@ export const RELEASE_NOTES = [
       scaler: null,
       surprise: null,
       streak: null,
-      swipe: null,
+      swipe: { en: 'Recipe cards: swipe right to favourite, left for collections, or use the ⋯ button on the card. Every change has an Undo.', nl: 'Receptkaarten: veeg naar rechts voor favoriet, naar links voor collecties, of gebruik de ⋯-knop op de kaart. Elke wijziging heeft Ongedaan maken.' },
       shopping: null,
       flip: null,
     },
