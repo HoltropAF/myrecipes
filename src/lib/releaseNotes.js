@@ -14,7 +14,7 @@ export const RELEASE_NOTES = [
       surprise: { en: 'Surprise me: a dice button on the Recipes tab rolls a random recipe, optionally from one collection, category or tag, with a reroll. With Reduce Motion the pick just appears.', nl: 'Verras me: een dobbelsteenknop op het tabblad Recepten gooit een willekeurig recept, eventueel uit één collectie, categorie of tag, met opnieuw gooien. Met Minder beweging verschijnt de keuze gewoon.' },
       streak: { en: 'Cooking streak: Stats shows a flame with how many weeks in a row you have cooked, plus the last eight weeks as dots. It uses the cooks you already log; nothing new is stored.', nl: 'Kookreeks: Statistieken toont een vlammetje met hoeveel weken achter elkaar je hebt gekookt, plus de afgelopen acht weken als stippen. Het gebruikt de kookbeurten die je al noteert; er wordt niets nieuws opgeslagen.' },
       swipe: { en: 'Recipe cards: swipe right to favourite, left for collections, or use the ⋯ button on the card. Every change has an Undo.', nl: 'Receptkaarten: veeg naar rechts voor favoriet, naar links voor collecties, of gebruik de ⋯-knop op de kaart. Elke wijziging heeft Ongedaan maken.' },
-      shopping: null,
+      shopping: { en: 'Shopping list: a pop when you tick an item, Undo after removing items (or clearing the checked ones), and a Share list button that sends the unchecked items as text.', nl: 'Boodschappenlijst: een plopje als je iets afvinkt, Ongedaan maken na het verwijderen van items (of het wissen van afgevinkte) en een knop Lijst delen die de niet-afgevinkte items als tekst verstuurt.' },
       flip: null,
     },
   },
