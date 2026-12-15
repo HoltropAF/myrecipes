@@ -46,7 +46,7 @@ const isRecipe = node => {
 }
 
 /** The first Recipe object anywhere in the JSON-LD (arrays, @graph, mainEntity). */
-export function findRecipeData(html) {
+function findRecipeData(html) {
   const queue = jsonLdBlocks(html)
   while (queue.length) {
     const node = queue.shift()
@@ -80,7 +80,7 @@ function servingsFrom(yieldValue) {
  * ImageObject ({ url }), or a list of either. Relative links are resolved
  * against the page. Returns null for anything that isn't http(s).
  */
-export function imageUrl(value, base) {
+function imageUrl(value, base) {
   const pick = v => {
     if (!v) return null
     if (typeof v === 'string') return v

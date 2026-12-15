@@ -482,7 +482,7 @@ function FilterGroup({ label, options, active, onSelect }) {
   )
 }
 
-export function RecipeCard({ recipe: r, onClick, highlightIngredient, compactMode = false, cookStat, mergeMode = false, mergeSelected = false }) {
+function RecipeCard({ recipe: r, onClick, highlightIngredient, compactMode = false, cookStat, mergeMode = false, mergeSelected = false }) {
   const { t } = useT()
   const [flipped, setFlipped] = useState(false)
   const cookCount = cookStat?.count || 0
@@ -964,34 +964,6 @@ function CollectionsBar({ collections, collectionRecipeMap, activeId, onSelect, 
           />
         </div>
       )}
-    </div>
-  )
-}
-
-const GRID_PLACEHOLDER_COLORS = ['#fde8d8','#e8f3e0','#e0eaf8','#f8e8f0','#f8f3e0','#e8f0f8','#f0e8f8']
-
-export function GridCard({ recipe: r, onClick, cookStat }) {
-  const cookCount = cookStat?.count || 0
-  const placeholderColor = GRID_PLACEHOLDER_COLORS[r.title.charCodeAt(0) % GRID_PLACEHOLDER_COLORS.length]
-  return (
-    <div {...pressable(onClick)} style={{ cursor: 'pointer', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--line)', background: 'var(--card)' }}>
-      {r.photo_url ? (
-        <img src={r.photo_url} alt="" style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', display: 'block' }} />
-      ) : (
-        <div style={{
-          width: '100%', aspectRatio: '1', background: placeholderColor,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32,
-        }}>{CATEGORY_ICONS[r.category] || '🍽'}</div>
-      )}
-      <div style={{ padding: '7px 9px 9px' }}>
-        <div style={{
-          fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 12, color: 'var(--charcoal)',
-          overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', lineHeight: 1.3,
-        }}>{r.title}</div>
-        {cookCount > 0 && (
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--tomato-deep)', marginTop: 3, fontWeight: 600 }}>×{cookCount}</div>
-        )}
-      </div>
     </div>
   )
 }

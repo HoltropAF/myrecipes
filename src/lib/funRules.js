@@ -12,7 +12,7 @@ export const FUN_DEFAULTS = Object.freeze({
   reduceMotion: false,
 })
 
-export const FUN_KEYS = Object.freeze(Object.keys(FUN_DEFAULTS))
+const FUN_KEYS = Object.freeze(Object.keys(FUN_DEFAULTS))
 
 /** Keep only known boolean keys; anything missing or odd falls back to the default. */
 export function normalizeFunPrefs(raw) {
@@ -24,7 +24,7 @@ export function normalizeFunPrefs(raw) {
   return result
 }
 
-export function isReduced(prefs, systemReduced) {
+function isReduced(prefs, systemReduced) {
   return Boolean(systemReduced || prefs?.reduceMotion)
 }
 

@@ -21,7 +21,7 @@ function isSuggestable(recipe) {
 }
 
 /** Recipes whose significant ingredients cover every term the user typed. */
-export function filterByIngredients(recipes, haveList) {
+function filterByIngredients(recipes, haveList) {
   if (!haveList || haveList.length === 0) return recipes
   return recipes.filter(recipe => {
     const needed = significantIngredients(recipe).map(i => i.key)

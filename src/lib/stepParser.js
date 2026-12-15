@@ -6,7 +6,7 @@ const nextId = () => `step_${Date.now()}_${idCounter++}`
 
 const LEADING_NUMBER = /^\s*(\d+)[.)]\s*/
 
-export function parseStepLine(line) {
+function parseStepLine(line) {
   const trimmed = line.trim()
   if (!trimmed) return null
   const content = trimmed.replace(LEADING_NUMBER, '')

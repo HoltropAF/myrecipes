@@ -9,13 +9,13 @@ export const SORT_KEYS = [
   'recent', 'oldest', 'name', 'name-desc', 'category',
   'last-cooked', 'not-cooked', 'most-cooked', 'best-rated', 'favourites', 'time',
 ]
-export const DEFAULT_SORT = 'recent'
+const DEFAULT_SORT = 'recent'
 
 const SORT_STORAGE_KEY = 'mr_recipe_sort_v1'
 const LINKED_FIRST_STORAGE_KEY = 'mr_recipes_linked_first_v1'
 const GROUPED_STORAGE_KEY = 'mr_recipes_grouped_v1'
 
-export function isSortKey(value) {
+function isSortKey(value) {
   return SORT_KEYS.includes(value)
 }
 

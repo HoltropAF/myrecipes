@@ -11,8 +11,8 @@ export function unlockSecretTheme() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('mr-secret-unlocked'))
 }
 
-export const VERSION_TAPS_NEEDED = 7
-export const VERSION_TAP_WINDOW_MS = 4000
+const VERSION_TAPS_NEEDED = 7
+const VERSION_TAP_WINDOW_MS = 4000
 
 /** Counts taps inside a rolling window; returns true on the tap that completes it. */
 export function createTapCounter(needed = VERSION_TAPS_NEEDED, windowMs = VERSION_TAP_WINDOW_MS) {

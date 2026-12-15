@@ -12,7 +12,7 @@ const fields = {
 // Photos are links to where the picture already lives (usually the recipe's own
 // website); only plain http(s) links are accepted.
 const isPhotoLink = value => /^https?:\/\/\S+$/i.test(value)
-export const titleKey = title => title.trim().toLocaleLowerCase().replace(/\s+/g, ' ')
+const titleKey = title => title.trim().toLocaleLowerCase().replace(/\s+/g, ' ')
 
 // Deliberately strict: an unrecognised line is reported, never silently discarded.
 export function parseRecipeTemplate(text) {

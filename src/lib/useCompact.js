@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react'
 //
 // This check was copy-pasted verbatim in BottomNav, RecipeDetail and
 // SettingsView; adding a fourth compact-aware component meant a fourth copy.
-export const COMPACT_BREAKPOINT = 360
+const COMPACT_BREAKPOINT = 360
 
 export function useCompact(breakpoint = COMPACT_BREAKPOINT) {
   const [compact, setCompact] = useState(

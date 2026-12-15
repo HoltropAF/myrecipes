@@ -39,7 +39,7 @@ export function setFunPrefs(change) {
   publish()
 }
 
-export function applyMotionAttribute() {
+function applyMotionAttribute() {
   if (typeof document === 'undefined') return
   document.documentElement.setAttribute('data-motion', getMotionMode())
 }

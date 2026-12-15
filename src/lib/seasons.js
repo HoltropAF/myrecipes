@@ -50,7 +50,7 @@ const SEASON_TESTS = {
   sinterklaas: date => date.getMonth() === 11 && date.getDate() === 5,
 }
 
-export const SEASON_NAMES = Object.freeze(Object.keys(SEASON_TESTS))
+const SEASON_NAMES = Object.freeze(Object.keys(SEASON_TESTS))
 
 /** True when `date` (local time) falls inside the named season's window. */
 export function isInSeason(name, date = new Date()) {

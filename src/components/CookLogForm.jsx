@@ -10,7 +10,7 @@ import { labelTextStyle, inputStyleCompact as inputStyle } from '../lib/formStyl
 
 
 
-export function ThumbButton({ active, onClick, children }) {
+function ThumbButton({ active, onClick, children }) {
   return (
     <button
       onClick={onClick}

@@ -1,8 +1,8 @@
 // Decides what a horizontal swipe on a recipe card means. Pure, so the
 // thresholds can be tested without a touch screen.
 
-export const SWIPE_COMMIT_PX = 80
-export const SWIPE_AXIS_RATIO = 1.5 // must be clearly more sideways than vertical
+const SWIPE_COMMIT_PX = 80
+const SWIPE_AXIS_RATIO = 1.5 // must be clearly more sideways than vertical
 
 /** @returns {'favourite'|'collection'|null} right swipe favourites, left swipe opens collections */
 export function swipeIntent(dx, dy) {
