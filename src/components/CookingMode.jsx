@@ -1,7 +1,12 @@
 // Full-screen, step-by-step cooking mode with timers, temperature conversion
 // and a wake lock so the screen stays on.
 
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useEffect } from 'react'
+import ModalSheet from './ModalSheet'
+import { useBackLayer } from '../lib/useBackLayer'
+import { readPosition, writePosition } from '../lib/cookingPosition'
+import { formatIngredientRow } from '../lib/ingredientParser'
+import '../fun/cooking.css'
 import { convertStepTemperatures } from '../lib/unitConverter'
 import { useT } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
@@ -10,7 +15,11 @@ import { detectDurationSeconds, formatDuration } from '../lib/durationParser'
 import { useTimers, remainingOf, ringAlarm } from '../lib/useTimers'
 import { useWakeLock } from '../lib/useWakeLock'
 
-export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogged, initialIndex = 0, onProgress }) {
+const POSITION_KEY = 'mr_cook_pos_v1'
+function loadPositions() { try { return JSON.parse(localStorage.getItem(POSITION_KEY)) || {} } catch { return {} } }
+function savePosition(recipeId, index) { try { localStorage.setItem(POSITION_KEY, JSON.stringify(writePosition(loadPositions(), recipeId, index))) } catch { /* storage disabled */ } }
+
+export default function CookingMode({ recipe, steps, ingredients = [], unitSystem, onClose, onLogged, initialIndex = 0, onProgress }) {
   const { t } = useT()
 
   const flatSteps = useMemo(() => {
@@ -23,8 +32,15 @@ export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogg
     return out
   }, [steps])
 
-  const [index, setIndex] = useState(() => Math.max(0, Math.min(initialIndex, flatSteps.length - 1)))
-  function goTo(index) { setIndex(index); onProgress?.(index) }
+  // Where you were: the position kept by the recipe screen, else the one saved on
+  // this device (so leaving cooking mode or reloading does not lose your place).
+  const [index, setIndex] = useState(() => {
+    const start = initialIndex > 0 ? initialIndex : readPosition(loadPositions(), recipe.id, flatSteps.length)
+    return Math.max(0, Math.min(start, flatSteps.length - 1))
+  })
+  function goTo(index) { setIndex(index); onProgress?.(index); savePosition(recipe.id, index) }
+  const [showIngredients, setShowIngredients] = useState(false)
+  useBackLayer(showIngredients, () => setShowIngredients(false), 'cooking-ingredients')
 
   // End-screen state
   const [showEndScreen, setShowEndScreen] = useState(false)
@@ -66,6 +82,31 @@ export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogg
   const goNext = () => goTo(Math.min(index + 1, flatSteps.length - 1))
   const goBack = () => goTo(Math.max(index - 1, 0))
 
+  // Arrow keys change step; Escape closes the ingredient list, else leaves.
+  useEffect(() => {
+    const onKey = event => {
+      if (event.target && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return
+      if (event.key === 'ArrowRight') goTo(Math.min(index + 1, flatSteps.length - 1))
+      else if (event.key === 'ArrowLeft') goTo(Math.max(index - 1, 0))
+      else if (event.key === 'Escape' && !showIngredients) onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, flatSteps.length, showIngredients])
+
+  // A horizontal swipe on the step changes it; vertical scrolling is untouched.
+  const [swipeStart, setSwipeStart] = useState(null)
+  const onSwipeStart = event => setSwipeStart({ x: event.touches[0].clientX, y: event.touches[0].clientY })
+  const onSwipeEnd = event => {
+    if (!swipeStart) return
+    const dx = event.changedTouches[0].clientX - swipeStart.x
+    const dy = event.changedTouches[0].clientY - swipeStart.y
+    setSwipeStart(null)
+    if (Math.abs(dx) < 70 || Math.abs(dy) > 50) return
+    if (dx < 0) goNext(); else goBack()
+  }
+
   const getUserId = async () => {
     const { data: { user } } = await supabase.auth.getUser()
     return user?.id || null
@@ -91,6 +132,7 @@ export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogg
       setError(t('cookLog.saveError'))
       return
     }
+    savePosition(recipe.id, 0)
     onLogged?.()
     onClose()
   }
@@ -193,7 +235,8 @@ export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogg
         <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--parchment)', fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: 14, cursor: 'pointer', opacity: 0.8 }}>
           {t('cookingMode.exit')}
         </button>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, opacity: 0.6 }}>
+        <button type="button" className="mr-cook-ingredients" onClick={() => setShowIngredients(true)}>{t('fun.cooking.ingredients')}</button>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, opacity: 0.6 }} aria-live="polite">
           {index + 1} / {flatSteps.length}
         </div>
       </div>
@@ -228,7 +271,7 @@ export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogg
       )}
 
       {/* Step content */}
-      <div className="cookbook-cooking-step">
+      <div className="cookbook-cooking-step mr-in" key={current.id || index} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
         {activeTimers.length > 0 && <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '.08em', textTransform: 'uppercase', opacity: .5, marginBottom: 10 }}>Next step</div>}
         {current.section && (
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--tomato-deep)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 14 }}>
@@ -297,11 +340,29 @@ export default function CookingMode({ recipe, steps, unitSystem, onClose, onLogg
         )}
       </div>
 
+      {showIngredients && (
+        <ModalSheet label={t('fun.cooking.ingredientsTitle')} onClose={() => setShowIngredients(false)} backdropStyle={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(42,36,32,0.6)', display: 'flex', alignItems: 'flex-end' }}>
+          <div className="mr-cook-sheet">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2>{t('fun.cooking.ingredientsTitle')}</h2>
+              <button type="button" onClick={() => setShowIngredients(false)} aria-label={t('fun.cooking.close')} style={{ background: 'none', border: 0, minWidth: 44, minHeight: 44, fontSize: 18, color: 'var(--charcoal-soft)', cursor: 'pointer' }}>✕</button>
+            </div>
+            {ingredients.length === 0 && <p>{t('fun.cooking.noIngredients')}</p>}
+            {ingredients.map((group, gi) => (
+              <div key={gi}>
+                {group.group && <h3>{group.group}</h3>}
+                <ul>{(group.items || []).map((item, ii) => <li key={item.id || ii}>{formatIngredientRow(item)}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </ModalSheet>
+      )}
+
       {/* Nav buttons */}
       <div className="cookbook-cooking-nav">
         <button onClick={goBack} disabled={isFirst} style={{ ...navBtnStyle, opacity: isFirst ? 0.3 : 1 }}>{t('cookingMode.back')}</button>
         {isLast ? (
-          <button onClick={() => setShowEndScreen(true)} style={{ ...primaryNavBtnStyle, flex: 2 }}>{t('cookingMode.done')}</button>
+          <button onClick={() => { savePosition(recipe.id, 0); setShowEndScreen(true) }} style={{ ...primaryNavBtnStyle, flex: 2 }}>{t('cookingMode.done')}</button>
         ) : (
           <button onClick={goNext} style={{ ...primaryNavBtnStyle, flex: 2 }}>{t('cookingMode.next')}</button>
         )}
