@@ -49,19 +49,19 @@ export default function InfoTab({ recipe, variants, activeVariant, onVariantChan
           <Fact value={logCount} label={logCount === 1 ? 'time logged' : 'times logged'} />
         </div>
         {(recipe.category || collectionNames.length > 0) && <dl className="recipe-detail__meta">
-          {collectionNames.length > 0 && <div><dt>{nl ? 'Collectie' : 'Collection'}</dt><dd>{collectionNames.join(', ')}</dd></div>}
-          {recipe.category && <div><dt>{nl ? 'Categorie' : 'Category'}</dt><dd>{recipe.category}</dd></div>}
+          {collectionNames.length > 0 && <div><dt>{t('inline.collection')}</dt><dd>{collectionNames.join(', ')}</dd></div>}
+          {recipe.category && <div><dt>{t('inline.category')}</dt><dd>{recipe.category}</dd></div>}
         </dl>}
         <details style={dietDetailsStyle}>
           <summary className="cookbook-disclosure">
-            <strong>{nl ? 'Dieet en allergenen' : 'Diet & allergens'}</strong>
-            <span style={dietSummaryTagsStyle}>{allergenNames.length ? allergenNames.join(' · ') : (nl ? 'Geen gedetecteerd' : 'None detected')}</span>
+            <strong>{t('inline.diet_allergens')}</strong>
+            <span style={dietSummaryTagsStyle}>{allergenNames.length ? allergenNames.join(' · ') : (t('inline.none_detected'))}</span>
           </summary>
-          {activeVariant !== 'main' && <p style={sheetCopyStyle}>{nl ? 'Deze informatie hoort bij het originele recept.' : 'These tags describe the original recipe.'}</p>}
-          <p style={sheetCopyStyle}><strong>{nl ? 'Gedetecteerd' : 'Detected'}</strong>{' '}{allergenNames.length ? allergenNames.join(', ') : (nl ? 'Geen allergenen gedetecteerd' : 'No allergens detected')}</p>
-          {diets.length > 0 && <p style={sheetCopyStyle}><strong>{nl ? 'Dieet' : 'Diet'}</strong>{' '}{diets.map(diet => t('diet.' + diet.key, diet.label)).join(', ')}</p>}
-          <p style={sheetCopyStyle}>{nl ? 'Tags worden automatisch bepaald. Controleer bij allergieën altijd de ingrediënten en etiketten.' : 'Tags are detected automatically. For allergies, always check ingredients and package labels.'}</p>
-          {halloumiSwap && <p style={sheetCopyStyle}><strong>{nl ? 'Makkelijke vervanging' : 'Easy swap'}</strong>{' '}{nl ? 'Vervang serrano door halloumi via Ingrediënten.' : 'Replace serrano with halloumi in Ingredients.'}</p>}
+          {activeVariant !== 'main' && <p style={sheetCopyStyle}>{t('inline.these_tags_describe_the_original')}</p>}
+          <p style={sheetCopyStyle}><strong>{t('inline.detected')}</strong>{' '}{allergenNames.length ? allergenNames.join(', ') : (t('inline.no_allergens_detected'))}</p>
+          {diets.length > 0 && <p style={sheetCopyStyle}><strong>{t('inline.diet')}</strong>{' '}{diets.map(diet => t('diet.' + diet.key, diet.label)).join(', ')}</p>}
+          <p style={sheetCopyStyle}>{t('inline.tags_are_detected_automatically_for')}</p>
+          {halloumiSwap && <p style={sheetCopyStyle}><strong>{t('inline.easy_swap')}</strong>{' '}{t('inline.replace_serrano_with_halloumi_in')}</p>}
         </details>
         {variants.length > 0 && <RecordButton onClick={() => setRecord('variants')} icon={<VariantCluster />}>
           {variants.length} {nl ? (variants.length === 1 ? 'variant' : 'varianten') : (variants.length === 1 ? 'variant' : 'variants')} ›
@@ -69,7 +69,7 @@ export default function InfoTab({ recipe, variants, activeVariant, onVariantChan
       </section>
 
       {record && (
-        <RecordSheet title={nl ? 'Receptvarianten' : 'Recipe variants'} onClose={() => setRecord(null)}>
+        <RecordSheet title={t('inline.recipe_variants')} onClose={() => setRecord(null)}>
               <p style={sheetCopyStyle}>Complete alternative versions with their own ingredients and steps.</p>
               <div style={{ display: 'grid', gap: 8 }}>
                 <VersionButton active={activeVariant === 'main'} onClick={() => { onVariantChange('main'); setRecord(null) }}>Original recipe</VersionButton>
