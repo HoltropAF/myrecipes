@@ -103,3 +103,50 @@ export function parseTimerInput(raw) {
   // A bare number in this field means minutes — that's what people type.
   return Number.isFinite(plain) && plain > 0 ? Math.round(plain * 60) : null
 }
+
+const UNIT_PATTERN = UNIT_WORDS
+const AMOUNT = String.raw`\d+(?:[.,]\d+)?(?:\s*[-–—]\s*\d+(?:[.,]\d+)?)?`
+// "25 min", "1 hour 10 min", "1 uur en 10 minuten", "20-25 min"
+const COMPOUND = new RegExp(
+  String.raw`(${AMOUNT})\s*(${UNIT_PATTERN})\b(?:\s*(?:,|and|en|&)?\s*(\d+(?:[.,]\d+)?)\s*(${UNIT_PATTERN})\b)?`,
+  'gi'
+)
+
+function upperBound(raw) {
+  const parts = raw.replace(',', '.').split(/[-–—]/).map(part => Number(part.trim())).filter(Number.isFinite)
+  return parts.length ? Math.max(...parts) : null
+}
+
+/**
+ * Every duration in `text`, in reading order, so each can become its own tappable
+ * timer. Returns [{ start, end, text, seconds }]. Ranges use the upper bound, as
+ * detectDurationSeconds does; "1 hour 10 min" is one duration of 4200 seconds.
+ */
+export function findDurations(text) {
+  if (typeof text !== 'string' || !text) return []
+  const found = []
+  for (const match of text.matchAll(COMPOUND)) {
+    const first = upperBound(match[1])
+    const unit = UNIT_SECONDS[match[2].toLowerCase()]
+    if (!first || !unit) continue
+    let seconds = first * unit
+    let matched = match[0]
+    const second = match[4] ? UNIT_SECONDS[match[4].toLowerCase()] : 0
+    if (match[3] && second && second < unit) {
+      seconds += Number(match[3].replace(',', '.')) * second
+    } else if (match[3]) {
+      // The trailing number belongs to something else ("1 min 2 hours" is not one duration).
+      matched = match[0].slice(0, match[0].lastIndexOf(match[3])).trimEnd().replace(/(?:,|and|en|&)$/i, '').trimEnd()
+    }
+    found.push({ start: match.index, end: match.index + matched.length, text: matched, seconds: Math.round(seconds) })
+  }
+  const overlaps = (a, b) => a.start < b.end && b.start < a.end
+  for (const regex of [new RegExp(WORDY.source, 'gi'), new RegExp(KWARTIER.source, 'gi')]) {
+    for (const match of text.matchAll(regex)) {
+      const seconds = regex.source.includes('kwartier') && !match[3] ? 15 * 60 : (WORD_QUANTITIES[match[1].toLowerCase()] ?? 1) * (match[2] ? 0.5 : 1) * UNIT_SECONDS[match[3]?.toLowerCase()]
+      const item = { start: match.index, end: match.index + match[0].length, text: match[0], seconds: Math.round(seconds) }
+      if (Number.isFinite(item.seconds) && item.seconds > 0 && !found.some(other => overlaps(other, item))) found.push(item)
+    }
+  }
+  return found.sort((a, b) => a.start - b.start)
+}

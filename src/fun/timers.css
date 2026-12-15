@@ -1,0 +1,13 @@
+/* Tappable durations inside a cooking step, and the finished-timer banner. */
+.mr-timer-chip {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; margin: 2px 1px;
+  border: 1px solid var(--tomato); border-radius: 99px; background: rgba(193, 67, 47, 0.16);
+  color: inherit; font: inherit; font-weight: 700; cursor: pointer; vertical-align: middle;
+}
+.mr-timer-chip[aria-pressed="true"] { background: var(--tomato); color: #fffdf9; }
+.mr-timer-banner {
+  position: sticky; top: 0; z-index: 5; margin: 6px 20px; padding: 10px 12px; border-radius: 12px;
+  background: var(--tomato); color: #fffdf9; display: flex; align-items: center; gap: 10px; font-family: var(--font-body); font-weight: 700;
+}
+.mr-timer-banner button { margin-left: auto; min-height: 44px; min-width: 44px; border: 1px solid rgba(255, 253, 249, 0.6); border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.mr-timer-note { font-family: var(--font-mono); font-size: 11px; line-height: 1.5; opacity: 0.6; margin-top: 8px; overflow-wrap: anywhere; }

@@ -2,9 +2,19 @@
 
 import { useState } from 'react'
 import { scaleAmount } from '../../lib/ingredientParser'
+import { isScalable, roundForUnit, formatFractional } from '../../lib/scaling'
 import { convertIngredient, formatConvertedAmount } from '../../lib/unitConverter'
 import { useT } from '../../lib/i18n'
 import { pressable } from '../../lib/pressable'
+
+// How an amount is written. Unscaled amounts keep the app's usual format; scaled
+// ones are rounded by unit and written with fractions (see lib/scaling.js).
+function amountText(item, baseServings, servings) {
+  const scaled = baseServings && servings && servings !== baseServings
+  const unit = item.unit ? ` ${item.unit}` : ''
+  if (scaled && isScalable(item.amount)) return formatFractional(roundForUnit(Number(item.amount), item.unit)) + unit
+  return `${formatConvertedAmount(item.amount)}${unit}`
+}
 
 export default function IngredientsTab({
   ingredients, baseServings, servings, unitSystem, onServingsChange,
@@ -29,6 +39,15 @@ export default function IngredientsTab({
             <span style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 17, minWidth: 24, textAlign: 'center' }}>{servings || baseServings}</span>
             <StepperBtn onClick={() => onServingsChange(s => (s || baseServings) + 1)}>+</StepperBtn>
           </div>
+          <input type="range" min="1" max={Math.max(12, baseServings * 3)} value={servings || baseServings}
+            aria-label={t('fun.scaler.slider')} onChange={event => onServingsChange(Number(event.target.value))}
+            style={{ flexBasis: '100%', accentColor: 'var(--tomato)', minHeight: 32 }} />
+          {servings && servings !== baseServings && (
+            <button type="button" onClick={() => onServingsChange(baseServings)}
+              style={{ flexBasis: '100%', background: 'none', border: 0, color: 'var(--tomato-deep)', fontFamily: 'var(--font-mono)', fontSize: 12, minHeight: 44, textAlign: 'left', cursor: 'pointer' }}>
+              ↺ {t('fun.scaler.reset')(baseServings)}
+            </button>
+          )}
         </div>
       )}
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: 5, marginLeft: 'auto', maxWidth: '100%' }}>
@@ -110,7 +129,7 @@ export default function IngredientsTab({
                   >
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: isChecked ? 'var(--charcoal-soft)' : 'var(--tomato-deep)', fontWeight: 600, minWidth: 50, flexShrink: 0, display: 'inline-block' }}>
                       {(displayItem.amount !== null || displayItem.unit)
-                        ? `${formatConvertedAmount(displayItem.amount)}${displayItem.unit ? ` ${displayItem.unit}` : ''}`
+                        ? <span key={amountText(displayItem, baseServings, servings)} className="mr-in" style={{ display: 'inline-block' }}>{amountText(displayItem, baseServings, servings)}</span>
                         : '\u00A0'}
                     </span>
                     <span>

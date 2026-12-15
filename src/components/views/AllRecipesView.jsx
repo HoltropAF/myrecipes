@@ -9,6 +9,7 @@ import SwipeActions from '../SwipeActions'
 import QuickActionsSheet from '../QuickActionsSheet'
 import UndoToast from '../UndoToast'
 import { haptic } from '../../lib/haptics'
+import SurpriseSheet, { SurpriseButton } from '../SurpriseMe'
 import { CATEGORY_ICONS } from '../../lib/categories'
 import { MEAL_TYPES, ALLERGEN_LABELS, DIET_TAGS } from '../../lib/recipeTags'
 import { useT } from '../../lib/i18n'
@@ -78,12 +79,14 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
     const member = !(collectionRecipeMap[col.id] || new Set()).has(recipe.id)
     if (await applyCollection(recipe, col, member)) tell(t(member ? 'fun.swipe.colAdded' : 'fun.swipe.colRemoved')(recipe.title, col.name), () => applyCollection(recipe, col, !member))
   }
+  const [showSurprise, setShowSurprise] = useState(false)
   const [targetGroupId, setTargetGroupId] = useState(null)
   const [mergeSelectedIds, setMergeSelectedIds] = useState(new Set())
   const [showMergeSheet, setShowMergeSheet] = useState(false)
   const [openGroupId, setOpenGroupId] = useState(null)
   useBackLayer(showFilters, () => setShowFilters(false), 'recipe-filters')
   useBackLayer(showMergeSheet, () => setShowMergeSheet(false), 'merge-recipes')
+  useBackLayer(showSurprise, () => setShowSurprise(false), 'surprise-me')
   useBackLayer(!!openGroupId, () => setOpenGroupId(null), 'group-members')
 
   const toggleMergeMode = () => {
@@ -229,7 +232,10 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
           style={{ ...toolbarButtonStyle, opacity: mergeMode ? 0.5 : 1, background: groupedView ? 'var(--tomato)' : 'var(--card)', color: groupedView ? '#fffdf9' : 'var(--charcoal-soft)' }}>
           <GroupViewIcon grouped={groupedView} />
         </button>
+        <SurpriseButton onClick={() => setShowSurprise(true)} disabled={mergeMode || recipes.length === 0} />
       </div>
+      {showSurprise && <SurpriseSheet recipes={recipes} collections={collections} collectionRecipeMap={collectionRecipeMap}
+        onSelect={recipe => { setShowSurprise(false); onSelect(recipe) }} onClose={() => setShowSurprise(false)} />}
       {mergeMode && (
         <div style={{
           fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--charcoal-soft)', lineHeight: 1.5,
