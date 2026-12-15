@@ -294,8 +294,8 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
               }}
             >{t(`shopping.grouping.${mode}`)}</button>
           ))}
-          <label title={nl ? 'Aangevinkte items na 3 seconden automatisch verbergen' : 'Automatically hide checked items after 3 seconds'} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 44, padding: '5px 6px', marginLeft: 'auto', border: '1px solid var(--line)', borderRadius: 99, background: 'var(--card)', fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--charcoal-soft)', whiteSpace: 'nowrap', cursor: 'pointer' }}>
-            <input type="checkbox" checked={autoHide} aria-label={nl ? 'Aangevinkte items na 3 seconden automatisch verbergen' : 'Automatically hide checked items after 3 seconds'} onChange={e => {
+          <label title={t('inline.automatically_hide_checked_items_after')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 44, padding: '5px 6px', marginLeft: 'auto', border: '1px solid var(--line)', borderRadius: 99, background: 'var(--card)', fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--charcoal-soft)', whiteSpace: 'nowrap', cursor: 'pointer' }}>
+            <input type="checkbox" checked={autoHide} aria-label={t('inline.automatically_hide_checked_items_after')} onChange={e => {
               const enabled = e.target.checked
               setAutoHide(enabled); setHideChecked(enabled)
               if (enabled) checkGrace.begin(items.filter(item => item.checked).map(item => item.id))
@@ -324,7 +324,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
               ? `${checkedCount} aangevinkte item${checkedCount === 1 ? '' : 's'} ${hideChecked ? 'tonen' : 'verbergen'}`
               : `${hideChecked ? 'Show' : 'Hide'} ${checkedCount} checked item${checkedCount === 1 ? '' : 's'}`}
           </button>}
-          {hideChecked && visibleSections.length === 0 && <div role="status"><Empty>{nl ? 'Alles is aangevinkt. Toon de items om ze terug te zetten.' : 'Everything is checked. Show the items to bring them back.'}</Empty></div>}
+          {hideChecked && visibleSections.length === 0 && <div role="status"><Empty>{t('inline.everything_is_checked_show_the')}</Empty></div>}
           {visibleSections.map(section => (
             <section key={section.key} className="cookbook-shopping-section" style={{ marginBottom: 14 }}>
               {section.label && (
@@ -398,7 +398,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
 
           {checkedCount > 0 && (
             <button type="button" disabled={saving} onClick={clearChecked} style={{ ...checkedActionStyle, color: 'var(--tomato-deep)' }}>
-              {nl ? 'Alle aangevinkte items verwijderen' : 'Remove all checked items'}
+              {t('inline.remove_all_checked_items')}
             </button>
           )}
         </>
