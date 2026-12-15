@@ -14,7 +14,7 @@ import template from '../../docs/recipe-template.txt?raw'
 import TemplateImportCard from './TemplateImportCard'
 
 export default function RecipeImportScreen({ recipes, onImported, onReview, onClose }) {
-  const { lang } = useT()
+  const { t, lang } = useT()
   const nl = lang === 'nl'
   const [source, setSource] = useState('')
   const [fetching, setFetching] = useState(false)
@@ -26,9 +26,9 @@ export default function RecipeImportScreen({ recipes, onImported, onReview, onCl
   const resetFor = value => { setSource(value); setPrompt(''); setStatus(''); setFetchNote(null) }
 
   const fetchMessages = {
-    'bad-url': nl ? 'Dat lijkt geen geldige websitelink.' : 'That doesn’t look like a valid web link.',
-    'no-recipe': nl ? 'Op die pagina staat geen receptinformatie die de app kan lezen. Gebruik hieronder je AI-chatbot.' : 'That page has no recipe information the app can read. Use your AI chatbot below instead.',
-    unreachable: nl ? 'De website kon niet worden gelezen (geblokkeerd, achter een login of te traag). Gebruik hieronder je AI-chatbot.' : 'The website couldn’t be read (blocked, behind a login, or too slow). Use your AI chatbot below instead.',
+    'bad-url': t('inline.that_doesn_t_look_like'),
+    'no-recipe': t('inline.that_page_has_no_recipe'),
+    unreachable: t('inline.the_website_couldn_t_be'),
   }
 
   const fromWebsite = async () => {
@@ -52,44 +52,40 @@ export default function RecipeImportScreen({ recipes, onImported, onReview, onCl
       setPrompt(text)
       try {
         await navigator.clipboard.writeText(text)
-        setStatus(nl ? 'Prompt gekopieerd.' : 'Prompt copied.')
+        setStatus(t('inline.prompt_copied'))
       } catch { setStatus('') }
     } catch (error) { setStatus(error.message) }
   }
 
   return <main style={{ maxWidth: 720, margin: '0 auto', padding: '16px 16px 60px', boxSizing: 'border-box' }}>
-    <button type="button" onClick={onClose} style={linkBtnStyle}>‹ {nl ? 'Terug' : 'Back'}</button>
-    <h1 style={titleStyle}>{nl ? 'Recept importeren' : 'Import recipe'}</h1>
-    <p style={introStyle}>{nl ? 'Geen zin om over te typen? Plak een link en laat de app het werk doen. Je ziet altijd eerst een voorbeeld voordat er iets wordt opgeslagen.' : 'Don’t feel like typing? Paste a link and let the app do the work. You always see a preview before anything is saved.'}</p>
+    <button type="button" onClick={onClose} style={linkBtnStyle}>‹ {t('inline.back')}</button>
+    <h1 style={titleStyle}>{t('inline.import_recipe')}</h1>
+    <p style={introStyle}>{t('inline.don_t_feel_like_typing')}</p>
 
-    <label style={labelStyle}>{nl ? 'Link naar het recept' : 'Link to the recipe'}
+    <label style={labelStyle}>{t('inline.link_to_the_recipe')}
       <input type="url" value={source} onChange={e => resetFor(e.target.value)} placeholder="https://…" style={inputStyle} />
     </label>
 
     <section style={cardStyle}>
-      <h2 style={h2Style}>{nl ? '1. Van een receptenwebsite' : '1. From a recipe website'}</h2>
-      <p style={hintStyle}>{nl
-        ? 'Werkt met de meeste receptensites en foodblogs: zij zetten het recept ook in een standaardformaat in de pagina. Werkt niet met Instagram, TikTok, YouTube of Pinterest, met pagina’s achter een login of betaalmuur, en met sites die automatische bezoeken blokkeren. Hoeveelheden en eenheden worden overgenomen zoals ze er staan, dus kijk het even na.'
-        : 'Works with most recipe websites and food blogs: they also put the recipe in the page in a standard format. It doesn’t work with Instagram, TikTok, YouTube or Pinterest, pages behind a login or paywall, or sites that block automatic visits. Amounts and units are copied as written, so give it a quick check.'}</p>
+      <h2 style={h2Style}>{t('inline._1_from_a_recipe_website')}</h2>
+      <p style={hintStyle}>{t('inline.works_with_most_recipe_websites')}</p>
       <button type="button" onClick={fromWebsite} disabled={!source.trim() || fetching} style={primaryBtnStyle(!source.trim() || fetching)}>
-        {fetching ? (nl ? 'Recept ophalen…' : 'Getting recipe…') : (nl ? 'Recept ophalen' : 'Get recipe')}
+        {fetching ? (t('inline.getting_recipe')) : (t('inline.get_recipe'))}
       </button>
       {fetchNote && <p role="status" style={{ ...noteStyle, color: fetchNote.ok ? 'var(--charcoal)' : 'var(--tomato-deep)', background: fetchNote.ok ? 'var(--sage-light)' : 'var(--parchment-dim)' }}>{fetchNote.text}</p>}
     </section>
 
     <section style={cardStyle}>
-      <h2 style={h2Style}>{nl ? '2. Van een video, Instagram of iets anders' : '2. From a video, Instagram or anything else'}</h2>
-      <p style={hintStyle}>{nl
-        ? 'Laat je eigen AI-chatbot het recept lezen. Maak de prompt, open hem in ChatGPT of Claude (of plak hem in een andere chatbot) en plak het antwoord in het vak hieronder.'
-        : 'Let your own AI chatbot read the recipe. Create the prompt, open it in ChatGPT or Claude (or paste it into any other chatbot), then paste its answer into the box below.'}</p>
-      <button type="button" onClick={preparePrompt} disabled={!source.trim()} style={secondaryBtnStyle}>{nl ? 'Prompt maken' : 'Create prompt'}</button>
+      <h2 style={h2Style}>{t('inline._2_from_a_video_instagram')}</h2>
+      <p style={hintStyle}>{t('inline.let_your_own_ai_chatbot')}</p>
+      <button type="button" onClick={preparePrompt} disabled={!source.trim()} style={secondaryBtnStyle}>{t('inline.create_prompt')}</button>
       {prompt && <>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
-          <a href={`https://chatgpt.com/?q=${encodeURIComponent(prompt)}`} target="_blank" rel="noopener noreferrer" style={secondaryBtnStyle}>{nl ? 'Openen in ChatGPT ↗' : 'Open in ChatGPT ↗'}</a>
-          <a href={`https://claude.ai/new?q=${encodeURIComponent(prompt)}`} target="_blank" rel="noopener noreferrer" style={secondaryBtnStyle}>{nl ? 'Openen in Claude ↗' : 'Open in Claude ↗'}</a>
+          <a href={`https://chatgpt.com/?q=${encodeURIComponent(prompt)}`} target="_blank" rel="noopener noreferrer" style={secondaryBtnStyle}>{t('inline.open_in_chatgpt')}</a>
+          <a href={`https://claude.ai/new?q=${encodeURIComponent(prompt)}`} target="_blank" rel="noopener noreferrer" style={secondaryBtnStyle}>{t('inline.open_in_claude')}</a>
         </div>
-        <p role="status" style={hintStyle}>{status ? `${status} ` : ''}{nl ? 'Staat de prompt er niet al in? Plak hem dan zelf.' : 'If the prompt isn’t already filled in there, paste it yourself.'}</p>
-        <details><summary style={summaryStyle}>{nl ? 'Prompt bekijken' : 'Show prompt'}</summary>
+        <p role="status" style={hintStyle}>{status ? `${status} ` : ''}{t('inline.if_the_prompt_isn_t')}</p>
+        <details><summary style={summaryStyle}>{t('inline.show_prompt')}</summary>
           <textarea readOnly value={prompt} rows={7} style={{ ...inputStyle, marginTop: 6 }} />
         </details>
       </>}
