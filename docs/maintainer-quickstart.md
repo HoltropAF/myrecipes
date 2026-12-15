@@ -22,4 +22,10 @@ The version 3 file contains recipes, groups, cooking history, list items, meal-p
 
 ## Releasing
 
-Work on a branch and open a pull request; CI runs lint, tests and build. Vercel's free plan rate-limits deployments, so collect changes into larger releases and merge at most about once a day. Each release gets one entry at the top of `changelog.md`, a matching line in `src/lib/releaseNotes.js` (shown under Settings → What's new) and a version bump in `package.json` and `package-lock.json`.
+Work flows feature branch → `dev` → `main`:
+
+1. Branch from `dev`, make the change, open a pull request **into `dev`**. CI (lint, tests, build) runs on every pull request and every push, whatever branch it targets.
+2. A release is one pull request `dev` → `main`, merged with a **merge commit** (not squash), so the individual commits stay in `main`'s history. Each release gets a version bump in `package.json` and `package-lock.json`, one entry at the top of `changelog.md` and a matching line in `src/lib/releaseNotes.js` (shown under Settings → What's new).
+3. After the release merges, bring `dev` back level with `main` (fast-forward).
+
+Vercel only builds `main`: `vercel.json` has an `ignoreCommand` that exits 0 (skip) for every branch other than `main`, so branches and pull requests do not use up the free plan's deployment limit. Collect changes into larger releases and merge to `main` at most about once a day.
