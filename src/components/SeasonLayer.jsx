@@ -5,12 +5,11 @@
 
 import { useEffect, useState } from 'react'
 import SnowLayer from './SnowLayer'
-import { useActiveSeasons } from '../lib/seasonState'
+import { useActiveSeasons, isPreviewing } from '../lib/seasonState'
 import { burstConfetti } from '../lib/confetti'
 import { announce, unlockSecretTheme } from '../lib/secrets'
 import { loadBirthday, isBirthday, ageToday } from '../lib/birthday'
 import { useT } from '../lib/i18n'
-import { isPreviewing } from '../lib/seasonState'
 import '../fun/seasons.css'
 
 // Warm, a little muted: the app's own tomato, mustard and sage, not neon.

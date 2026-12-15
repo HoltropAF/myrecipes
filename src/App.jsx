@@ -157,13 +157,9 @@ const SettingsView     = lazy(() => import('./components/views/SettingsView'))
 import ErrorBoundary from './components/ErrorBoundary'
 import { useOnline } from './lib/useOnline'
 import SeasonLayer from './components/SeasonLayer'
+import { useFunEvents } from './lib/useFunEvents'
 import { clearBirthday } from './lib/birthday'
-import { burstConfetti } from './lib/confetti'
-import { canPlayEffect } from './lib/funPrefs'
 import { haptic } from './lib/haptics'
-import { evaluateMilestone } from './lib/milestones'
-import { weeklyStreak, localISODate } from './lib/streak'
-import { announce, createSequenceMatcher } from './lib/secrets'
 import './App.css'
 import './cookbook.css'
 
@@ -243,8 +239,6 @@ function AppInner({ setLanguage }) {
     setShowAllergenDisclaimer(false)
   }
   const [updateReady, setUpdateReady] = useState(false)
-  // A small cheerful message (milestone, secret, logo). One at a time.
-  const [funNotice, setFunNotice] = useState(null)
   const [cookDates, setCookDates] = useState(null)
   const [collectionsLoaded, setCollectionsLoaded] = useState(false)
   const [showFirstRun, setShowFirstRun] = useState(false)
@@ -592,54 +586,10 @@ function AppInner({ setLanguage }) {
     })
   }
 
-  // Messages announced from elsewhere (secret unlock, logo tap).
-  useEffect(() => {
-    const onAnnounce = event => setFunNotice({ id: Date.now(), text: event.detail?.message })
-    window.addEventListener('mr-announce', onAnnounce)
-    return () => window.removeEventListener('mr-announce', onAnnounce)
-  }, [])
-
-  // Konami code: harmless, keyboard only, and ignored while typing in a field.
-  useEffect(() => {
-    const match = createSequenceMatcher()
-    const onKey = event => {
-      const el = event.target
-      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return
-      if (event.ctrlKey || event.metaKey || event.altKey) return
-      if (match(event.key)) {
-        burstConfetti({ count: 36, shapes: ['🥟'] })
-        setFunNotice({ id: Date.now(), text: t('fun.foundation.secret.konami') })
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [t])
-
-  // Milestones: shown once each, remembered on this device. The first look
-  // only records where you already are (see milestones.js).
-  useEffect(() => {
-    if (isGuest || !session?.user?.id || !recipesLoaded) return
-    const key = 'mr_milestones_v1_' + session.user.id
-    let state
-    try { state = JSON.parse(localStorage.getItem(key)) || {} } catch { state = {} }
-    const checks = [['recipes', recipes.length]]
-    if (collectionsLoaded) checks.push(['collections', collections.length])
-    if (cookDates) checks.push(['streak', weeklyStreak(cookDates, localISODate()).streak])
-    let message = null
-    for (const [kind, count] of checks) {
-      const result = evaluateMilestone(state, kind, count)
-      state = result.state
-      if (result.celebrate && !message) {
-        message = kind === 'streak' ? t('fun.foundation.milestone.streak')(result.celebrate) : t('fun.foundation.milestone.' + kind + '.' + result.celebrate)
-      }
-    }
-    try { localStorage.setItem(key, JSON.stringify(state)) } catch { /* storage disabled: may repeat next visit */ }
-    if (message && canPlayEffect('celebration')) {
-      burstConfetti()
-      announce(message)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isGuest, session?.user?.id, recipesLoaded, recipes.length, collectionsLoaded, collections.length, cookDates])
+  const [funNotice, setFunNotice] = useFunEvents({
+    t, isGuest, userId: session?.user?.id, recipesLoaded, recipeCount: recipes.length,
+    collectionsLoaded, collectionCount: collections.length, cookDates,
+  })
 
   const [setupBannerDismissed, setSetupBannerDismissed] = useState(false)
   const [pendingDelete, setPendingDelete] = useState(null)

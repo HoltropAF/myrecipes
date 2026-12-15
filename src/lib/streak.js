@@ -17,11 +17,6 @@ function weekStart(day) {
   return day - (((day + 3) % 7) + 7) % 7
 }
 
-export function localISODate(date = new Date()) {
-  const pad = n => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
-
 /**
  * @param {string[]} dates cook dates, any order, duplicates fine
  * @param {string} today   'YYYY-MM-DD'
