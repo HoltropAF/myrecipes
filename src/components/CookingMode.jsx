@@ -11,7 +11,8 @@ import { convertStepTemperatures } from '../lib/unitConverter'
 import { useT } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { todayLocalISO } from '../lib/dateUtils'
-import { detectDurationSeconds, formatDuration } from '../lib/durationParser'
+import { detectDurationSeconds, findDurations, formatDuration } from '../lib/durationParser'
+import '../fun/timers.css'
 import { useTimers, remainingOf, ringAlarm } from '../lib/useTimers'
 import { useWakeLock } from '../lib/useWakeLock'
 
@@ -52,6 +53,13 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
   useWakeLock(!showEndScreen)
 
   const { timers, start, toggle, addTime, dismiss } = useTimers(ringAlarm)
+
+  // Tap a duration in the step text to time just that. Several can run at once.
+  const startInlineTimer = (id, text, seconds) => {
+    const label = (current?.section ? current.section + ' · ' : '') + text
+    if (timers[id]) toggle(id)
+    else start(id, label, seconds)
+  }
 
   const current = flatSteps[index]
   const isLast = index === flatSteps.length - 1
@@ -251,6 +259,14 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
         ))}
       </div>
 
+      {activeTimers.filter(timer => remainingOf(timer) === 0).map(timer => (
+        <div key={timer.id} className="mr-timer-banner mr-toast" role="alert">
+          <span aria-hidden="true" className="mr-wiggle" style={{ display: 'inline-block' }}>⏰</span>
+          <span>{t('fun.timers.done')(timer.label)}</span>
+          <button type="button" onClick={() => dismiss(timer.id)}>{t('fun.timers.dismiss')}</button>
+        </div>
+      ))}
+
       {activeTimers.length > 0 && (
         <div style={{ padding: '10px 20px 4px' }}>
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(253,248,240,0.5)', marginBottom: 7 }}>Currently cooking</div>
@@ -270,6 +286,8 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
         </div>
       )}
 
+      {activeTimers.length > 0 && <div className="mr-timer-note" style={{ padding: '0 20px' }}>{t('fun.timers.background')}</div>}
+
       {/* Step content */}
       <div className="cookbook-cooking-step mr-in" key={current.id || index} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
         {activeTimers.length > 0 && <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '.08em', textTransform: 'uppercase', opacity: .5, marginBottom: 10 }}>Next step</div>}
@@ -279,7 +297,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
           </div>
         )}
         <div className="cookbook-cooking-text" style={{ marginBottom: stepSeconds ? 28 : 0 }}>
-          {convertStepTemperatures(current.content, unitSystem)}
+          <StepText text={convertStepTemperatures(current.content, unitSystem)} stepKey={current.id || index} timers={timers} onTimer={startInlineTimer} t={t} />
         </div>
         {current.image_url && (
           // Step photos are links to the recipe site's own pictures: no referrer
@@ -369,6 +387,29 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
       </div>
     </div>
   )
+}
+
+// Step text with each duration turned into a tappable timer chip.
+function StepText({ text, stepKey, timers, onTimer, t }) {
+  const parts = []
+  let cursor = 0
+  for (const found of findDurations(text)) {
+    if (found.start < cursor) continue
+    if (found.start > cursor) parts.push(text.slice(cursor, found.start))
+    const id = `inline_${stepKey}_${found.start}`
+    const timer = timers[id]
+    const running = !!timer?.running
+    parts.push(
+      <button key={id} type="button" className="mr-timer-chip" aria-pressed={running}
+        aria-label={running ? t('fun.timers.running')(found.text) : t('fun.timers.startTimer')(found.text)}
+        onClick={() => onTimer(id, found.text, found.seconds)}>
+        <span aria-hidden="true">⏱</span>{timer ? formatDuration(remainingOf(timer)) : found.text}
+      </button>
+    )
+    cursor = found.end
+  }
+  if (cursor < text.length) parts.push(text.slice(cursor))
+  return parts
 }
 
 const navBtnStyle = {

@@ -9,8 +9,8 @@ export const RELEASE_NOTES = [
     items: {
       foundation: { en: 'Fun & motion: soft animations, haptics, confetti for milestones, drawn empty states, December snow and a few hidden surprises. Each can be switched off in Settings, and nothing moves when Reduce Motion is on.', nl: 'Plezier & beweging: zachte animaties, trillingen, confetti bij mijlpalen, getekende lege schermen, sneeuw in december en een paar verborgen verrassingen. Alles kan uit bij Instellingen, en niets beweegt als Minder beweging aan staat.' },
       cookingMode: { en: 'Cooking mode: swipe or use the arrow keys to change step, see all ingredients in one tap, and pick up where you left off if you leave and come back.', nl: 'Kookmodus: veeg of gebruik de pijltjestoetsen om van stap te wisselen, zie alle ingrediënten met één tik en ga verder waar je was als je weggaat en terugkomt.' },
-      timers: null,
-      scaler: null,
+      timers: { en: 'Timers in cooking mode: tap a time in a step (like 25 min or 1 hour 10 min) to start a timer, run several at once, and see a banner when one is done. Timers follow the clock; a locked phone may still stay silent.', nl: 'Timers in de kookmodus: tik op een tijd in een stap (zoals 25 min of 1 uur 10 min) om een timer te starten, laat er meerdere tegelijk lopen en zie een melding als er een klaar is. Timers volgen de klok; een vergrendelde telefoon kan toch stil blijven.' },
+      scaler: { en: 'Serving scaler: a slider next to the stepper, amounts rounded the way you measure them (½, ⅓, 5 g steps) and a quick way back to the original. Your saved recipe never changes.', nl: 'Porties omrekenen: een schuifregelaar naast de knoppen, hoeveelheden afgerond zoals je ze afmeet (½, ⅓, stappen van 5 g) en snel terug naar het origineel. Je opgeslagen recept verandert nooit.' },
       surprise: null,
       streak: null,
       swipe: null,
