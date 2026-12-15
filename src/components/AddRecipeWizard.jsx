@@ -2,6 +2,7 @@
 // variant). Saves to the recipes table and uploads the photo to recipe-photos.
 
 import { useEffect, useRef, useState } from 'react'
+import { haptic } from '../lib/haptics'
 import { formatIngredientRow, parseIngredientBlock } from '../lib/ingredientParser'
 import { parseStepBlock } from '../lib/stepParser'
 import './wizard/recipe-editor.css'
@@ -311,6 +312,7 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
           if (linkError) throw new Error(nl ? 'Het recept is opgeslagen, maar koppelen aan de collectie is niet gelukt. Probeer opnieuw.' : 'The recipe was saved, but linking the collection failed. Try again.')
         }
       }
+      haptic('save')
       onSaved?.(data)
     } catch (err) {
       setError(err.message || 'Something went wrong saving the recipe.')

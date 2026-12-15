@@ -1,0 +1,115 @@
+/* Motion tokens and micro-animations. Everything here is driven by one
+   attribute on <html>, data-motion, which funPrefs.js sets from the app's
+   "Fun & motion" switches and the system's Reduce Motion setting:
+     full - movement and fades
+     fade - Reduce Motion: the same animations as plain fades, no movement
+     off  - animations switched off
+   Only opacity and transform are animated, so nothing reflows. */
+
+:root {
+  --mr-dur-fast: 120ms;
+  --mr-dur: 220ms;
+  --mr-dur-slow: 360ms;
+  --mr-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --mr-shift: 10px;
+  --mr-shift-lg: 28px;
+}
+html[data-motion="fade"] { --mr-shift: 0px; --mr-shift-lg: 0px; }
+html[data-motion="off"] { --mr-dur-fast: 0.01ms; --mr-dur: 0.01ms; --mr-dur-slow: 0.01ms; --mr-shift: 0px; --mr-shift-lg: 0px; }
+
+@keyframes mr-in {
+  from { opacity: 0; transform: translateY(var(--mr-shift)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes mr-slide-up {
+  from { opacity: 0; transform: translateY(var(--mr-shift-lg)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes mr-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes mr-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes mr-wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-9deg); }
+  40% { transform: rotate(8deg); }
+  60% { transform: rotate(-6deg); }
+  80% { transform: rotate(4deg); }
+}
+
+/* List items and cards fade (and, in full motion, rise a little) as they appear. */
+.mr-in { animation: mr-in var(--mr-dur) var(--mr-ease) both; }
+/* Screens cross-fade; never slide, so tab changes never move the layout. */
+.mr-screen { animation: mr-fade var(--mr-dur) var(--mr-ease) both; }
+/* The Undo bar and other toasts. */
+.mr-toast { animation: mr-slide-up var(--mr-dur-slow) var(--mr-ease) both; }
+.mr-pop { animation: mr-fade var(--mr-dur) var(--mr-ease) both; }
+html[data-motion="off"] :is(.mr-in, .mr-screen, .mr-toast, .mr-pop) { animation: none; }
+
+/* Press feedback: a slight squeeze, or a dim when motion is reduced. */
+html[data-motion="full"] button:not(:disabled):active,
+html[data-motion="full"] [role="button"]:active,
+html[data-motion="full"] .mr-card:active { scale: 0.97; }
+html[data-motion="fade"] button:not(:disabled):active,
+html[data-motion="fade"] [role="button"]:active,
+html[data-motion="fade"] .mr-card:active { opacity: 0.8; }
+:where(html[data-motion="full"]) :where(button, [role="button"], .mr-card) {
+  transition: scale var(--mr-dur-fast) var(--mr-ease), box-shadow var(--mr-dur) var(--mr-ease), translate var(--mr-dur) var(--mr-ease);
+}
+
+/* Recipe cards lift on hover (devices with a real pointer only). */
+@media (hover: hover) {
+  html[data-motion="full"] .mr-card:hover { translate: 0 -2px; box-shadow: 0 6px 16px rgba(42, 36, 32, 0.12); }
+  html[data-motion="fade"] .mr-card:hover { opacity: 0.92; }
+}
+
+/* Removing an item: it fades, and in full motion also shrinks away. */
+.mr-leaving { opacity: 0; transition: opacity var(--mr-dur) var(--mr-ease), max-height var(--mr-dur) var(--mr-ease), margin var(--mr-dur) var(--mr-ease); }
+html[data-motion="full"] .mr-leaving { max-height: 0 !important; margin-block: 0 !important; overflow: hidden; }
+
+/* Decorative loops stop whenever motion is reduced or off. */
+.mr-bob { animation: mr-bob 3.2s ease-in-out infinite; }
+.mr-wiggle { animation: mr-wiggle 0.6s ease-in-out infinite; transform-origin: 50% 20%; }
+html:not([data-motion="full"]) :is(.mr-bob, .mr-wiggle, .loading-gyoza) { animation: none !important; }
+
+/* The secret accent, unlocked by tapping the version number seven times. */
+[data-palette="truffle"] { --tomato: #9a6b2f; --tomato-deep: #6f4a1c; --mustard: #e0b44c; }
+[data-theme="dark"][data-palette="truffle"] { --tomato: #d9a24e; --tomato-deep: #f0c477; }
+
+/* A real button that looks like the text around it (version tap, logo tap). */
+.mr-quiet-button { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: default; text-align: inherit; }
+.mr-quiet-button:focus-visible { outline: 2px solid var(--tomato); outline-offset: 2px; border-radius: 4px; }
+
+/* Settings switches for Fun & motion. */
+.mr-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 6px 0; border-top: 1px solid var(--line); }
+.mr-switch-row:first-of-type { border-top: 0; }
+.mr-switch-row__text { min-width: 0; }
+.mr-switch-row__label { font-family: var(--font-body); font-weight: 600; font-size: 14px; color: var(--charcoal); }
+.mr-switch-row__hint { font-family: var(--font-body); font-size: 12px; color: var(--charcoal-soft); margin-top: 2px; overflow-wrap: anywhere; }
+.mr-switch { flex: none; width: 48px; min-height: 44px; border: 0; background: none; padding: 0; display: grid; place-items: center; cursor: pointer; }
+.mr-switch__track { width: 40px; height: 24px; border-radius: 99px; background: var(--line); position: relative; transition: background var(--mr-dur-fast) var(--mr-ease); }
+.mr-switch__track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform var(--mr-dur-fast) var(--mr-ease); }
+.mr-switch[aria-checked="true"] .mr-switch__track { background: var(--tomato-deep); }
+.mr-switch[aria-checked="true"] .mr-switch__track::after { transform: translateX(16px); }
+.mr-switch:disabled { opacity: 0.5; cursor: default; }
+.mr-switch:focus-visible { outline: 2px solid var(--tomato); outline-offset: 2px; border-radius: 8px; }
+
+/* Empty states. */
+.mr-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 16px 36px; text-align: center; }
+.mr-empty svg { width: 96px; height: 96px; color: var(--tomato-deep); }
+.mr-empty__title { font-family: var(--font-display); font-weight: 600; font-size: 17px; color: var(--charcoal); overflow-wrap: anywhere; }
+.mr-empty__body { font-family: var(--font-mono); font-size: 13px; color: var(--charcoal-soft); line-height: 1.6; overflow-wrap: anywhere; }
+
+/* Without full motion, nothing slides or scales through a transition either
+   (the removing-an-item fade is the one exception: a fade is allowed). */
+html:not([data-motion="full"]) *:not(.mr-leaving) { transition: none !important; scroll-behavior: auto !important; }
+
+/* Release notes in the What's new dialog. */
+.settings-release__notes h3 { font: 600 14px var(--font-display); margin: 10px 0 4px; }
+.settings-release__notes h3 small { font: 11px var(--font-mono); color: var(--charcoal-soft); }
+.settings-release__notes ul { margin: 0; padding-left: 18px; }
+.settings-release__notes li { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }

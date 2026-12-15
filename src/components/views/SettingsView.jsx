@@ -19,6 +19,9 @@ import './settings-view.css'
 import { useBackLayer } from '../../lib/useBackLayer'
 import { ALWAYS_STOCKED, getAlwaysStocked, saveAlwaysStocked } from '../../lib/aisles'
 import TemplateImportCard from '../TemplateImportCard'
+import FunSettings, { VersionTap, LogoButton } from '../FunSettings'
+import { isSecretThemeUnlocked } from '../../lib/secrets'
+import { releaseNotesFor } from '../../lib/releaseNotes'
 
 // Sentinel key for recipes with no category, so they can be selected in the
 // PDF filter alongside real category names.
@@ -45,6 +48,7 @@ const SEARCH_INDEX = [
   { section: 'backup',     key: 'settings.printableCookbook',    extra: 'pdf print cookbook printen kookboek' },
   { section: 'backup',     key: 'settings.importBackup',         extra: 'import restore merge replace herstellen importeren template sjabloon upload recipes' },
   { section: 'backup',     key: 'settings.storageLabel',         extra: 'storage cache space offline opslag ruimte wissen' },
+  { section: 'appearance', key: 'fun.foundation.group',          extra: 'fun motion animations haptics vibration celebrations confetti seasonal snow reduce motion plezier beweging animaties trillingen feestjes sneeuw seizoen minder beweging' },
   { section: 'general',    key: 'settings.instanceLabel',        extra: 'instance version build supabase project versie' },
   { section: 'general',    key: 'settings.checkForUpdates',      extra: 'update upgrade new version bijwerken update versie nieuw' },
 ]
@@ -80,6 +84,13 @@ export default function SettingsView({
     try { localStorage.setItem('settings-section', id) } catch { /* private mode */ }
   }
   const [searchMatch, setSearchMatch] = useState(null)
+  // The secret accent shows up in the Accent list once it has been found.
+  const [secretUnlocked, setSecretUnlocked] = useState(isSecretThemeUnlocked)
+  useEffect(() => {
+    const onUnlock = () => setSecretUnlocked(true)
+    window.addEventListener('mr-secret-unlocked', onUnlock)
+    return () => window.removeEventListener('mr-secret-unlocked', onUnlock)
+  }, [])
   const [tagsSubTab, setTagsSubTab] = useState('recipe')
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState(null)
@@ -160,7 +171,7 @@ export default function SettingsView({
                 }))} />
             </section>
             <SettingsPicker label="Accent" value={draft.palette || 'blush'} onChange={value => patch('palette', value)}
-              options={PALETTE_OPTIONS} />
+              options={secretUnlocked ? [...PALETTE_OPTIONS, truffleOption(t('fun.foundation.accentTruffle'))] : PALETTE_OPTIONS} />
             <SettingsPicker label={nl ? 'Taal' : 'Language'} value={draft.language} onChange={value => patch('language', value)}
               options={[{ value: 'en', label: 'English' }, { value: 'nl', label: 'Nederlands' }]} />
             <SettingsPicker label={nl ? 'Starticoon' : 'Home icon'} value={draft.homeIcon || 'compass'} onChange={value => patch('homeIcon', value)}
@@ -170,6 +181,9 @@ export default function SettingsView({
                 icon: <HomeButtonIcon variant={value} size={19} />,
               }))} />
             <NotebookSettings scope={notebookScope} />
+            <SettingsGroup title={t('fun.foundation.group')} open={searchMatch === 'fun.foundation.group'}>
+              <FunSettings />
+            </SettingsGroup>
           </div>
         )}
 
@@ -434,7 +448,7 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
 
   return <section className="settings-instance" aria-label={t('settings.instanceLabel')}>
     <div className="settings-instance__strip">
-      <span>{lang === 'nl' ? 'Geïnstalleerd' : 'Installed'} · v{__APP_VERSION__}</span>
+      <span><VersionTap>{lang === 'nl' ? 'Geïnstalleerd' : 'Installed'} · v{__APP_VERSION__}</VersionTap></span>
       <button type="button" disabled={checking || (updateReady && !onApplyUpdate)} onClick={updateReady ? onApplyUpdate : handleCheck}>
         {updateReady ? t('settings.updateNow') : checking ? t('settings.updateChecking') : lang === 'nl' ? 'Check op updates' : 'Check updates'}
       </button>
@@ -450,6 +464,7 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
         <div><dt>{t('settings.instanceProject')}</dt><dd>{info.projectRef || t('settings.instanceUnknown')}</dd></div>
         {__BUILD_COMMIT__ && <div><dt>Git commit</dt><dd><a href={REPOSITORY_URL + '/commit/' + __BUILD_COMMIT__}>{__BUILD_COMMIT__.slice(0, 7)}</a></dd></div>}
       </dl>
+      <ReleaseNotesList lang={lang} />
       <a href={REPOSITORY_URL + '/commits/main'}>{t('settings.instanceChangelog')}</a>
       <form method="dialog"><button type="submit">{lang === 'nl' ? 'Sluiten' : 'Close'}</button></form>
     </dialog>
@@ -774,6 +789,7 @@ function SettingsQuickLinks() {
 function SettingsCredits() {
   const { t } = useT()
   return <footer className="settings-footer-links">
+    <LogoButton />
     <div>Built by</div>
     <div className="settings-footer-signature">AnnuhFloor</div>
     <div className="settings-credit-social">{CREATOR_LINKS.map(([label, url], index) => <span key={label}>
@@ -1222,6 +1238,25 @@ function SegmentedControl({ label, value, onChange, options, variant }) {
       onClick={() => onChange(option.value)}>{option.icon}{option.label}</button>)}
   </div>
 }
+
+// What's new, newest first: the lines each release adds (see lib/releaseNotes.js).
+function ReleaseNotesList({ lang }) {
+  const notes = releaseNotesFor(lang)
+  if (!notes.length) return null
+  return <div className="settings-release__notes">
+    {notes.map(release => <section key={release.version}>
+      <h3>v{release.version} <small>{release.date}</small></h3>
+      <ul>{release.lines.map(line => <li key={line}>{line}</li>)}</ul>
+    </section>)}
+  </div>
+}
+
+const truffleOption = label => ({
+  value: 'truffle',
+  label,
+  icon: <span className="settings-picker__swatch" aria-hidden="true"
+    style={{ backgroundImage: 'linear-gradient(135deg, #9a6b2f 50%, #6f4a1c 50%)' }} />,
+})
 
 const PALETTE_OPTIONS = [
   ['blush', 'Blush', '#b96f72', '#803c44'],

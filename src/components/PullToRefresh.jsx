@@ -1,15 +1,27 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 
 /**
  * Wraps scrollable content with a pull-to-refresh gesture. Only triggers when
  * the wrapped content is scrolled to the very top, so it doesn't fight normal scrolling.
  */
-export default function PullToRefresh({ onRefresh, children, style, className }) {
+export default function PullToRefresh({ onRefresh, children, style, className, fadeKey }) {
   const [pullDistance, setPullDistance] = useState(0)
   const [refreshing, setRefreshing] = useState(false)
   const startY = useRef(null)
   const containerRef = useRef(null)
   const THRESHOLD = 70
+
+  // Cross-fade when the screen changes (opacity only, so nothing moves). The
+  // first render does not fade; the app is already loading.
+  const firstFade = useRef(true)
+  useEffect(() => {
+    if (firstFade.current) { firstFade.current = false; return }
+    const el = containerRef.current
+    if (!el) return
+    el.classList.remove('mr-screen')
+    el.getBoundingClientRect()
+    el.classList.add('mr-screen')
+  }, [fadeKey])
 
   const handleTouchStart = (e) => {
     if (containerRef.current && containerRef.current.scrollTop <= 0) {
