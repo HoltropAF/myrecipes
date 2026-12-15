@@ -12,7 +12,7 @@ export default function IngredientsTab({
   checkedIngredients, onToggleChecked, onAddToShoppingList, addedToList,
   recipeNotes = '', swappedIngredients, onSwappedIngredientsChange,
 }) {
-  const { t, lang } = useT()
+  const { t } = useT()
   const [collapsedGroups, setCollapsedGroups] = useState({})
   const [showSwaps, setShowSwaps] = useState(true)
   const toggleGroup = (gi) => setCollapsedGroups(prev => ({ ...prev, [gi]: !prev[gi] }))
@@ -40,7 +40,7 @@ export default function IngredientsTab({
         {variants.length > 0 && (
           <select
             value={activeVariant}
-            aria-label={lang === 'nl' ? 'Receptvariant' : 'Recipe variant'}
+            aria-label={t('inline.recipe_variant')}
             onChange={e => onVariantChange(e.target.value)}
             style={{
               ...controlSurfaceStyle, maxWidth: 148, minWidth: 116,

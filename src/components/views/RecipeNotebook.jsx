@@ -9,8 +9,7 @@ const recentPlans = new Map()
 const illustrations = import.meta.glob('../../assets/notebook/*.png', { eager: true, import: 'default' })
 
 export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelectRecipe, onOpenPlanner, onCreateFridgeRecipe }) {
-  const { t, lang } = useT()
-  const nl = lang === 'nl'
+  const { t } = useT()
   const [linkedIds, setLinkedIds] = useState(() => readNotebook(scope).recipeIds)
   const [foodItems, setFoodItems] = useState(() => readNotebook(scope).foodItems)
   const [fridgeMode, setFridgeMode] = useState('')
@@ -58,8 +57,8 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
     .map(({ recipeId, missing }) => ({ recipe: recipes.find(recipe => recipe.id === recipeId), missing }))
     .filter(item => item.recipe)
   const notebook = readNotebook(scope)
-  const heading = notebook.heading || (nl ? 'In de koelkast' : 'In the fridge')
-  const almostReadyHeading = notebook.almostReadyHeading || (nl ? 'Bijna klaar' : 'Almost ready')
+  const heading = notebook.heading || (t('inline.in_the_fridge'))
+  const almostReadyHeading = notebook.almostReadyHeading || (t('inline.almost_ready'))
   const art = illustrations['../../assets/notebook/' + recipeArt(tonight) + '.png']
 
   function saveFridge(ids, foods) {
@@ -74,13 +73,13 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
   return <>
     <h1 className="notebook-title" id="recipe-index-title"><span>{t('home.indexTitle', 'Recipe index')}</span></h1>
     <div className="notebook-content">
-      <h3 className="notebook-label">{nl ? 'Vanavond' : 'Tonight'}</h3>
+      <h3 className="notebook-label">{t('inline.tonight')}</h3>
       <button className="notebook-tonight" type="button" disabled={planLoading} aria-busy={planLoading} onClick={() => { if (tonight) onSelectRecipe(tonight); else if (planNote || currentPlan?.error) onOpenPlanner(); else setDinnerOpen(true) }}>
-        <span>{tonight?.title || planNote || (planLoading ? '' : currentPlan?.error ? (nl ? 'Open maaltijdplanner' : 'Open meal planner') : (nl ? 'Kies iets om te koken' : 'Pick something to cook'))}</span>{!planLoading && <span aria-hidden="true">›</span>}
+        <span>{tonight?.title || planNote || (planLoading ? '' : currentPlan?.error ? (t('inline.open_meal_planner')) : (t('inline.pick_something_to_cook')))}</span>{!planLoading && <span aria-hidden="true">›</span>}
       </button>
       <div className="notebook-section-heading notebook-fridge-heading">
         <h3 className="notebook-label">{heading} <span className="notebook-fridge-count">({entries.length})</span></h3>
-        {entries.length > 0 && <NotebookEditButton label={nl ? 'Lijst bewerken' : 'Edit list'} onClick={() => setFridgeMode('edit')} />}
+        {entries.length > 0 && <NotebookEditButton label={t('inline.edit_list')} onClick={() => setFridgeMode('edit')} />}
       </div>
       {entries.length ? <ol className="notebook-fridge" role="list">
         {entries.slice(0, 3).map((recipe, index) => <li key={recipe.id}>
@@ -89,15 +88,15 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
           </button> : <div className="notebook-food-row"><span aria-hidden="true">{index + 1}.</span><span>{recipe.title}</span></div>}
         </li>)}
         {entries.length > 3 && <li><button type="button" onClick={() => setFridgeMode('full')}>
-          <span aria-hidden="true">4.</span><span>{nl ? 'Open volledige lijst' : 'Open full list'}</span><span aria-hidden="true">›</span>
+          <span aria-hidden="true">4.</span><span>{t('inline.open_full_list')}</span><span aria-hidden="true">›</span>
         </button></li>}
-      </ol> : <p className="notebook-fridge notebook-empty">{nl ? 'Nog niets gekoppeld' : 'Nothing linked yet'}</p>}
+      </ol> : <p className="notebook-fridge notebook-empty">{t('inline.nothing_linked_yet')}</p>}
       <div className="notebook-links">
-        <button type="button" onClick={() => setFridgeMode('choose')}>{nl ? '+ Recept toevoegen' : '+ Add recipe'}</button>
+        <button type="button" onClick={() => setFridgeMode('choose')}>{t('inline.add_recipe_2')}</button>
       </div>
       <div className="notebook-section-heading notebook-almost-heading">
         <h3 className="notebook-label">{almostReadyHeading}</h3>
-        <NotebookEditButton label={nl ? 'Bijna klaar bewerken' : 'Edit almost ready'} onClick={() => setFridgeMode('almost')} />
+        <NotebookEditButton label={t('inline.edit_almost_ready')} onClick={() => setFridgeMode('almost')} />
       </div>
       {almostReady.length ? <ul className="notebook-almost">
         {almostReady.map(({ recipe, missing }) => <li key={recipe.id}>
@@ -105,7 +104,7 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
             <span>{recipe.title}</span><small title={missing.join(', ')}>+ {missing.join(', ')}</small><span aria-hidden="true">›</span>
           </button>
         </li>)}
-      </ul> : <p className="notebook-fridge notebook-empty">{nl ? 'Nog geen recepten ingevuld.' : 'No recipes added yet.'}</p>}
+      </ul> : <p className="notebook-fridge notebook-empty">{t('inline.no_recipes_added_yet')}</p>}
       <div className="notebook-footer">
         <div className="notebook-art" aria-hidden="true"><img src={art} alt="" /></div>
       </div>
@@ -116,16 +115,16 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
         setAlmostReadyEntries(items)
         setFridgeMode('')
         return true
-      }} onClose={() => setFridgeMode('')} nl={nl} />}
+      }} onClose={() => setFridgeMode('')} />}
     {fridgeMode === 'full' && <DinnerPicker entries={entries} recipeCount={fridge.length} title={heading}
-      onChoose={onSelectRecipe} onClose={() => setFridgeMode('')} readonly nl={nl} />}
-    {dinnerOpen && <DinnerPicker entries={entries} recipeCount={fridge.length} almostReady={almostReady.filter(({ recipe }) => !linkedIds.includes(recipe.id))} onChoose={onOpenPlanner} onAdd={() => { setDinnerOpen(false); setFridgeMode('choose') }} onClose={() => setDinnerOpen(false)} nl={nl} />}
+      onChoose={onSelectRecipe} onClose={() => setFridgeMode('')} readonly />}
+    {dinnerOpen && <DinnerPicker entries={entries} recipeCount={fridge.length} almostReady={almostReady.filter(({ recipe }) => !linkedIds.includes(recipe.id))} onChoose={onOpenPlanner} onAdd={() => { setDinnerOpen(false); setFridgeMode('choose') }} onClose={() => setDinnerOpen(false)} />}
     {fridgeMode === 'choose' && <FridgeAddMenu full={entries.length >= MAX_FRIDGE_RECIPES} onChoose={setFridgeMode}
-      onCreateRecipe={onCreateFridgeRecipe} onClose={() => setFridgeMode('')} nl={nl} />}
+      onCreateRecipe={onCreateFridgeRecipe} onClose={() => setFridgeMode('')} />}
     {(fridgeMode === 'link' || fridgeMode === 'edit') && <FridgePicker editing={fridgeMode === 'edit'} recipes={fridgeMode === 'edit' ? fridge : recipes} selected={fridge.map(recipe => recipe.id)}
-      foods={foodItems} onSave={saveFridge} onClose={() => setFridgeMode('')} nl={nl} />}
+      foods={foodItems} onSave={saveFridge} onClose={() => setFridgeMode('')} />}
     {fridgeMode === 'food' && <FridgeFoodForm onSave={title => saveFridge(fridge.map(recipe => recipe.id),
-      [...foodItems, { id: crypto.randomUUID(), title }])} onClose={() => setFridgeMode('')} nl={nl} />}
+      [...foodItems, { id: crypto.randomUUID(), title }])} onClose={() => setFridgeMode('')} />}
   </>
 }
 
@@ -138,21 +137,22 @@ function NotebookEditButton({ label, onClick }) {
   </button>
 }
 
-function DinnerPicker({ entries, recipeCount, onChoose, onAdd, onClose, nl, title, readonly = false, almostReady = [] }) {
+function DinnerPicker({ entries, recipeCount, onChoose, onAdd, onClose, title, readonly = false, almostReady = [] }) {
+  const { t } = useT()
   const dialog = useRef(null)
   useEffect(() => { dialog.current.showModal() }, [])
 
   return <dialog ref={dialog} onClose={onClose} className="notebook-dialog" aria-labelledby="dinner-picker-title">
-    <h2 id="dinner-picker-title">{title || (nl ? 'Wat eet je vanavond?' : 'What are you having tonight?')}</h2>
+    <h2 id="dinner-picker-title">{title || (t('inline.what_are_you_having_tonight'))}</h2>
     {entries.length ? <ul className="notebook-dinner-list">
       {entries.map((item, index) => <li key={item.id}>
         {readonly && index >= recipeCount ? <p>{item.title}</p> : <button type="button" onClick={() => onChoose(index < recipeCount ? item : { foodTitle: item.title })}>
           <span>{item.title}</span><span aria-hidden="true">›</span>
         </button>}
       </li>)}
-    </ul> : <p>{nl ? 'Er staat nog niets op je koelkastlijst.' : 'Your fridge list is empty.'}</p>}
+    </ul> : <p>{t('inline.your_fridge_list_is_empty')}</p>}
     {almostReady.length > 0 && <>
-      <h3>{nl ? 'Bijna klaar' : 'Almost ready'}</h3>
+      <h3>{t('inline.almost_ready')}</h3>
       <ul className="notebook-dinner-list">
         {almostReady.map(({ recipe, missing }) => <li key={recipe.id}>
           <button type="button" onClick={() => onChoose(recipe)}>
@@ -162,13 +162,14 @@ function DinnerPicker({ entries, recipeCount, onChoose, onAdd, onClose, nl, titl
       </ul>
     </>}
     <div className="notebook-dialog-actions">
-      <button type="button" onClick={onClose}>{nl ? 'Sluiten' : 'Close'}</button>
-      {!entries.length && <button type="button" onClick={onAdd}>{nl ? 'Recept toevoegen' : 'Add recipe'}</button>}
+      <button type="button" onClick={onClose}>{t('inline.close')}</button>
+      {!entries.length && <button type="button" onClick={onAdd}>{t('inline.add_recipe')}</button>}
     </div>
   </dialog>
 }
 
-function FridgePicker({ recipes, selected, foods, onSave, onClose, nl, editing }) {
+function FridgePicker({ recipes, selected, foods, onSave, onClose, editing }) {
+  const { t } = useT()
   const dialog = useRef(null)
   const [ids, setIds] = useState(selected)
   const [keptFoods, setKeptFoods] = useState(foods)
@@ -187,10 +188,10 @@ function FridgePicker({ recipes, selected, foods, onSave, onClose, nl, editing }
 
   return <dialog ref={dialog} onClose={onClose} className="notebook-dialog" aria-labelledby="fridge-picker-title">
     <form onSubmit={event => { event.preventDefault(); setSaveError(!onSave(ids, keptFoods)) }}>
-      <h2 id="fridge-picker-title">{editing ? (nl ? 'Lijst bewerken' : 'Edit list') : (nl ? 'Recepten koppelen' : 'Link recipes')}</h2>
-      {editing && <p>{nl ? 'Vink uit wat weg mag.' : 'Uncheck anything you want to remove.'}</p>}
+      <h2 id="fridge-picker-title">{editing ? (t('inline.edit_list')) : (t('inline.link_recipes_2'))}</h2>
+      {editing && <p>{t('inline.uncheck_anything_you_want_to')}</p>}
       <p role="status">{count} / {MAX_FRIDGE_RECIPES}</p>
-      <input type="search" value={query} onChange={event => setQuery(event.target.value)} aria-label={nl ? 'Zoek recepten' : 'Search recipes'} placeholder={nl ? 'Zoek recepten' : 'Search recipes'} />
+      <input type="search" value={query} onChange={event => setQuery(event.target.value)} aria-label={t('inline.search_recipes')} placeholder={t('inline.search_recipes')} />
       <div className="notebook-picker-list">
         {foods.map(food => {
           const chosen = keptFoods.some(item => item.id === food.id)
@@ -202,31 +203,33 @@ function FridgePicker({ recipes, selected, foods, onSave, onClose, nl, editing }
           return <label key={recipe.id}><input type="checkbox" checked={chosen} disabled={!chosen && count >= MAX_FRIDGE_RECIPES} onChange={() => toggle(recipe.id)} />{recipe.title}</label>
         })}
       </div>
-      {saveError && <p role="alert">{nl ? 'Opslaan is niet gelukt.' : 'The list could not be saved.'}</p>}
+      {saveError && <p role="alert">{t('inline.the_list_could_not_be')}</p>}
       <div className="notebook-dialog-actions">
-        <button type="button" onClick={() => dialog.current.close()}>{nl ? 'Annuleren' : 'Cancel'}</button>
-        <button type="submit">{nl ? 'Opslaan' : 'Save list'}</button>
+        <button type="button" onClick={() => dialog.current.close()}>{t('inline.cancel')}</button>
+        <button type="submit">{t('inline.save_list')}</button>
       </div>
     </form>
   </dialog>
 }
 
-function FridgeAddMenu({ full, onChoose, onCreateRecipe, onClose, nl }) {
+function FridgeAddMenu({ full, onChoose, onCreateRecipe, onClose, }) {
+  const { t } = useT()
   const dialog = useRef(null)
   useEffect(() => { dialog.current.showModal() }, [])
   return <dialog ref={dialog} onClose={onClose} className="notebook-dialog notebook-action-sheet" aria-labelledby="fridge-add-title">
-    <h2 id="fridge-add-title">{nl ? 'Recept toevoegen' : 'Add recipe'}</h2>
-    {full && <p>{nl ? 'Haal eerst iets uit de lijst. Er passen maximaal zes items in.' : 'Remove an item first. The list has room for six.'}</p>}
+    <h2 id="fridge-add-title">{t('inline.add_recipe')}</h2>
+    {full && <p>{t('inline.remove_an_item_first_the')}</p>}
     <div className="notebook-action-menu">
-      <button type="button" onClick={() => onChoose('link')}><span>{nl ? 'Bestaand recept koppelen' : 'Link an existing recipe'}</span><span aria-hidden="true">›</span></button>
-      {onCreateRecipe && <button type="button" disabled={full} onClick={onCreateRecipe}><span>{nl ? 'Nieuw recept maken' : 'Create a new recipe'}</span><span aria-hidden="true">›</span></button>}
-      <button type="button" disabled={full} onClick={() => onChoose('food')}><span>{nl ? 'Los item toevoegen' : 'Add a food item'}</span><span aria-hidden="true">›</span></button>
+      <button type="button" onClick={() => onChoose('link')}><span>{t('inline.link_an_existing_recipe')}</span><span aria-hidden="true">›</span></button>
+      {onCreateRecipe && <button type="button" disabled={full} onClick={onCreateRecipe}><span>{t('inline.create_a_new_recipe')}</span><span aria-hidden="true">›</span></button>}
+      <button type="button" disabled={full} onClick={() => onChoose('food')}><span>{t('inline.add_a_food_item')}</span><span aria-hidden="true">›</span></button>
     </div>
-    <div className="notebook-dialog-actions"><button type="button" onClick={onClose}>{nl ? 'Sluiten' : 'Close'}</button></div>
+    <div className="notebook-dialog-actions"><button type="button" onClick={onClose}>{t('inline.close')}</button></div>
   </dialog>
 }
 
-function FridgeFoodForm({ onSave, onClose, nl }) {
+function FridgeFoodForm({ onSave, onClose, }) {
+  const { t } = useT()
   const dialog = useRef(null)
   const [title, setTitle] = useState('')
   const [error, setError] = useState(false)
@@ -236,20 +239,21 @@ function FridgeFoodForm({ onSave, onClose, nl }) {
       event.preventDefault()
       if (title.trim()) setError(!onSave(title.trim()))
     }}>
-      <h2 id="fridge-food-title">{nl ? 'Los item toevoegen' : 'Add a food item'}</h2>
-      <label>{nl ? 'Wat heb je in huis?' : 'What do you have?'}
+      <h2 id="fridge-food-title">{t('inline.add_a_food_item')}</h2>
+      <label>{t('inline.what_do_you_have')}
         <input type="text" maxLength={120} required value={title} onChange={event => setTitle(event.target.value)}
-          placeholder={nl ? 'Bijvoorbeeld noedels' : 'For example, noodles'} />
+          placeholder={t('inline.for_example_noodles')} />
       </label>
-      {error && <p role="alert">{nl ? 'Opslaan is niet gelukt.' : 'The item could not be saved.'}</p>}
+      {error && <p role="alert">{t('inline.the_item_could_not_be')}</p>}
       <div className="notebook-dialog-actions">
-        <button type="button" onClick={onClose}>{nl ? 'Annuleren' : 'Cancel'}</button>
-        <button type="submit" disabled={!title.trim()}>{nl ? 'Toevoegen' : 'Add'}</button>
+        <button type="button" onClick={onClose}>{t('inline.cancel')}</button>
+        <button type="submit" disabled={!title.trim()}>{t('inline.add')}</button>
       </div>
     </form>
   </dialog>
 }
-function AlmostReadyEditor({ recipes, entries, onSave, onClose, nl }) {
+function AlmostReadyEditor({ recipes, entries, onSave, onClose, }) {
+  const { t } = useT()
   const dialog = useRef(null)
   const [slots, setSlots] = useState(() => Array.from({ length: MAX_ALMOST_READY_RECIPES }, (_, index) => ({
     recipeId: entries[index]?.recipe.id || '',
@@ -271,38 +275,38 @@ function AlmostReadyEditor({ recipes, entries, onSave, onClose, nl }) {
       missing: [slot.first.trim(), slot.second.trim()].filter(Boolean),
     }))
     if (items.some(item => !item.missing.length)) {
-      setError(nl ? 'Vul minstens één ontbrekend ingrediënt in.' : 'Enter at least one missing ingredient for each recipe.')
+      setError(t('inline.enter_at_least_one_missing'))
       return
     }
-    if (!onSave(items)) setError(nl ? 'Opslaan is niet gelukt.' : 'Could not save your recipes.')
+    if (!onSave(items)) setError(t('inline.could_not_save_your_recipes'))
   }
 
   return <dialog ref={dialog} onClose={onClose} className="notebook-dialog notebook-action-sheet" aria-labelledby="almost-ready-title">
     <form onSubmit={save}>
-      <h2 id="almost-ready-title">{nl ? 'Bijna klaar bewerken' : 'Edit almost ready'}</h2>
-      <p>{nl ? 'Kies maximaal twee recepten en vul per recept in wat je nog mist.' : 'Choose up to two recipes and enter what you still need for each one.'}</p>
+      <h2 id="almost-ready-title">{t('inline.edit_almost_ready')}</h2>
+      <p>{t('inline.choose_up_to_two_recipes')}</p>
       {slots.map((slot, index) => <fieldset key={index} className="notebook-almost-slot">
-        <legend>{nl ? 'Recept' : 'Recipe'} {index + 1}</legend>
-        <select aria-label={(nl ? 'Recept ' : 'Recipe ') + (index + 1)} value={slot.recipeId}
+        <legend>{t('inline.recipe')} {index + 1}</legend>
+        <select aria-label={(t('inline.recipe_2')) + (index + 1)} value={slot.recipeId}
           onChange={event => patch(index, { recipeId: event.target.value, first: '', second: '' })}>
-          <option value="">{nl ? 'Kies een recept' : 'Choose a recipe'}</option>
+          <option value="">{t('inline.choose_a_recipe')}</option>
           {recipes.filter(recipe => !slots.some((other, position) => position !== index && other.recipeId === recipe.id))
             .map(recipe => <option value={recipe.id} key={recipe.id}>{recipe.title}</option>)}
         </select>
         {slot.recipeId && <>
-          <label>{nl ? 'Ontbrekend ingrediënt' : 'Missing ingredient'}
+          <label>{t('inline.missing_ingredient')}
             <input type="text" maxLength={70} value={slot.first} onChange={event => patch(index, { first: event.target.value })} />
           </label>
-          <label>{nl ? 'Tweede ingrediënt (optioneel)' : 'Second ingredient (optional)'}
+          <label>{t('inline.second_ingredient_optional')}
             <input type="text" maxLength={70} value={slot.second} onChange={event => patch(index, { second: event.target.value })} />
           </label>
-          <button type="button" onClick={() => patch(index, { recipeId: '', first: '', second: '' })}>{nl ? 'Verwijderen' : 'Remove'}</button>
+          <button type="button" onClick={() => patch(index, { recipeId: '', first: '', second: '' })}>{t('inline.remove')}</button>
         </>}
       </fieldset>)}
       {error && <p role="alert">{error}</p>}
       <div className="notebook-dialog-actions">
-        <button type="button" onClick={onClose}>{nl ? 'Annuleren' : 'Cancel'}</button>
-        <button className="notebook-action-primary" type="submit">{nl ? 'Opslaan' : 'Save list'}</button>
+        <button type="button" onClick={onClose}>{t('inline.cancel')}</button>
+        <button className="notebook-action-primary" type="submit">{t('inline.save_list')}</button>
       </div>
     </form>
   </dialog>

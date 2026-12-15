@@ -63,8 +63,7 @@ export default function SettingsView({
   onApplyUpdate,
   onCheckUpdate,
 }) {
-  const { t, lang } = useT()
-  const nl = lang === 'nl'
+  const { t } = useT()
 
   const SECTIONS = [
     { id: 'general',    label: t('settings.general') },
@@ -162,8 +161,8 @@ export default function SettingsView({
         {activeSection === 'appearance' && (
           <div className="settings-app-form">
             <section className="settings-app-theme">
-              <h2>{nl ? 'Thema' : 'Theme'}</h2>
-              <SegmentedControl variant="theme" label={nl ? 'Thema' : 'Theme'} value={draft.theme} onChange={value => patch('theme', value)}
+              <h2>{t('inline.theme')}</h2>
+              <SegmentedControl variant="theme" label={t('inline.theme')} value={draft.theme} onChange={value => patch('theme', value)}
                 options={['light', 'dark', 'auto'].map((value, index) => ({
                   value,
                   label: [t('settings.themeLight'), t('settings.themeDark'), t('settings.themeAuto')][index],
@@ -172,9 +171,9 @@ export default function SettingsView({
             </section>
             <SettingsPicker label="Accent" value={draft.palette || 'blush'} onChange={value => patch('palette', value)}
               options={secretUnlocked ? [...PALETTE_OPTIONS, truffleOption(t('fun.foundation.accentTruffle'))] : PALETTE_OPTIONS} />
-            <SettingsPicker label={nl ? 'Taal' : 'Language'} value={draft.language} onChange={value => patch('language', value)}
+            <SettingsPicker label={t('inline.language')} value={draft.language} onChange={value => patch('language', value)}
               options={[{ value: 'en', label: 'English' }, { value: 'nl', label: 'Nederlands' }]} />
-            <SettingsPicker label={nl ? 'Starticoon' : 'Home icon'} value={draft.homeIcon || 'compass'} onChange={value => patch('homeIcon', value)}
+            <SettingsPicker label={t('inline.home_icon')} value={draft.homeIcon || 'compass'} onChange={value => patch('homeIcon', value)}
               options={['compass', 'cookbook'].map((value, index) => ({
                 value,
                 label: [t('settings.homeIconCompass'), t('settings.homeIconCookbook')][index],
@@ -205,7 +204,7 @@ export default function SettingsView({
                 options={[{ value: 'metric', label: 'g / ml' }, { value: 'us', label: 'cup / oz' }]} />
               <SettingsPicker label={t('settings.compactMode')} value={draft.compactMode ? 'on' : 'off'}
                 onChange={value => patch('compactMode', value === 'on')}
-                options={[{ value: 'off', label: nl ? 'Uit' : 'Off' }, { value: 'on', label: nl ? 'Aan' : 'On' }]} />
+                options={[{ value: 'off', label: t('inline.off') }, { value: 'on', label: t('inline.on') }]} />
               <SettingsPicker label={t('settings.defaultOpenCategory')} value={draft.defaultCategory || ''}
                 onChange={value => patch('defaultCategory', value || null)}
                 options={[
@@ -448,16 +447,16 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
 
   return <section className="settings-instance" aria-label={t('settings.instanceLabel')}>
     <div className="settings-instance__strip">
-      <span><VersionTap>{lang === 'nl' ? 'Geïnstalleerd' : 'Installed'} · v{__APP_VERSION__}</VersionTap></span>
+      <span><VersionTap>{t('inline.installed')} · v{__APP_VERSION__}</VersionTap></span>
       <button type="button" disabled={checking || (updateReady && !onApplyUpdate)} onClick={updateReady ? onApplyUpdate : handleCheck}>
-        {updateReady ? t('settings.updateNow') : checking ? t('settings.updateChecking') : lang === 'nl' ? 'Check op updates' : 'Check updates'}
+        {updateReady ? t('settings.updateNow') : checking ? t('settings.updateChecking') : t('inline.check_updates')}
       </button>
-      <button className="settings-instance__news" type="button" onClick={() => detailsRef.current?.showModal()}>{lang === 'nl' ? 'Wat is nieuw' : "What's new"}</button>
+      <button className="settings-instance__news" type="button" onClick={() => detailsRef.current?.showModal()}>{t('inline.what_s_new')}</button>
     </div>
     <p className="settings-instance__status" role="status">{updateReady ? t('settings.updateWaiting') : checking ? t('settings.updateChecking') : RESULT_TEXT[result]}</p>
     <dialog className="settings-release" ref={detailsRef} aria-labelledby="settings-release-title">
-      <h2 id="settings-release-title">{lang === 'nl' ? 'Wat is nieuw' : "What's new"}</h2>
-      <p>{lang === 'nl' ? 'Instellingen heeft compacte tabbladen, snelle links en versie-informatie bovenaan.' : 'Settings has compact binder tabs, quick links, and update controls at the top.'}</p>
+      <h2 id="settings-release-title">{t('inline.what_s_new')}</h2>
+      <p>{t('inline.settings_has_compact_binder_tabs')}</p>
       <dl>
         <div><dt>{t('settings.instanceVersion')}</dt><dd>v{__APP_VERSION__}</dd></div>
         <div><dt>{t('settings.instanceBuild')}</dt><dd>{info.buildDate ? info.buildDate.replace('T', ' ').slice(0, 19) + ' UTC' : t('settings.instanceUnknown')}</dd></div>
@@ -466,7 +465,7 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
       </dl>
       <ReleaseNotesList lang={lang} />
       <a href={REPOSITORY_URL + '/commits/main'}>{t('settings.instanceChangelog')}</a>
-      <form method="dialog"><button type="submit">{lang === 'nl' ? 'Sluiten' : 'Close'}</button></form>
+      <form method="dialog"><button type="submit">{t('inline.close')}</button></form>
     </dialog>
   </section>
 }
@@ -776,13 +775,12 @@ const CREATOR_LINKS = [
 ]
 
 function SettingsQuickLinks() {
-  const { lang } = useT()
-  const nl = lang === 'nl'
+  const { t } = useT()
   return <section className="settings-quick-links">
-    <h2>{nl ? 'Snelle links' : 'Quick links'}</h2>
-    <a href={REPOSITORY_URL + '/issues/new'}>{nl ? 'Meld een probleem of stel iets voor' : 'Report a bug or suggest a feature'} <span aria-hidden="true">↗</span></a>
-    <a href={REPOSITORY_URL}>{nl ? 'Bekijk de repository' : 'View the repository'} <span aria-hidden="true">↗</span></a>
-    <a href={REPOSITORY_URL + '/wiki'}>{nl ? 'Documentatie en hulp' : 'Documentation & help'} <span aria-hidden="true">↗</span></a>
+    <h2>{t('inline.quick_links')}</h2>
+    <a href={REPOSITORY_URL + '/issues/new'}>{t('inline.report_a_bug_or_suggest')} <span aria-hidden="true">↗</span></a>
+    <a href={REPOSITORY_URL}>{t('inline.view_the_repository')} <span aria-hidden="true">↗</span></a>
+    <a href={REPOSITORY_URL + '/wiki'}>{t('inline.documentation_help')} <span aria-hidden="true">↗</span></a>
   </section>
 }
 

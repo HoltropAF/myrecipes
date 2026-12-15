@@ -33,7 +33,6 @@ const relativeLabels = (t) => ({
 
 export default function AllRecipesView({ recipes, loading, onSelect, searchMode: defaultSearchMode = 'title', compactMode = false, cookCounts = {}, collections = [], collectionRecipeMap = {}, onCollectionsChanged, onRecipesChanged, recipeGroups = [], groupedView = false, onGroupedViewChange, sortBy = 'recent', onSortChange, linkedFirst = false, onLinkedFirstChange, mergeMode = false, onMergeModeChange }) {
   const { t, lang } = useT()
-  const nl = lang === 'nl'
   const [query, setQuery] = useState('')
   const [searchOverride, setSearchOverride] = useState(null)
   const searchMode = searchOverride || defaultSearchMode
@@ -175,12 +174,12 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
-        {[['title', nl ? 'Naam' : 'Name'], ['ingredient', nl ? 'Ingrediënt' : 'Ingredient']].map(([mode, label]) => (
+        {[['title', t('inline.name')], ['ingredient', t('inline.ingredient')]].map(([mode, label]) => (
           <button type="button" key={mode} aria-pressed={searchMode === mode} onClick={() => setSearchOverride(mode)}
             style={{ ...toolbarButtonStyle, width: 'auto', padding: '4px 10px', height: 'auto', minHeight: 36, background: searchMode === mode ? 'var(--sage-light)' : 'var(--card)' }}>{label}</button>
         ))}
         {(activeFilterCount > 0 || activeCollection) && <button type="button" style={filterButtonStyle} onClick={clearRecipeFilters}>
-          {nl ? 'Wis filters' : 'Clear filters'}
+          {t('inline.clear_filters')}
         </button>}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 8, position: 'relative' }}>
@@ -192,7 +191,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
           style={{ ...toolbarButtonStyle, opacity: mergeMode ? 0.5 : 1, background: linkedFirst ? 'var(--tomato)' : 'var(--card)', color: linkedFirst ? '#fffdf9' : 'var(--charcoal-soft)' }}>
           <LinkedFirstIcon />
         </button>
-        <button type="button" onClick={() => onGroupedViewChange?.(!groupedView)} aria-label={lang === 'nl' ? 'Gegroepeerde weergave' : 'Grouped view'} title={groupedView ? (lang === 'nl' ? 'Recepten apart tonen' : 'Show recipes separately') : (lang === 'nl' ? 'Recepten gegroepeerd tonen' : 'Show recipes grouped')} aria-pressed={groupedView} disabled={mergeMode}
+        <button type="button" onClick={() => onGroupedViewChange?.(!groupedView)} aria-label={t('inline.grouped_view')} title={groupedView ? (t('inline.show_recipes_separately')) : (t('inline.show_recipes_grouped'))} aria-pressed={groupedView} disabled={mergeMode}
           style={{ ...toolbarButtonStyle, opacity: mergeMode ? 0.5 : 1, background: groupedView ? 'var(--tomato)' : 'var(--card)', color: groupedView ? '#fffdf9' : 'var(--charcoal-soft)' }}>
           <GroupViewIcon grouped={groupedView} />
         </button>
@@ -274,7 +273,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
 
       {!mergeMode && !query && !activeFilterCount && !activeCollection && recipes.some(recipe => recipe.wishlist) && (
         <details style={{ color: 'var(--tomato-deep)', marginBottom: 12 }}>
-          <summary style={{ cursor: 'pointer', paddingBlock: 8, fontWeight: 650 }}>{nl ? 'Favorieten bij de hand' : 'Favorites nearby'}</summary>
+          <summary style={{ cursor: 'pointer', paddingBlock: 8, fontWeight: 650 }}>{t('inline.favorites_nearby')}</summary>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {recipes.filter(recipe => recipe.wishlist).slice(0, 6).map(recipe => (
               <button key={recipe.id} type="button" className="cookbook-recipe-link" onClick={() => onSelect(recipe)}>{recipe.title}</button>
@@ -287,21 +286,21 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
       ) : visibleRecipes.length === 0 ? (
         <EmptyState kind={query || activeFilterCount > 0 ? 'search' : activeCollection ? 'collection' : 'recipes'}>{query || activeFilterCount > 0 || activeCollection ? t('recipesView.noMatch') : t('recipesView.noRecipes')}
           {(query || activeFilterCount > 0 || activeCollection) && <button type="button" onClick={() => { setQuery(''); clearRecipeFilters() }} style={filterButtonStyle}>
-            {nl ? 'Wis zoekopdracht en filters' : 'Clear search and filters'}
+            {t('inline.clear_search_and_filters')}
           </button>}
         </EmptyState>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {existingGroups.length > 0 && <section style={{ display: 'grid', gap: 10 }}>
             <h2 style={{ margin: '8px 0 0', color: 'var(--tomato-deep)', fontFamily: 'var(--font-display)', fontSize: 17 }}>
-              {lang === 'nl' ? 'Al gegroepeerd' : 'Already grouped'}
+              {t('inline.already_grouped')}
             </h2>
             {existingGroups.map(({ group, members }) => (
               <GroupCard key={group.id} group={group} members={members} showMembers selected={targetGroupId === group.id} onOpen={() => setTargetGroupId(current => current === group.id ? null : group.id)} />
             ))}
           </section>}
           {sortBy === 'category' && !mergeMode && displaySections.some(([category]) => category) && (
-            <nav aria-label={lang === 'nl' ? 'Ga naar categorie' : 'Jump to category'}
+            <nav aria-label={t('inline.jump_to_category')}
               style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '0 0 6px' }}>
               {displaySections.map(([category], index) => {
                 if (!category) return null
@@ -318,7 +317,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
           )}
           {displaySections.map(([category, items], index) => <section key={category} style={{ display: 'grid', gap: 10 }}>
             {sortBy === 'category' && <h2 id={'recipe-category-' + index} tabIndex={-1} className='cookbook-section-title' style={{ scrollMarginTop: 12, margin: '8px 0 0', color: 'var(--tomato-deep)', fontFamily: 'var(--font-display)', fontSize: 17 }}>
-              {category || (lang === 'nl' ? 'Zonder categorie' : 'Uncategorized')}
+              {category || (t('inline.uncategorized'))}
             </h2>}
             {items.map((item, itemIndex) => <Fragment key={item.group ? 'g' + item.group.id : item.recipe.id}>
               {linkedFirst && !mergeMode && sortBy !== 'category' && items[0]?.group && (itemIndex === 0 || (!item.group && itemIndex === items.findIndex(entry => !entry.group))) && (
@@ -345,19 +344,19 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
       )}
 
       {mergeMode && (
-        <div role="group" aria-label={lang === 'nl' ? 'Receptselectie' : 'Recipe selection'} style={selectionBarStyle}>
+        <div role="group" aria-label={t('inline.recipe_selection')} style={selectionBarStyle}>
           <div role="status" style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--charcoal-soft)', marginBottom: 8 }}>
             {targetGroup
-              ? (lang === 'nl' ? 'Koppelen aan ' : 'Link to ') + targetGroup.name
+              ? (t('inline.link_to')) + targetGroup.name
               : mergeSelectedRecipes.length < minimumSelected
-              ? (lang === 'nl' ? 'Selecteer minstens 2 recepten' : 'Select at least 2 recipes')
+              ? (t('inline.select_at_least_2_recipes'))
               : (lang === 'nl' ? `${mergeSelectedRecipes.length} recepten geselecteerd` : `${mergeSelectedRecipes.length} recipes selected`)}
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={toggleMergeMode} style={selectionCancelStyle}>{t('recipesView.cancelMerge')}</button>
             <button type="button" disabled={mergeSelectedRecipes.length < minimumSelected} onClick={() => setShowMergeSheet(true)}
               style={{ ...selectionConfirmStyle, opacity: mergeSelectedRecipes.length < minimumSelected ? 0.5 : 1, cursor: mergeSelectedRecipes.length < minimumSelected ? 'default' : 'pointer' }}>
-              {targetGroup ? (lang === 'nl' ? 'Recepten koppelen' : 'Link recipes') : (lang === 'nl' ? 'Groeperen / samenvoegen' : 'Group or merge')} ({mergeSelectedRecipes.length})
+              {targetGroup ? (t('inline.link_recipes_2')) : (t('inline.group_or_merge'))} ({mergeSelectedRecipes.length})
             </button>
           </div>
         </div>
@@ -566,7 +565,7 @@ function GroupCard({ group, members, matched, onOpen, showMembers = false, selec
 }
 
 function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRecipe, onUngrouped, onMembersAdded }) {
-  const { t, lang } = useT()
+  const { t } = useT()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [editing, setEditing] = useState(false)
@@ -574,7 +573,6 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
   const [addQuery, setAddQuery] = useState('')
   const [addSelectedIds, setAddSelectedIds] = useState(new Set())
 
-  const nl = lang === 'nl'
   const [name, setName] = useState(group.name)
   const addCandidates = allRecipes
     .filter(r => !r.group_id)
@@ -590,7 +588,7 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
       if (editError) throw editError
       await onMembersAdded?.()
     } catch (issue) {
-      setError(issue.message || (nl ? 'Wijziging opslaan is niet gelukt.' : 'Could not save your change.'))
+      setError(issue.message || (t('inline.could_not_save_your_change')))
     } finally {
       setBusy(false)
     }
@@ -642,7 +640,7 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
           <h2 id="group-members-title" style={{ margin: 0, flex: 1, fontFamily: 'var(--font-display)', fontSize: 20, color: 'var(--tomato-deep)' }}>{group.name}</h2>
           {!showAddPicker && <button type="button" disabled={busy} aria-pressed={editing} style={ungroupButtonStyle}
             onClick={() => { setEditing(value => !value); setError('') }}>
-            {editing ? (nl ? 'Gereed' : 'Done') : (nl ? 'Bewerken' : 'Edit')}
+            {editing ? (t('inline.done')) : (t('inline.edit'))}
           </button>}
           <button onClick={onClose} aria-label={t('recipesView.closeFilters')} style={iconButtonStyle}><CloseIcon /></button>
         </div>
@@ -651,8 +649,8 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
           event.preventDefault()
           if (name.trim()) editGroup(() => supabase.from('recipe_groups').update({ name: name.trim() }).eq('id', group.id))
         }} style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-          <input aria-label={nl ? 'Groepsnaam' : 'Group name'} value={name} onChange={event => setName(event.target.value)} style={groupSearchInputStyle} />
-          <button type="submit" disabled={busy || !name.trim() || name.trim() === group.name} style={confirmAddButtonStyle}>{nl ? 'Opslaan' : 'Save name'}</button>
+          <input aria-label={t('inline.group_name')} value={name} onChange={event => setName(event.target.value)} style={groupSearchInputStyle} />
+          <button type="submit" disabled={busy || !name.trim() || name.trim() === group.name} style={confirmAddButtonStyle}>{t('inline.save_name')}</button>
         </form>}
         {showAddPicker ? (
           <>
@@ -703,9 +701,9 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
                     <span aria-hidden="true" style={{ color: 'var(--tomato-deep)', fontSize: 20 }}>›</span>
                   </button>
                   {editing && <button type="button" disabled={busy} style={ungroupButtonStyle}
-                    aria-label={(nl ? 'Verwijder ' : 'Remove ') + m.title}
+                    aria-label={(t('inline.remove_2')) + m.title}
                     onClick={() => editGroup(() => supabase.from('recipes').update({ group_id: null }).eq('id', m.id).eq('group_id', group.id))}>
-                    {nl ? 'Losmaken' : 'Unlink'}
+                    {t('inline.unlink')}
                   </button>}
                 </div>
               ))}
