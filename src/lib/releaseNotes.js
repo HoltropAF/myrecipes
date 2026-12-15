@@ -14,7 +14,7 @@ export const RELEASE_NOTES = [
       surprise: null,
       streak: null,
       swipe: null,
-      shopping: null,
+      shopping: { en: 'Shopping list: a pop when you tick an item, Undo after removing items (or clearing the checked ones), and a Share list button that sends the unchecked items as text.', nl: 'Boodschappenlijst: een plopje als je iets afvinkt, Ongedaan maken na het verwijderen van items (of het wissen van afgevinkte) en een knop Lijst delen die de niet-afgevinkte items als tekst verstuurt.' },
       flip: null,
     },
   },
