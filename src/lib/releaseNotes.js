@@ -15,7 +15,7 @@ export const RELEASE_NOTES = [
       streak: null,
       swipe: null,
       shopping: null,
-      flip: null,
+      flip: { en: 'Recipe cards flip: tap the ↻ button to see the ingredients on the back of a card. With Reduce Motion it fades instead of turning.', nl: 'Receptkaarten draaien om: tik op de ↻-knop om de ingrediënten op de achterkant te zien. Met Minder beweging vervaagt het in plaats van te draaien.' },
     },
   },
 ]
