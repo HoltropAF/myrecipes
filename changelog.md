@@ -33,4 +33,5 @@ buzzes or snows when Reduce motion is on or your device asks for reduced motion.
 - **Shopping list:** a pop when you tick an item, Undo after removing items, and a
   Share list button that sends the unchecked items as text.
 - **Behind the scenes:** the backup file now also carries your birthday if you set one,
-  and about 120 unused texts and a handful of unused helpers were removed.
+  and about 120 unused texts and a handful of unused helpers were removed, with a few
+  duplicated helpers merged. Nothing you see changed.
