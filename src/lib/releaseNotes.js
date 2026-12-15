@@ -11,7 +11,7 @@ export const RELEASE_NOTES = [
       cookingMode: null,
       timers: null,
       scaler: null,
-      surprise: null,
+      surprise: { en: 'Surprise me: a dice button on the Recipes tab rolls a random recipe, optionally from one collection, category or tag, with a reroll. With Reduce Motion the pick just appears.', nl: 'Verras me: een dobbelsteenknop op het tabblad Recepten gooit een willekeurig recept, eventueel uit één collectie, categorie of tag, met opnieuw gooien. Met Minder beweging verschijnt de keuze gewoon.' },
       streak: null,
       swipe: null,
       shopping: null,
