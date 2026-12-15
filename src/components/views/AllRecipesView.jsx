@@ -11,6 +11,7 @@ import SwipeActions from '../SwipeActions'
 import QuickActionsSheet from '../QuickActionsSheet'
 import UndoToast from '../UndoToast'
 import { haptic } from '../../lib/haptics'
+import { floatHearts } from '../../lib/seasonFx'
 import SurpriseSheet, { SurpriseButton } from '../SurpriseMe'
 import { CATEGORY_ICONS } from '../../lib/categories'
 import { MEAL_TYPES, ALLERGEN_LABELS, DIET_TAGS } from '../../lib/recipeTags'
@@ -60,6 +61,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
     }
     onFavouriteChanged?.(recipe.id, value)
     haptic('favourite')
+    if (value) floatHearts()
     return true
   }
   const toggleFavourite = async recipe => {

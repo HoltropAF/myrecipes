@@ -5,6 +5,7 @@
 
 import { todayLocalISO } from './dateUtils'
 import { collectBackup } from './collectBackup.js'
+import { readLocalPreferences } from './birthday.js'
 import { formatAmount } from './ingredientParser'
 
 export function downloadJSON(filename, data) {
@@ -21,6 +22,8 @@ export function downloadJSON(filename, data) {
 
 export async function exportFullBackup(supabase, userId) {
   const backup = await collectBackup(supabase, userId)
+  // Settings that live only on this device (the optional birthday) go in the file too.
+  backup.local_preferences = readLocalPreferences()
   downloadJSON('myrecipes-backup-' + todayLocalISO() + '.json', backup)
   return backup
 }

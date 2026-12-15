@@ -84,6 +84,9 @@ function clearRecipeCaches() {
     for (const key of Object.keys(localStorage)) {
       if (key.startsWith('recipe_check_')) localStorage.removeItem(key)
     }
+    // The optional birthday is personal and stays on the device only: signing out
+    // removes it so it does not linger on a shared phone.
+    clearBirthday()
   } catch { /* storage disabled — nothing was cached, so nothing to clear */ }
 }
 
@@ -153,7 +156,8 @@ const MealPrepView     = lazy(() => import('./components/views/MealPrepView'))
 const SettingsView     = lazy(() => import('./components/views/SettingsView'))
 import ErrorBoundary from './components/ErrorBoundary'
 import { useOnline } from './lib/useOnline'
-import SnowLayer from './components/SnowLayer'
+import SeasonLayer from './components/SeasonLayer'
+import { clearBirthday } from './lib/birthday'
 import { burstConfetti } from './lib/confetti'
 import { canPlayEffect } from './lib/funPrefs'
 import { haptic } from './lib/haptics'
@@ -1023,7 +1027,7 @@ function AppInner({ setLanguage }) {
         </LazyScreen>
       )}
 
-      <SnowLayer />
+      <SeasonLayer />
       {funNotice && !pendingDelete && !deleteNotice && (
         <UndoToast key={funNotice.id} message={funNotice.text} duration={4200} onDismiss={() => setFunNotice(null)} />
       )}
