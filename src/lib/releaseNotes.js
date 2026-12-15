@@ -12,7 +12,7 @@ export const RELEASE_NOTES = [
       timers: null,
       scaler: null,
       surprise: null,
-      streak: null,
+      streak: { en: 'Cooking streak: Stats shows a flame with how many weeks in a row you have cooked, plus the last eight weeks as dots. It uses the cooks you already log; nothing new is stored.', nl: 'Kookreeks: Statistieken toont een vlammetje met hoeveel weken achter elkaar je hebt gekookt, plus de afgelopen acht weken als stippen. Het gebruikt de kookbeurten die je al noteert; er wordt niets nieuws opgeslagen.' },
       swipe: null,
       shopping: null,
       flip: null,
