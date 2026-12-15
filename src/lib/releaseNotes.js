@@ -10,7 +10,7 @@ export const RELEASE_NOTES = [
       foundation: { en: 'Fun & motion: soft animations, haptics, confetti for milestones, drawn empty states, December snow and a few hidden surprises. Each can be switched off in Settings, and nothing moves when Reduce Motion is on.', nl: 'Plezier & beweging: zachte animaties, trillingen, confetti bij mijlpalen, getekende lege schermen, sneeuw in december en een paar verborgen verrassingen. Alles kan uit bij Instellingen, en niets beweegt als Minder beweging aan staat.' },
       cookingMode: null,
       timers: null,
-      scaler: null,
+      scaler: { en: 'Serving scaler: a slider next to the stepper, amounts rounded the way you measure them (½, ⅓, 5 g steps) and a quick way back to the original. Your saved recipe never changes.', nl: 'Porties omrekenen: een schuifregelaar naast de knoppen, hoeveelheden afgerond zoals je ze afmeet (½, ⅓, stappen van 5 g) en snel terug naar het origineel. Je opgeslagen recept verandert nooit.' },
       surprise: null,
       streak: null,
       swipe: null,
