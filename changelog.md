@@ -1,0 +1,36 @@
+# Changelog
+
+What changed in each release, in plain words. The newest release is first. The same
+lines appear inside the app under Settings → What's new (from `src/lib/releaseNotes.js`).
+Releases before 1.0.44 were not written down, so the history starts here.
+
+## 1.0.44 — 15 December 2026
+
+A release about making the app more fun to use, without getting in the way. Every
+flourish can be switched off in Settings → App → Fun & motion, and nothing moves,
+buzzes or snows when Reduce motion is on or your device asks for reduced motion.
+
+- **Fun & motion:** soft animations, haptics, confetti for milestones (recipes 1, 10,
+  25, 50 and 100, your first collection, cooking streaks), drawn empty states, playful
+  loading lines and a few hidden surprises. Four switches plus Reduce motion.
+- **Seasonal touches:** snow in December, New Year fireworks, hearts for favourites in
+  Valentine's week, a Halloween bat, a hidden Easter egg, pancakes in the loading text
+  around Shrove Tuesday, and greetings on King's Day and Sinterklaas. One switch turns
+  them all off.
+- **Birthday:** an optional day and month in your profile. A party hat and a little
+  confetti on the day. Kept on your device only, removed when you sign out.
+- **Cooking mode:** swipe or use the arrow keys, see every ingredient in one tap, and
+  pick up where you left off.
+- **Timers:** tap a time in a step (like 25 min or 1 hour 10 min) to start a timer; run
+  several at once and get a banner when one is done.
+- **Serving scaler:** a slider next to the stepper, amounts rounded the way you measure
+  them (½, ⅓, steps of 5 g) and a quick way back to the original.
+- **Surprise me:** a dice button on the Recipes tab rolls a random recipe, optionally
+  from one collection, category or tag.
+- **Cooking streak:** Stats shows how many weeks in a row you have cooked.
+- **Recipe cards:** swipe right to favourite, left for collections, or use the ⋯ button;
+  every change has an Undo. The ↻ button turns a card over to show its ingredients.
+- **Shopping list:** a pop when you tick an item, Undo after removing items, and a
+  Share list button that sends the unchecked items as text.
+- **Behind the scenes:** the backup file now also carries your birthday if you set one,
+  and about 120 unused texts and a handful of unused helpers were removed.

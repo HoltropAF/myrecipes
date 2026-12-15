@@ -868,7 +868,7 @@ function AppInner({ setLanguage }) {
             <div style={{ fontSize: 11, color: 'var(--charcoal-soft)', fontFamily: 'var(--font-mono)', marginTop: 2 }}>
               {t('app.updateReady')}{' '}
               <a
-                href="https://github.com/HoltropAF/myrecipes/commits/main"
+                href="https://github.com/HoltropAF/myrecipes/blob/main/changelog.md"
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ color: 'var(--tomato-deep)', fontWeight: 600 }}

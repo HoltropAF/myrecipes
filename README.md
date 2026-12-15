@@ -32,8 +32,9 @@
 - **Cook without the mess**: big-letter cooking mode, timers found in the steps, scaling and metric or US units
 - **Shop smarter**: add a recipe's ingredients to one list, merged and sorted by supermarket aisle
 - **Plan the week**: a calm week planner, with room for "eating out" and leftovers too
-- **Stop deciding**: let the app pick a dinner, see what you can make from what's in the fridge, or open your Dopamine Menu of sure-fire favourites
-- **Remember what worked**: heart your favourites, log each cook with a thumbs up and a note, and spot forgotten gems
+- **Stop deciding**: let the app pick a dinner, roll the dice with Surprise me, see what you can make from what's in the fridge, or open your Dopamine Menu of sure-fire favourites
+- **Remember what worked**: heart your favourites (swipe a card or use its menu), log each cook with a thumbs up and a note, keep a weekly cooking streak and spot forgotten gems
+- **A little fun**: soft animations, a bit of confetti for milestones, drawn empty states, and seasonal touches like December snow. All optional, and all off when Reduce motion is on
 - **Take it with you**: installs on your phone like an app, in English or Dutch, light or dark
 
 ## Start cooking
@@ -57,6 +58,8 @@ Just curious? Tap **Continue as guest** for a demo cookbook; nothing is saved. T
 The [Setup guide](https://github.com/HoltropAF/myrecipes/wiki/Setup-guide) walks through levels 2 and 3, and a backup from Settings moves your recipes between them. Want to work on the code or help build it? Head to the [Developer guide](https://github.com/HoltropAF/myrecipes/wiki/Developer-guide). myrecipes is open source under the [MIT licence](LICENSE).
 
 ## Learn more
+
+What changed in each release is in the [changelog](changelog.md), and inside the app under Settings → What's new.
 
 The [wiki](https://github.com/HoltropAF/myrecipes/wiki) has the rest: [getting started and backups](https://github.com/HoltropAF/myrecipes/wiki/Using-the-app), everything the app can do in [Features](https://github.com/HoltropAF/myrecipes/wiki/Features), and [troubleshooting](https://github.com/HoltropAF/myrecipes/wiki/Troubleshooting).
 

@@ -18,4 +18,8 @@ The local regression pass uses synthetic browser sessions and stubbed Supabase r
 
 ### JSON backup contents
 
-The version 3 file contains recipes, groups, cooking history, list items, meal-plan groups, collections and their recipe links, preferences, and personal ingredient words. It reads ordered pages across the server row limit and aborts on a failed page. Pause edits during export so the paged reads see a stable library. Photo URLs and paths are references. Keep separate copies of original image files and verify access before retiring the source deployment.
+The version 3 file contains recipes, groups, cooking history, list items, meal-plan groups, collections and their recipe links, preferences, and personal ingredient words. A `local_preferences` object also carries settings that live only on the device (today: the optional birthday); a restore applies it only where the device has none. It reads ordered pages across the server row limit and aborts on a failed page. Pause edits during export so the paged reads see a stable library. Photo URLs and paths are references. Keep separate copies of original image files and verify access before retiring the source deployment.
+
+## Releasing
+
+Work on a branch and open a pull request; CI runs lint, tests and build. Vercel's free plan rate-limits deployments, so collect changes into larger releases and merge at most about once a day. Each release gets one entry at the top of `changelog.md`, a matching line in `src/lib/releaseNotes.js` (shown under Settings → What's new) and a version bump in `package.json` and `package-lock.json`.

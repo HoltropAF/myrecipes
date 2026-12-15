@@ -465,7 +465,7 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
         {__BUILD_COMMIT__ && <div><dt>Git commit</dt><dd><a href={REPOSITORY_URL + '/commit/' + __BUILD_COMMIT__}>{__BUILD_COMMIT__.slice(0, 7)}</a></dd></div>}
       </dl>
       <ReleaseNotesList lang={lang} />
-      <a href={REPOSITORY_URL + '/commits/main'}>{t('settings.instanceChangelog')}</a>
+      <a href={REPOSITORY_URL + '/blob/main/changelog.md'}>{t('settings.instanceChangelog')}</a>
       <form method="dialog"><button type="submit">{t('inline.close')}</button></form>
     </dialog>
   </section>
