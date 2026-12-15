@@ -13,7 +13,7 @@ import { readNotebook, saveNotebook } from '../../lib/notebookPreferences'
 import './home-view.css'
 
 export default function HomeView({ recipes, cookStats, onSelectRecipe, onAddRecipe, onCreateFridgeRecipe, onImportRecipe, onLogCook, onOpenStats, onOpenPlanner, isGuest, scope, demoMealGroups }) {
-  const { t, lang } = useT()
+  const { t } = useT()
   const [ingredientText, setIngredientText] = useState(() => readNotebook(scope).ingredients)
   function updateIngredients(text) {
     setIngredientText(text)
@@ -36,29 +36,29 @@ export default function HomeView({ recipes, cookStats, onSelectRecipe, onAddReci
         <RecipeNotebook key={scope} recipes={recipes} scope={scope} demoMealGroups={demoMealGroups}
           onSelectRecipe={onSelectRecipe} onOpenPlanner={onOpenPlanner} onCreateFridgeRecipe={onCreateFridgeRecipe} />
       </section>
-      <button className="notebook-tools-trigger" type="button" onClick={() => setToolsOpen(true)} aria-label={lang === 'nl' ? 'Keukenopties' : 'Kitchen tools'}>⋯</button>
+      <button className="notebook-tools-trigger" type="button" onClick={() => setToolsOpen(true)} aria-label={t('inline.kitchen_tools')}>⋯</button>
       {toolsOpen && createPortal(
         <div className="feedback-sheet" onMouseDown={event => event.target === event.currentTarget && setToolsOpen(false)}>
           <div className="feedback-sheet__panel home-tools" role="dialog" aria-modal="true" aria-labelledby="home-tools-title">
-            <button type="button" className="feedback-sheet__close" onClick={() => setToolsOpen(false)} aria-label={lang === 'nl' ? 'Sluiten' : 'Close'} autoFocus>×</button>
-            <h3 id="home-tools-title">{lang === 'nl' ? 'Keukenopties' : 'Kitchen tools'}</h3>
-            <HomeRow icon={<DinnerBellIcon />} label={lang === 'nl' ? 'Maaltijdplanner' : 'Meal planner'} onClick={() => fromTools(onOpenPlanner)} />
+            <button type="button" className="feedback-sheet__close" onClick={() => setToolsOpen(false)} aria-label={t('inline.close')} autoFocus>×</button>
+            <h3 id="home-tools-title">{t('inline.kitchen_tools')}</h3>
+            <HomeRow icon={<DinnerBellIcon />} label={t('inline.meal_planner')} onClick={() => fromTools(onOpenPlanner)} />
             <DecideCard recipes={recipes} cookStats={cookStats} onSelect={recipe => fromTools(() => onSelectRecipe(recipe))} homeCompact isGuest={isGuest} />
             {!isGuest && <>
               <HomeRow icon={<RecipeAddIcon />} label={t('fab.addRecipe')} onClick={() => fromTools(onAddRecipe)} />
-              <HomeRow icon={<ImportIcon />} label={lang === 'nl' ? 'Recept importeren' : 'Import recipe'} onClick={() => fromTools(onImportRecipe)} />
+              <HomeRow icon={<ImportIcon />} label={t('inline.import_recipe')} onClick={() => fromTools(onImportRecipe)} />
               <HomeRow icon={<LogIcon />} label={t('fab.logCook')} onClick={() => fromTools(onLogCook)} />
             </>}
             <HomeRow icon={<FridgeIcon />} label={t('whatCanIMake.homeLabel', 'What can I make?')} onClick={() => fromTools(() => setFridgeOpen(true))} />
             <HomeRow icon={<StatsIcon />} label={t('home.stats', 'Kitchen stats')} onClick={() => fromTools(onOpenStats)} />
-            {!isGuest && <HomeRow icon={<ReportIcon />} label={lang === 'nl' ? 'Meld iets' : 'Report something'} onClick={() => fromTools(() => setReportOpen(true))} />}
+            {!isGuest && <HomeRow icon={<ReportIcon />} label={t('inline.report_something')} onClick={() => fromTools(() => setReportOpen(true))} />}
           </div>
         </div>, document.body
       )}
       {reportOpen && createPortal(<FeedbackSheet onClose={() => setReportOpen(false)} />, document.body)}
       {fridgeOpen && createPortal(
         <div className="feedback-sheet" role="presentation" onMouseDown={event => event.target === event.currentTarget && setFridgeOpen(false)}>
-          <div className="feedback-sheet__panel cookbook-sheet" role="dialog" aria-modal="true" aria-label={lang === "nl" ? "Koelkastlijst" : "Fridge list"} style={{ maxHeight: '82dvh', overflowY: 'auto' }}>
+          <div className="feedback-sheet__panel cookbook-sheet" role="dialog" aria-modal="true" aria-label={t('inline.fridge_list')} style={{ maxHeight: '82dvh', overflowY: 'auto' }}>
             <button className="feedback-sheet__close" type="button" onClick={() => setFridgeOpen(false)} aria-label="Close">×</button>
             <div style={{ height: 22 }} />
             <WhatCanIMake

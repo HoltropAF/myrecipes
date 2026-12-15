@@ -230,7 +230,7 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
     ]
     const savedSteps = isEditing || (initialRecipe && method === initialMethod) ? stepGroups : [{ group: t('stepsStep.commonSections')[0], items: parseStepBlock(method) }]
     if (!isEditing && (!savedIngredients.some(group => group.items.length) || !savedSteps.some(group => group.items.some(item => item.content.trim())))) {
-      setError(nl ? 'Vul minstens één ingrediënt en één bereidingsstap in.' : 'Enter at least one ingredient and one method step.')
+      setError(t('inline.enter_at_least_one_ingredient'))
       return
     }
     setSaving(true)
@@ -308,7 +308,7 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
         if (collectionId) {
           const { error: linkError } = await supabase.from('collection_recipes')
             .upsert({ collection_id: collectionId, recipe_id: data.id }, { onConflict: 'collection_id,recipe_id', ignoreDuplicates: true })
-          if (linkError) throw new Error(nl ? 'Het recept is opgeslagen, maar koppelen aan de collectie is niet gelukt. Probeer opnieuw.' : 'The recipe was saved, but linking the collection failed. Try again.')
+          if (linkError) throw new Error(t('inline.the_recipe_was_saved_but'))
         }
       }
       onSaved?.(data)
@@ -324,7 +324,7 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
       {isEditing ? <WizardHeader stepIndex={stepIndex} total={STEPS.length} onClose={onClose} onBack={stepIndex > 0 ? goBack : null} isEditing onJump={setStepIndex} /> : (
         <header className="recipe-editor__header">
           <button type="button" className="recipe-editor__close" onClick={() => leave(onClose)}>{t('wizard.close')}</button>
-          <h1>{nl ? 'Recept toevoegen' : 'Add recipe'}</h1>
+          <h1>{t('inline.add_recipe')}</h1>
         </header>
       )}
 
@@ -334,10 +334,10 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
         )}
         {!isEditing && <>
           {onSwitchToImport && <div className="recipe-editor__switch">
-            <button type="button" aria-pressed="true" onClick={() => document.getElementById('new-recipe-name')?.focus()}>{nl ? 'Zelf schrijven' : 'Write it'}</button>
-            <button type="button" onClick={() => leave(onSwitchToImport)}>{nl ? 'Importeren via link' : 'Import from link'}</button>
+            <button type="button" aria-pressed="true" onClick={() => document.getElementById('new-recipe-name')?.focus()}>{t('inline.write_it')}</button>
+            <button type="button" onClick={() => leave(onSwitchToImport)}>{t('inline.import_from_link')}</button>
           </div>}
-          <div className="recipe-editor__tabs" role="tablist" aria-label={nl ? 'Receptonderdelen' : 'Recipe sections'}>
+          <div className="recipe-editor__tabs" role="tablist" aria-label={t('inline.recipe_sections')}>
             {(nl ? ['Recept', 'Ingrediënten', 'Bereiding', 'Overig'] : ['Recipe', 'Ingredients', 'Method', 'Other']).map((label, index) => (
               <button type="button" role="tab" id={'editor-tab-' + index} aria-selected={activeTab === index}
                 aria-controls={'editor-panel-' + index} key={label} onClick={() => setActiveTab(index)}>{label}</button>
@@ -345,54 +345,54 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
           </div>
           <div className="recipe-editor__binder">
           <section id="editor-panel-0" role="tabpanel" aria-labelledby="editor-tab-0" hidden={activeTab !== 0}>
-          <label>{nl ? 'Naam van het recept' : 'Recipe name'}
-            <input id="new-recipe-name" value={title} onChange={event => setTitle(event.target.value)} placeholder={nl ? 'Bijv. noedels met misoboter' : 'e.g. Miso butter noodles'} />
+          <label>{t('inline.recipe_name')}
+            <input id="new-recipe-name" value={title} onChange={event => setTitle(event.target.value)} placeholder={t('inline.e_g_miso_butter_noodles')} />
           </label>
-          <RecipeEditorPhoto title={title} src={photoPreview} nl={nl} onCrop={setCrop}
+          <RecipeEditorPhoto title={title} src={photoPreview} onCrop={setCrop}
             onFile={file => { setCrop(null); setDirty(true); handlePhotoChange(file) }}
             onUrl={url => { setCrop(null); setDirty(true); handlePhotoUrlPaste(url) }} />
           <div className="recipe-editor__meta">
-            <label>{nl ? 'Collectie' : 'Collection'}
+            <label>{t('inline.collection')}
               <select value={collectionId} onChange={event => setCollectionId(event.target.value)}>
-                <option value="">{nl ? 'Geen collectie' : 'No collection'}</option>
+                <option value="">{t('inline.no_collection')}</option>
                 {collections.map(collection => <option value={collection.id} key={collection.id}>{collection.name}</option>)}
               </select>
             </label>
-            <div className="recipe-editor__meta-row"><span>{nl ? 'Categorie' : 'Category'}</span>
+            <div className="recipe-editor__meta-row"><span>{t('inline.category')}</span>
               <PickOrNew value={category} onChange={value => { setDirty(true); setCategory(value); setSubcategory('') }}
-                options={existingCategories} placeholder={nl ? 'Kies een categorie' : 'Choose a category'} />
+                options={existingCategories} placeholder={t('inline.choose_a_category')} />
             </div>
-            {category && <div className="recipe-editor__meta-row"><span>{nl ? 'Subcategorie' : 'Subcategory'}</span>
+            {category && <div className="recipe-editor__meta-row"><span>{t('inline.subcategory')}</span>
               <PickOrNew value={subcategory} onChange={value => { setDirty(true); setSubcategory(value) }}
-                options={existingSubcategories[category] || []} placeholder={nl ? 'Optioneel' : 'Optional'} />
+                options={existingSubcategories[category] || []} placeholder={t('inline.optional')} />
             </div>}
-            <label>{nl ? 'Minuten' : 'Minutes'}<span><input type="number" min="1" value={totalMinutes}
+            <label>{t('inline.minutes')}<span><input type="number" min="1" value={totalMinutes}
               onChange={event => setTotalMinutes(event.target.value)} /><small>min</small></span></label>
-            <label>{nl ? 'Porties' : 'Servings'}<span><input type="number" min="1" value={servings}
+            <label>{t('inline.servings')}<span><input type="number" min="1" value={servings}
               onChange={event => setServings(event.target.value)} /><small>{nl ? 'porties' : Number(servings) === 1 ? 'serving' : 'servings'}</small></span></label>
           </div>
           </section>
           <section id="editor-panel-1" role="tabpanel" aria-labelledby="editor-tab-1" hidden={activeTab !== 1}>
-          <h2>{nl ? 'Ingrediënten' : 'Ingredients'}</h2>
-          <p>{nl ? 'Plak of schrijf één ingrediënt per regel.' : 'Paste or write one ingredient per line.'}</p>
+          <h2>{t('inline.ingredients')}</h2>
+          <p>{t('inline.paste_or_write_one_ingredient')}</p>
           <textarea value={ingredientPaste} onChange={event => setIngredientPaste(event.target.value)} rows={3}
-            aria-label={nl ? 'Ingrediënten' : 'Ingredients'} placeholder={'200 g noodles\n1 tbsp miso'} />
+            aria-label={t('inline.ingredients')} placeholder={'200 g noodles\n1 tbsp miso'} />
           {manualGroups.map(group => <fieldset key={group.id}>
-            <legend>{nl ? 'Ingrediëntengroep' : 'Ingredient group'}</legend>
-            <label>{nl ? 'Groepsnaam' : 'Group name'}<input value={group.name} onChange={event => changeGroup(group.id, { name: event.target.value })} /></label>
-            <label>{nl ? 'Ingrediënten' : 'Ingredients'}<textarea rows={2} value={group.text} onChange={event => changeGroup(group.id, { text: event.target.value })} /></label>
-            <button type="button" className="recipe-editor__quiet" onClick={() => setManualGroups(current => current.filter(item => item.id !== group.id))}>{nl ? 'Verwijderen' : 'Remove'}</button>
+            <legend>{t('inline.ingredient_group')}</legend>
+            <label>{t('inline.group_name')}<input value={group.name} onChange={event => changeGroup(group.id, { name: event.target.value })} /></label>
+            <label>{t('inline.ingredients')}<textarea rows={2} value={group.text} onChange={event => changeGroup(group.id, { text: event.target.value })} /></label>
+            <button type="button" className="recipe-editor__quiet" onClick={() => setManualGroups(current => current.filter(item => item.id !== group.id))}>{t('inline.remove')}</button>
           </fieldset>)}
           <button type="button" className="recipe-editor__quiet" onClick={() => setManualGroups(current => [...current, { id: crypto.randomUUID(), name: '', text: '' }])}>
-            <span className="recipe-editor__plus" aria-hidden="true">+</span> {nl ? 'Ingrediëntengroep toevoegen' : 'Add ingredient group'}
+            <span className="recipe-editor__plus" aria-hidden="true">+</span> {t('inline.add_ingredient_group')}
           </button>
-          <p className="recipe-editor__hint">{nl ? 'Optioneel. Maak een aparte lijst voor bijvoorbeeld een saus of topping.' : 'Optional. Add a separate list for a sauce, topping, or another part of the recipe.'}</p>
+          <p className="recipe-editor__hint">{t('inline.optional_add_a_separate_list')}</p>
           </section>
           <section id="editor-panel-2" role="tabpanel" aria-labelledby="editor-tab-2" hidden={activeTab !== 2}>
-          <h2>{nl ? 'Bereiding' : 'Method'}</h2>
-          <p>{nl ? 'Plak of schrijf één stap per regel.' : 'Write or paste one step per line.'}</p>
+          <h2>{t('inline.method')}</h2>
+          <p>{t('inline.write_or_paste_one_step')}</p>
           <textarea value={method} onChange={event => setMethod(event.target.value)} rows={3}
-            aria-label={nl ? 'Bereiding' : 'Method'} placeholder={nl ? 'Kook de noedels.' : 'Cook the noodles.'} />
+            aria-label={t('inline.method')} placeholder={t('inline.cook_the_noodles')} />
           </section>
           </div>
         </>}
@@ -410,7 +410,7 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
         {(!isEditing || step === 'extras' || step === 'variant') && <section id={isEditing ? undefined : 'editor-panel-3'}
           className={isEditing ? undefined : 'recipe-editor__other'} role={isEditing ? undefined : 'tabpanel'}
           aria-labelledby={isEditing ? undefined : 'editor-tab-3'} hidden={!isEditing && activeTab !== 3}>
-          {!isEditing && <h2>{nl ? 'Notities en bewaren' : 'Notes & storage'}</h2>}
+          {!isEditing && <h2>{t('inline.notes_storage')}</h2>}
           {(!isEditing || step === 'extras') && <ExtrasStep section={isEditing ? 'all' : 'storage'}
             title={title}
             servings={servings} setServings={setServings}
@@ -462,10 +462,10 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
         if (confirmation.current.returnValue === 'discard') pendingAction.current?.()
         pendingAction.current = null
       }}>
-        <h2>{nl ? 'Wijzigingen weggooien?' : 'Discard changes?'}</h2>
+        <h2>{t('inline.discard_changes')}</h2>
         <form method="dialog" className="recipe-editor__switch">
-          <button value="keep">{nl ? 'Verder schrijven' : 'Keep editing'}</button>
-          <button value="discard">{nl ? 'Weggooien' : 'Discard changes'}</button>
+          <button value="keep">{t('inline.keep_editing')}</button>
+          <button value="discard">{t('inline.discard_changes_2')}</button>
         </form>
       </dialog>}
     </div>
