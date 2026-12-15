@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '../../lib/supabase'
 import LoadingGyoza from '../LoadingGyoza'
+import StreakCard from '../StreakCard'
 import { useT } from '../../lib/i18n'
 import { daysBetween, relativeDayLabel } from '../../lib/dateUtils'
 
@@ -33,6 +34,7 @@ export default function StatsView({ recipes, isGuest = false, demoCookLog = null
 
   const cookLog = isGuest ? (demoCookLog || []) : (remoteLog || [])
   const loading = !isGuest && remoteLog === null
+  const streakDates = cookLog.map(entry => entry.cooked_date).filter(Boolean)
 
   const stats = useMemo(() => {
     const recipeById = Object.fromEntries(recipes.map(r => [r.id, r]))
@@ -107,6 +109,8 @@ export default function StatsView({ recipes, isGuest = false, demoCookLog = null
         <Tile value={stats.triedCount} label={t('stats.tileTried')} />
         <Tile value={stats.neverCooked} label={t('stats.tileNever')} />
       </div>
+
+      <StreakCard dates={streakDates} />
 
       {stats.totalCooks === 0 && !isGuest && (
         <div style={{
