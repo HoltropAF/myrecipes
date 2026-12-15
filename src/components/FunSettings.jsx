@@ -7,9 +7,8 @@ import { useFunPrefs, setFunPrefs } from '../lib/funPrefs'
 import { haptic } from '../lib/haptics'
 import { announce, createTapCounter, isSecretThemeUnlocked, unlockSecretTheme } from '../lib/secrets'
 import { PREVIEWABLE } from '../lib/seasons.js'
-import { getPreview, setPreview } from '../lib/seasonState'
+import { getPreview, setPreview, useActiveSeasons } from '../lib/seasonState'
 import { loadBirthday, isBirthday } from '../lib/birthday'
-import { useActiveSeasons } from '../lib/seasonState'
 import '../fun/seasons.css'
 
 function SwitchRow({ label, hint, checked, onChange, disabled }) {
