@@ -5,9 +5,25 @@ import { createContext, useContext } from 'react'
 
 export const LanguageContext = createContext('en')
 
+// Texts for the Fun & motion features live in src/lib/i18nFun/<feature>.js, each
+// exporting { en, nl }; they are merged here under t('fun.<feature>.…'). A
+// separate file per feature keeps parallel changes from colliding in this one.
+const funFiles = import.meta.glob('./i18nFun/*.js', { eager: true })
+const fun = { en: {}, nl: {} }
+for (const [path, mod] of Object.entries(funFiles)) {
+  const name = path.split('/').pop().replace('.js', '')
+  fun.en[name] = mod.default.en
+  fun.nl[name] = mod.default.nl
+}
+let merged = null
+function translationsFor(lang) {
+  if (!merged) merged = { en: { ...en, fun: fun.en }, nl: { ...nl, fun: fun.nl } }
+  return merged[lang === 'nl' ? 'nl' : 'en']
+}
+
 export function useT() {
   const lang = useContext(LanguageContext)
-  const translations = lang === 'nl' ? nl : en
+  const translations = translationsFor(lang)
 
   // `fallback` is what you get when the key is missing. Without it, t() returns
   // the key path itself — which is always truthy, so the common idiom

@@ -1,4 +1,5 @@
 import ModalSheet from './ModalSheet'
+import { haptic } from '../lib/haptics'
 // A single recipe: photo header, binder tabs (Info, Ingredients, Steps, Log,
 // Storage), scaling, units, the favourite heart, collections and adding to the
 // shopping list.
@@ -45,6 +46,7 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
   const toggleFavourite = async () => {
     const next = !favourite
     setFavourite(next)
+    haptic('favourite')
     const { error } = await supabase.from('recipes').update({ wishlist: next }).eq('id', recipe.id)
     if (error) setFavourite(!next)
     else onFavouriteChanged?.(recipe.id, next)
@@ -110,6 +112,7 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
   }
 
   const toggleIngredientChecked = (id) => {
+    haptic('tick')
     setCheckedIngredients(prev => {
       const next = new Set(prev)
       if (next.has(id)) next.delete(id)

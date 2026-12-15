@@ -2,10 +2,12 @@
 // duplicate items and a grace period before checked items vanish.
 
 import { useState, useEffect, useMemo, useRef } from 'react'
+import { haptic } from '../../lib/haptics'
 import { supabase } from '../../lib/supabase'
 import { normalizeName, formatAmount } from '../../lib/ingredientParser'
 import { classifyAisle, isAlwaysStocked, AISLE_ORDER } from '../../lib/aisles'
 import LoadingGyoza from '../LoadingGyoza'
+import EmptyState from '../EmptyState'
 import SwipeToDelete from '../SwipeToDelete'
 import { useT } from '../../lib/i18n'
 import { createCheckedItemGrace } from '../../lib/checkedItemGrace'
@@ -117,6 +119,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
   const setGroupChecked = (ids, checked) => {
     const affected = items.filter(item => ids.includes(item.id) && !!item.checked !== checked)
     if (!affected.length) return
+    haptic('tick')
     return saveChange(
       () => supabase.from('shopping_list').update({ checked }).in('id', affected.map(item => item.id)),
       () => {
@@ -276,7 +279,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
       ) : loading ? (
         <LoadingGyoza label={t('shopping.loading')} />
       ) : mergedList.length === 0 ? (
-        <Empty>{t('shopping.emptyState')}</Empty>
+        <EmptyState kind="shopping">{t('shopping.emptyState')}</EmptyState>
       ) : (
         <>
           {checkedCount > 0 && <button type="button" onClick={() => setHideChecked(value => !value)} aria-pressed={hideChecked} style={{ ...checkedActionStyle, marginBottom: 14 }}>

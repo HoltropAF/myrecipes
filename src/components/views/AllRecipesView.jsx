@@ -4,6 +4,7 @@ import ModalSheet from '../ModalSheet'
 
 import { Fragment, useState, useMemo } from 'react'
 import LoadingGyoza from '../LoadingGyoza'
+import EmptyState from '../EmptyState'
 import { CATEGORY_ICONS } from '../../lib/categories'
 import { MEAL_TYPES, ALLERGEN_LABELS, DIET_TAGS } from '../../lib/recipeTags'
 import { useT } from '../../lib/i18n'
@@ -277,11 +278,11 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
       {loading ? (
         <LoadingGyoza label={t('recipesView.loadingLabel')} />
       ) : visibleRecipes.length === 0 ? (
-        <Empty>{query || activeFilterCount > 0 || activeCollection ? t('recipesView.noMatch') : t('recipesView.noRecipes')}
+        <EmptyState kind={query || activeFilterCount > 0 ? 'search' : activeCollection ? 'collection' : 'recipes'}>{query || activeFilterCount > 0 || activeCollection ? t('recipesView.noMatch') : t('recipesView.noRecipes')}
           {(query || activeFilterCount > 0 || activeCollection) && <button type="button" onClick={() => { setQuery(''); clearRecipeFilters() }} style={filterButtonStyle}>
             {t('inline.clear_search_and_filters')}
           </button>}
-        </Empty>
+        </EmptyState>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {existingGroups.length > 0 && <section style={{ display: 'grid', gap: 10 }}>
@@ -440,7 +441,7 @@ export function RecipeCard({ recipe: r, onClick, highlightIngredient, compactMod
 
   if (compactMode) {
     return (
-      <div {...pressable(onClick)} style={{
+      <div {...pressable(onClick)} className="mr-card mr-in" style={{
         background: 'var(--card)', borderRadius: 8, padding: '8px 12px', cursor: 'pointer',
         border: `1px solid ${mergeSelected ? 'var(--tomato)' : 'var(--line)'}`,
         display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8,
@@ -466,7 +467,7 @@ export function RecipeCard({ recipe: r, onClick, highlightIngredient, compactMod
   }
 
   return (
-    <div {...pressable(onClick)} style={{
+    <div {...pressable(onClick)} className="mr-card mr-in" style={{
       background: 'var(--card)', borderRadius: 10, padding: '14px 16px', cursor: 'pointer',
       border: `1px solid ${mergeSelected ? 'var(--tomato)' : 'var(--line)'}`,
       display: 'flex', gap: 12, alignItems: 'center',
@@ -932,14 +933,6 @@ function AllergenBadge({ children, diet = false }) {
       color: diet ? 'var(--sage)' : 'var(--charcoal-soft)',
       background: diet ? 'var(--sage-light)' : 'var(--parchment-dim)',
     }}>{children}</span>
-  )
-}
-
-function Empty({ children }) {
-  return (
-    <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--charcoal-soft)', fontSize: 13, textAlign: 'center', padding: '40px 0' }}>
-      {children}
-    </div>
   )
 }
 

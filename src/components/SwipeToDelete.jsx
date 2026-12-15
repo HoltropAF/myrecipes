@@ -1,4 +1,6 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
+import { getMotionMode } from '../lib/funPrefs'
+import { haptic } from '../lib/haptics'
 import { useT } from '../lib/i18n'
 
 /**
@@ -12,6 +14,22 @@ export default function SwipeToDelete({ children, onDelete, deleteLabel, hasVisi
   const [dragging, setDragging] = useState(false)
   const startX = useRef(0)
   const startDragX = useRef(0)
+  const rootRef = useRef(null)
+  const leaveTimer = useRef(null)
+  const [leaving, setLeaving] = useState(false)
+  useEffect(() => () => clearTimeout(leaveTimer.current), [])
+  // The row fades (and in full motion shrinks) away before it is actually
+  // deleted. With animations off, or Reduce Motion, it is just a fade.
+  const commitDelete = () => {
+    if (leaving) return
+    haptic('delete')
+    const mode = getMotionMode()
+    if (mode === 'off') { onDelete(); return }
+    const el = rootRef.current
+    if (el && mode === 'full') { el.style.maxHeight = el.offsetHeight + 'px'; el.getBoundingClientRect() }
+    setLeaving(true)
+    leaveTimer.current = setTimeout(onDelete, 230)
+  }
   const THRESHOLD = -70
   const MAX_DRAG = -90
 
@@ -30,17 +48,17 @@ export default function SwipeToDelete({ children, onDelete, deleteLabel, hasVisi
   const handleEnd = () => {
     setDragging(false)
     setDragX(0)
-    if (dragX < THRESHOLD) onDelete()
+    if (dragX < THRESHOLD) commitDelete()
   }
 
   return (
-    <div style={{ position: 'relative', overflow: 'hidden' }}>
+    <div ref={rootRef} className={leaving ? 'mr-leaving' : undefined} style={{ position: 'relative', overflow: 'hidden' }}>
       <div style={{
         position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'flex-end',
         background: 'var(--tomato)', paddingRight: 18,
       }}>
         {hasVisibleAction ? <span aria-hidden="true" style={{ color: '#fffdf9', fontWeight: 700 }}>{label}</span> : <button
-          onClick={onDelete}
+          onClick={commitDelete}
           style={{ background: 'none', border: 'none', color: '#fffdf9', fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
         >{label}</button>}
       </div>

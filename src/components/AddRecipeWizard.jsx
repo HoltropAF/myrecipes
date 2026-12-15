@@ -2,6 +2,7 @@
 // variant). Saves to the recipes table and uploads the photo to recipe-photos.
 
 import { useEffect, useRef, useState } from 'react'
+import { haptic } from '../lib/haptics'
 import { formatIngredientRow, parseIngredientBlock } from '../lib/ingredientParser'
 import { parseStepBlock } from '../lib/stepParser'
 import './wizard/recipe-editor.css'
@@ -311,6 +312,7 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
           if (linkError) throw new Error(t('inline.the_recipe_was_saved_but'))
         }
       }
+      haptic('save')
       onSaved?.(data)
     } catch (err) {
       setError(err.message || 'Something went wrong saving the recipe.')
