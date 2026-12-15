@@ -208,8 +208,6 @@ function AppInner({ setLanguage }) {
   const [palette, setPalette] = useState(() => {
     try { return localStorage.getItem('mr_palette_v1') || 'blush' } catch { return 'blush' }
   })
-  const [defaultCategory, setDefaultCategory] = useState(null)
-  const [recipeViewMode, setRecipeViewMode] = useState('folders') // 'folders' | 'list'
   const [recipeSearchMode, setRecipeSearchMode] = useState('title') // 'title' | 'ingredient'
   const [compactMode, setCompactMode] = useState(false)
   // Lifted out of AllRecipesView itself: that component fully unmounts
@@ -521,8 +519,6 @@ function AppInner({ setLanguage }) {
         }
         if (data.unit_system) setUnitSystem(data.unit_system)
         if (data.theme) setTheme(data.theme)
-        if (data.default_category) setDefaultCategory(data.default_category)
-        if (data.recipe_view_mode) setRecipeViewMode(data.recipe_view_mode)
         if (data.recipe_search_mode) setRecipeSearchMode(data.recipe_search_mode)
         if (data.compact_mode !== null && data.compact_mode !== undefined) setCompactMode(data.compact_mode)
         const languageResetKey = `${ENGLISH_LANGUAGE_RESET_PREFIX}_${session.user.id}`
@@ -567,9 +563,7 @@ function AppInner({ setLanguage }) {
     setTheme(draft.theme)
     setPalette(draft.palette || 'blush')
     try { localStorage.setItem('mr_palette_v1', draft.palette || 'blush') } catch { /* storage disabled */ }
-    setDefaultCategory(draft.defaultCategory)
     setUnitSystem(draft.unitSystem)
-    setRecipeViewMode(draft.recipeViewMode)
     setRecipeSearchMode(draft.recipeSearchMode)
     setCompactMode(draft.compactMode)
     setHomeIcon(draft.homeIcon)
@@ -577,9 +571,7 @@ function AppInner({ setLanguage }) {
     if (draft.language) setLanguage(draft.language)
     await savePreferences({
       theme: draft.theme,
-      default_category: draft.defaultCategory,
       unit_system: draft.unitSystem,
-      recipe_view_mode: draft.recipeViewMode,
       recipe_search_mode: draft.recipeSearchMode,
       compact_mode: draft.compactMode,
       language: draft.language,
@@ -948,9 +940,7 @@ function AppInner({ setLanguage }) {
                 onRecipesChanged={loadRecipes}
                 theme={theme}
                 palette={palette}
-                defaultCategory={defaultCategory}
                 unitSystem={unitSystem}
-                recipeViewMode={recipeViewMode}
                 recipeSearchMode={recipeSearchMode}
                 compactMode={compactMode}
                 homeIcon={homeIcon}
