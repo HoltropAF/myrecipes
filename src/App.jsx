@@ -915,8 +915,6 @@ function AppInner({ setLanguage }) {
             recipes={recipes}
             loading={!isGuest && !recipesLoaded && recipes.length === 0}
             onSelect={openRecipe}
-            defaultOpenCategory={defaultCategory}
-            viewMode={recipeViewMode}
             searchMode={recipeSearchMode}
             compactMode={compactMode}
             onCompactModeChange={value => { setCompactMode(value); savePreferences({ compact_mode: value }) }}
