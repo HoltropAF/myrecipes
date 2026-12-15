@@ -932,6 +932,7 @@ function AppInner({ setLanguage }) {
             onCollectionsChanged={loadCollections}
             isGuest={isGuest}
             onRecipesChanged={loadRecipes}
+            onFavouriteChanged={(id, value) => setRecipes(prev => prev.map(row => row.id === id ? { ...row, wishlist: value } : row))}
             recipeGroups={isGuest ? [] : recipeGroups}
           />
         )}

@@ -5,6 +5,10 @@ import ModalSheet from '../ModalSheet'
 import { Fragment, useState, useMemo } from 'react'
 import LoadingGyoza from '../LoadingGyoza'
 import EmptyState from '../EmptyState'
+import SwipeActions from '../SwipeActions'
+import QuickActionsSheet from '../QuickActionsSheet'
+import UndoToast from '../UndoToast'
+import { haptic } from '../../lib/haptics'
 import SurpriseSheet, { SurpriseButton } from '../SurpriseMe'
 import { CATEGORY_ICONS } from '../../lib/categories'
 import { MEAL_TYPES, ALLERGEN_LABELS, DIET_TAGS } from '../../lib/recipeTags'
@@ -31,7 +35,7 @@ const relativeLabels = (t) => ({
   years: (n) => t('relative.years')(n),
 })
 
-export default function AllRecipesView({ recipes, loading, onSelect, searchMode: defaultSearchMode = 'title', compactMode = false, cookCounts = {}, collections = [], collectionRecipeMap = {}, onCollectionsChanged, onRecipesChanged, recipeGroups = [], groupedView = false, onGroupedViewChange, sortBy = 'recent', onSortChange, linkedFirst = false, onLinkedFirstChange, mergeMode = false, onMergeModeChange }) {
+export default function AllRecipesView({ recipes, loading, onSelect, searchMode: defaultSearchMode = 'title', compactMode = false, cookCounts = {}, collections = [], collectionRecipeMap = {}, onCollectionsChanged, onRecipesChanged, recipeGroups = [], groupedView = false, onGroupedViewChange, sortBy = 'recent', onSortChange, linkedFirst = false, onLinkedFirstChange, mergeMode = false, onMergeModeChange, isGuest = false, onFavouriteChanged }) {
   const { t, lang } = useT()
   const [query, setQuery] = useState('')
   const [searchOverride, setSearchOverride] = useState(null)
@@ -42,6 +46,39 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
   const [showFilters, setShowFilters] = useState(false)
   const [wishlistOnly, setWishlistOnly] = useState(false)
   const [activeCollection, setActiveCollection] = useState(null)
+  // Quick actions on a card (swipe or the ⋯ button): favourite, collections, Undo.
+  const [quickTarget, setQuickTarget] = useState(null)
+  const [quickToast, setQuickToast] = useState(null)
+  useBackLayer(!!quickTarget, () => setQuickTarget(null), 'recipe-quick-actions')
+  const tell = (message, undo) => setQuickToast({ id: Date.now(), message, undo })
+  const applyFavourite = async (recipe, value) => {
+    if (!isGuest) {
+      const { error } = await supabase.from('recipes').update({ wishlist: value }).eq('id', recipe.id)
+      if (error) { tell(t('fun.swipe.failed')); return false }
+    }
+    onFavouriteChanged?.(recipe.id, value)
+    haptic('favourite')
+    return true
+  }
+  const toggleFavourite = async recipe => {
+    const next = !recipe.wishlist
+    if (await applyFavourite(recipe, next)) tell(t(next ? 'fun.swipe.favAdded' : 'fun.swipe.favRemoved')(recipe.title), () => applyFavourite(recipe, !next))
+  }
+  const applyCollection = async (recipe, col, member) => {
+    if (isGuest) return false
+    const query = member
+      ? supabase.from('collection_recipes').insert({ collection_id: col.id, recipe_id: recipe.id })
+      : supabase.from('collection_recipes').delete().eq('collection_id', col.id).eq('recipe_id', recipe.id)
+    const { error } = await query
+    if (error) { tell(t('fun.swipe.failed')); return false }
+    await onCollectionsChanged?.()
+    haptic('save')
+    return true
+  }
+  const toggleCollection = async (recipe, col) => {
+    const member = !(collectionRecipeMap[col.id] || new Set()).has(recipe.id)
+    if (await applyCollection(recipe, col, member)) tell(t(member ? 'fun.swipe.colAdded' : 'fun.swipe.colRemoved')(recipe.title, col.name), () => applyCollection(recipe, col, !member))
+  }
   const [showSurprise, setShowSurprise] = useState(false)
   const [targetGroupId, setTargetGroupId] = useState(null)
   const [mergeSelectedIds, setMergeSelectedIds] = useState(new Set())
@@ -281,6 +318,11 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
           </div>
         </details>
       )}
+      {quickToast && <UndoToast key={quickToast.id} message={quickToast.message} duration={5000}
+        onUndo={quickToast.undo ? async () => { const undo = quickToast.undo; setQuickToast(null); await undo() } : undefined}
+        onDismiss={() => setQuickToast(null)} />}
+      {quickTarget && <QuickActionsSheet recipe={recipes.find(r => r.id === quickTarget.id) || quickTarget} collections={collections} collectionRecipeMap={collectionRecipeMap}
+        onToggleFavourite={toggleFavourite} onToggleCollection={toggleCollection} onClose={() => setQuickTarget(null)} />}
       {loading ? (
         <LoadingGyoza label={t('recipesView.loadingLabel')} />
       ) : visibleRecipes.length === 0 ? (
@@ -329,6 +371,8 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
               <GroupCard group={item.group} members={item.members} matched={item.matched}
                 onOpen={() => setOpenGroupId(item.group.id)} />
             ) : (
+              <SwipeActions title={item.recipe.title} disabled={mergeMode}
+                onFavourite={() => toggleFavourite(item.recipe)} onCollections={() => setQuickTarget(item.recipe)} onMenu={() => setQuickTarget(item.recipe)}>
               <RecipeCard recipe={item.recipe}
                 onClick={() => {
                   if (!mergeMode) onSelect(item.recipe)
@@ -337,6 +381,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
                 highlightIngredient={searchMode === 'ingredient' ? query : null}
                 compactMode={compactMode} cookStat={cookCounts[item.recipe.id]}
                 mergeMode={mergeMode} mergeSelected={mergeSelectedIds.has(item.recipe.id)} />
+              </SwipeActions>
             )}
             </Fragment>)}
           </section>)}

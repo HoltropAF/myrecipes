@@ -1,0 +1,12 @@
+.mr-swipe { position: relative; overflow: hidden; border-radius: 10px; }
+.mr-swipe__bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font: 700 13px var(--font-body); color: #fffdf9; }
+.mr-swipe__bg--fav { background: var(--tomato); }
+.mr-swipe__bg--col { background: var(--sage); justify-content: flex-end; }
+.mr-swipe__card { position: relative; touch-action: pan-y; background: var(--card); }
+.mr-swipe__menu { position: absolute; top: 2px; right: 2px; z-index: 2; width: 44px; height: 44px; border: 0; background: none; color: var(--charcoal-soft); font-size: 20px; line-height: 1; cursor: pointer; border-radius: 10px; }
+.mr-swipe__menu:focus-visible { outline: 2px solid var(--tomato); }
+.mr-quick-sheet { background: var(--card); color: var(--charcoal); width: 100%; border-radius: 16px 16px 0 0; padding: 18px 18px calc(24px + env(safe-area-inset-bottom)); max-height: 80dvh; overflow-y: auto; }
+.mr-quick-sheet h2 { font: 700 17px var(--font-display); margin: 0 0 10px; overflow-wrap: anywhere; }
+.mr-quick-sheet h3 { font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--charcoal-soft); margin: 14px 0 4px; }
+.mr-quick-sheet button.mr-quick-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 4px; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: 15px var(--font-body); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.mr-quick-sheet button.mr-quick-row[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--tomato-deep); font-weight: 700; }
