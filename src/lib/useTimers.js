@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { getFunPrefs } from './funPrefs'
 
 // Several timers at once — rice, oven and sauce — since one recipe step almost
 // never maps to one thing you're waiting on.
@@ -108,7 +109,9 @@ export function useTimers(onFinish) {
 // from a user gesture chain because the timer was started by a tap.
 export function ringAlarm() {
   try {
-    navigator.vibrate?.([300, 150, 300])
+    // The alarm's buzz follows the Haptics switch (not Reduce Motion: it is a
+    // reminder you asked for, not decoration). Sound is left to the phone's mute.
+    if (getFunPrefs().haptics) navigator.vibrate?.([300, 150, 300])
   } catch { /* unsupported */ }
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext
