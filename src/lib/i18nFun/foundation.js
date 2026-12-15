@@ -39,7 +39,6 @@ const en = {
     already: 'You already found the secret accent.',
     konami: 'Konami code! Here are some dumplings. 🥟',
     logo: ['Hello there!', 'Careful, it is hot!', 'Dinner is served.'],
-    taps: (n) => `${n} more taps…`,
   },
   accentTruffle: 'Truffle',
 }
@@ -82,7 +81,6 @@ const nl = {
     already: 'Je hebt de geheime accentkleur al gevonden.',
     konami: 'Konami-code! Hier zijn wat dumplings. 🥟',
     logo: ['Hallo daar!', 'Voorzichtig, het is heet!', 'Het eten is klaar.'],
-    taps: (n) => `Nog ${n} tikken…`,
   },
   accentTruffle: 'Truffel',
 }
