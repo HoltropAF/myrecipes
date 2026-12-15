@@ -314,16 +314,34 @@ create table if not exists dictionary_editors (
 -- No policies: the list is not readable or writable through the API.
 alter table dictionary_editors enable row level security;
 
-create or replace function can_edit_dictionary() returns boolean
+-- The privileged part lives in a schema the API does not expose, so Supabase's
+-- advisor no longer sees a security-definer function callable through /rest/v1/rpc.
+-- The schema is named for the app because the project may be shared with other apps.
+create schema if not exists myrecipes_private;
+revoke all on schema myrecipes_private from public, anon;
+grant usage on schema myrecipes_private to authenticated, service_role;
+
+create or replace function myrecipes_private.can_edit_dictionary() returns boolean
 language sql stable
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
   select auth.uid() is null
-      or not exists (select 1 from dictionary_editors)
-      or exists (select 1 from dictionary_editors where user_id = auth.uid());
-$$;
-grant execute on function can_edit_dictionary() to authenticated;
+      or not exists (select 1 from public.dictionary_editors)
+      or exists (select 1 from public.dictionary_editors where user_id = auth.uid());
+$;
+revoke execute on function myrecipes_private.can_edit_dictionary() from public, anon;
+grant execute on function myrecipes_private.can_edit_dictionary() to authenticated, service_role;
+
+-- What the app and guard_dictionary_edit() call: same name, same answer.
+create or replace function can_edit_dictionary() returns boolean
+language sql stable
+security invoker
+set search_path = ''
+as $
+  select myrecipes_private.can_edit_dictionary();
+$;
+grant execute on function can_edit_dictionary() to authenticated, service_role;
 
 -- Raised as an error (rather than letting row level security silently skip the
 -- row) so the app can tell the person why their change did not stick.

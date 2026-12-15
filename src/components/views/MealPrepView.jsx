@@ -39,6 +39,9 @@ export default function MealPrepView({ recipes, onSelectRecipe, isGuest = false,
   useBackLayer(!!pickerDay && plannerReady, closeNotePicker, 'meal-note')
   useBackLayer(recipePickerOpen, () => setRecipePickerOpen(false), 'recipe-picker')
 
+  // Read outside the effect so the effect depends on the text (which changes with the language), not on t.
+  const planLoadError = t('inline.your_meal_plan_could_not')
+
   useEffect(() => {
     let cancelled = false
     if (isGuest) {
@@ -51,7 +54,7 @@ export default function MealPrepView({ recipes, onSelectRecipe, isGuest = false,
     ]).then(([groupResult, shoppingResult]) => {
       if (cancelled) return
       if (groupResult.error || shoppingResult.error) {
-        setError(lang === 'nl' ? 'Je weekmenu kon niet worden geladen. Probeer het zo opnieuw.' : 'Your meal plan could not be loaded. Try again shortly.')
+        setError(planLoadError)
         return
       }
       const loadedGroups = groupResult.data || []
@@ -66,7 +69,7 @@ export default function MealPrepView({ recipes, onSelectRecipe, isGuest = false,
       if (newlySeen.length) rememberForLater(newlySeen, loadedGroups, setGroups)
     })
     return () => { cancelled = true }
-  }, [isGuest, demoMealGroups, lang])
+  }, [isGuest, demoMealGroups, planLoadError])
 
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)), [weekStart])
   const weekGroup = groups.find(group => group.name === weekName(weekStart) && isPlannerWeek(group))
@@ -152,41 +155,41 @@ export default function MealPrepView({ recipes, onSelectRecipe, isGuest = false,
     <header className="meal-planner__heading"><div><h1 className="cookbook-heading">{t("mealPrep.title")}</h1></div></header>
     <div className="meal-planner__week">
       <button type="button" className="meal-planner__arrow" aria-label={t('mealPrep.previousWeek')} onClick={() => setWeekStart(addDays(weekStart, -7))}>‹</button>
-      <div><strong>{dateKey(weekStart) === dateKey(startOfWeek()) ? t('mealPrep.thisWeek') : (lang === 'nl' ? 'Weekmenu' : 'Your week')}</strong><small>{weekLabel}</small></div>
+      <div><strong>{dateKey(weekStart) === dateKey(startOfWeek()) ? t('mealPrep.thisWeek') : (t('inline.your_week'))}</strong><small>{weekLabel}</small></div>
       <button type="button" className="meal-planner__arrow" aria-label={t('mealPrep.nextWeek')} onClick={() => setWeekStart(addDays(weekStart, 7))}>›</button>
     </div>
-    <div className="meal-planner__day-strip" aria-label={lang === 'nl' ? 'Kies een dag' : 'Choose a day'}>{days.map((day, index) => <button type="button" key={dateKey(day)} aria-pressed={focusedDayIndex === index} onClick={() => setFocusedDayIndex(index)}><span>{day.toLocaleDateString(lang === 'nl' ? 'nl-NL' : 'en-GB', { weekday: 'narrow' })}</span><strong>{day.getDate()}</strong><i aria-hidden="true" style={{ opacity: scheduled.some(item => dateKey(item.day) === dateKey(day)) ? 1 : 0 }} /></button>)}</div>
+    <div className="meal-planner__day-strip" aria-label={t('inline.choose_a_day')}>{days.map((day, index) => <button type="button" key={dateKey(day)} aria-pressed={focusedDayIndex === index} onClick={() => setFocusedDayIndex(index)}><span>{day.toLocaleDateString(t('inline.en_gb'), { weekday: 'narrow' })}</span><strong>{day.getDate()}</strong><i aria-hidden="true" style={{ opacity: scheduled.some(item => dateKey(item.day) === dateKey(day)) ? 1 : 0 }} /></button>)}</div>
     </div>
-    <div className="meal-planner__actions"><button type="button" onClick={() => setRecipePickerOpen(true)}>＋ {lang === 'nl' ? 'Recept toevoegen' : 'Add a recipe'}</button><button type="button" onClick={() => { setError(''); setPickerDay(focusedDay) }}>＋ {lang === 'nl' ? 'Ander plan' : 'Other plan'}</button></div>
+    <div className="meal-planner__actions"><button type="button" onClick={() => setRecipePickerOpen(true)}>＋ {t('inline.add_a_recipe')}</button><button type="button" onClick={() => { setError(''); setPickerDay(focusedDay) }}>＋ {t('inline.other_plan')}</button></div>
     {error && <div role="alert" className="meal-planner__error">{error}</div>}
-    <div className="meal-planner__focus-label">{focusedDay.toLocaleDateString(lang === 'nl' ? 'nl-NL' : 'en-GB', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+    <div className="meal-planner__focus-label">{focusedDay.toLocaleDateString(t('inline.en_gb'), { weekday: 'long', month: 'long', day: 'numeric' })}</div>
     <section className="meal-planner__focus">
       {focusedMeals.length ? focusedMeals.map(({ recipe, leftover, note }) => <div key={recipe?.id || 'note'} className="meal-planner__focus-meal">
-        <span className="meal-planner__eyebrow">{note ? (lang === 'nl' ? 'ANDER PLAN' : 'OTHER PLAN') : leftover ? (lang === 'nl' ? 'RESTJES · NIET OPNIEUW KOKEN' : 'LEFTOVERS · NO COOKING') : (lang === 'nl' ? 'VANDAAG KOKEN' : 'COOK TODAY')}</span>
+        <span className="meal-planner__eyebrow">{note ? (t('inline.other_plan_2')) : leftover ? (t('inline.leftovers_no_cooking')) : (t('inline.cook_today'))}</span>
         <h2>{note || recipe.title}</h2>
-        <p>{note ? (lang === 'nl' ? 'Een avond buiten de keuken.' : 'A night away from the kitchen.') : leftover ? (lang === 'nl' ? 'Het eten is al geregeld.' : 'Dinner is already taken care of.') : (lang === 'nl' ? 'Maak genoeg voor je geplande dagen.' : 'Make enough for your planned days.')}</p>
-        <div className="meal-planner__focus-buttons">{recipe && <button type="button" onClick={() => onSelectRecipe?.(recipe)}>{lang === 'nl' ? 'Recept bekijken' : 'View recipe'}</button>}<button type="button" onClick={() => { setError(''); if (recipe) setPickerRecipe(recipe); else setPickerDay(focusedDay) }}>{lang === 'nl' ? 'Plan wijzigen' : 'Change this plan'}</button></div>
-      </div>) : <div className="meal-planner__focus-meal"><span className="meal-planner__eyebrow">{lang === 'nl' ? 'NOG NIETS GEPLAND' : 'NOT PLANNED'}</span><h2>{lang === 'nl' ? 'Ruimte voor iets lekkers.' : 'Room for something good.'}</h2><p>{lang === 'nl' ? 'Kies een recept of maak een ander plan.' : 'Choose a recipe or add another plan.'}</p><button type="button" onClick={() => { setError(''); setPickerDay(focusedDay) }}>{lang === 'nl' ? 'Deze dag plannen' : 'Plan this day'}</button></div>}
+        <p>{note ? (t('inline.a_night_away_from_the')) : leftover ? (t('inline.dinner_is_already_taken_care')) : (t('inline.make_enough_for_your_planned'))}</p>
+        <div className="meal-planner__focus-buttons">{recipe && <button type="button" onClick={() => onSelectRecipe?.(recipe)}>{t('inline.view_recipe')}</button>}<button type="button" onClick={() => { setError(''); if (recipe) setPickerRecipe(recipe); else setPickerDay(focusedDay) }}>{t('inline.change_this_plan')}</button></div>
+      </div>) : <div className="meal-planner__focus-meal"><span className="meal-planner__eyebrow">{t('inline.not_planned')}</span><h2>{t('inline.room_for_something_good')}</h2><p>{t('inline.choose_a_recipe_or_add')}</p><button type="button" onClick={() => { setError(''); setPickerDay(focusedDay) }}>{t('inline.plan_this_day')}</button></div>}
     </section>
-    <details className="meal-planner__fold"><summary>{lang === 'nl' ? 'De rest van je week' : 'The rest of your week'}</summary>
+    <details className="meal-planner__fold"><summary>{t('inline.the_rest_of_your_week')}</summary>
     <div className="meal-planner__agenda">{days.filter(day => dateKey(day) !== dateKey(focusedDay)).map(day => {
       const key = dateKey(day), meals = scheduled.filter(item => dateKey(item.day) === key), isToday = key === today
       const openDay = () => { setError(''); setPickerDay(day) }
-      return <section key={key} className={`meal-planner__day${isToday ? ' meal-planner__day--today' : ''}`} aria-label={day.toLocaleDateString(lang === 'nl' ? 'nl-NL' : 'en-GB', { weekday: 'long', month: 'short', day: 'numeric' })}>
-        <button type="button" className="meal-planner__date" onClick={openDay} aria-label={lang === 'nl' ? `Plan voor ${day.toLocaleDateString('nl-NL')}` : `Plan for ${day.toLocaleDateString('en-GB')}`}><small>{day.toLocaleDateString(lang === 'nl' ? 'nl-NL' : 'en-GB', { weekday: 'short' })}</small><strong>{day.getDate()}</strong></button>
+      return <section key={key} className={`meal-planner__day${isToday ? ' meal-planner__day--today' : ''}`} aria-label={day.toLocaleDateString(t('inline.en_gb'), { weekday: 'long', month: 'short', day: 'numeric' })}>
+        <button type="button" className="meal-planner__date" onClick={openDay} aria-label={lang === 'nl' ? `Plan voor ${day.toLocaleDateString('nl-NL')}` : `Plan for ${day.toLocaleDateString('en-GB')}`}><small>{day.toLocaleDateString(t('inline.en_gb'), { weekday: 'short' })}</small><strong>{day.getDate()}</strong></button>
         <div className="meal-planner__day-content">
-          {isToday && <div className="meal-planner__day-label">{lang === 'nl' ? 'VANDAAG' : 'TODAY'}</div>}
-          {!meals.length ? <button type="button" className="meal-planner__empty-day" onClick={openDay}><span>{lang === 'nl' ? 'Nog niets gepland' : 'Leave a little room'}</span><span aria-hidden="true">＋</span></button> : <>
-            {meals.map(({ recipe, leftover, note }) => note ? <button key="note" type="button" className="meal-planner__note" onClick={openDay}><span aria-hidden="true">↗</span><span><strong>{note}</strong><small>{lang === 'nl' ? 'ANDER PLAN · WIJZIGEN' : 'OTHER PLAN · TAP TO EDIT'}</small></span></button> : <div key={recipe.id} className={`meal-planner__meal${leftover ? ' meal-planner__meal--leftover' : ''}`}><span className="meal-planner__meal-type">{leftover ? (lang === 'nl' ? 'RESTJES · NIET OPNIEUW KOKEN' : 'LEFTOVERS · NO COOKING') : (lang === 'nl' ? 'VANDAAG KOKEN' : 'COOK TODAY')}</span><RecipeCard recipe={recipe} shopping={shoppingIds.has(recipe.id)} onOpen={() => onSelectRecipe?.(recipe)} onPlan={() => setPickerRecipe(recipe)} t={t} /></div>)}
-            {!dayNotes[key] && <div className="meal-planner__day-label"><span /><button type="button" onClick={openDay}>{lang === 'nl' ? '＋ Ander plan' : '＋ Other plan'}</button></div>}
+          {isToday && <div className="meal-planner__day-label">{t('inline.today')}</div>}
+          {!meals.length ? <button type="button" className="meal-planner__empty-day" onClick={openDay}><span>{t('inline.leave_a_little_room')}</span><span aria-hidden="true">＋</span></button> : <>
+            {meals.map(({ recipe, leftover, note }) => note ? <button key="note" type="button" className="meal-planner__note" onClick={openDay}><span aria-hidden="true">↗</span><span><strong>{note}</strong><small>{t('inline.other_plan_tap_to_edit')}</small></span></button> : <div key={recipe.id} className={`meal-planner__meal${leftover ? ' meal-planner__meal--leftover' : ''}`}><span className="meal-planner__meal-type">{leftover ? (t('inline.leftovers_no_cooking')) : (t('inline.cook_today'))}</span><RecipeCard recipe={recipe} shopping={shoppingIds.has(recipe.id)} onOpen={() => onSelectRecipe?.(recipe)} onPlan={() => setPickerRecipe(recipe)} t={t} /></div>)}
+            {!dayNotes[key] && <div className="meal-planner__day-label"><span /><button type="button" onClick={openDay}>{t('inline.other_plan_3')}</button></div>}
           </>}
         </div>
       </section>
     })}</div>
     </details>
-    {shoppingToPlan.length > 0 && <details className="meal-planner__inbox"><summary><span><strong>{lang === 'nl' ? 'Van je boodschappenlijst' : 'From your shopping list'}</strong><small>{lang === 'nl' ? 'Deze recepten zijn klaar om in te plannen' : 'These recipes are ready to plan'}</small></span><b className="meal-planner__count">{shoppingToPlan.length}</b></summary><div className="meal-planner__inbox-items">{shoppingToPlan.map(recipe => <div className="meal-planner__inbox-item" key={recipe.id}><RecipeCard compact recipe={recipe} shopping onOpen={() => onSelectRecipe?.(recipe)} onPlan={() => startPlanning(recipe)} t={t} /></div>)}</div></details>}
+    {shoppingToPlan.length > 0 && <details className="meal-planner__inbox"><summary><span><strong>{t('inline.from_your_shopping_list')}</strong><small>{t('inline.these_recipes_are_ready_to')}</small></span><b className="meal-planner__count">{shoppingToPlan.length}</b></summary><div className="meal-planner__inbox-items">{shoppingToPlan.map(recipe => <div className="meal-planner__inbox-item" key={recipe.id}><RecipeCard compact recipe={recipe} shopping onOpen={() => onSelectRecipe?.(recipe)} onPlan={() => startPlanning(recipe)} t={t} /></div>)}</div></details>}
     <details className="meal-planner__fold"><summary>{t('mealPrep.waiting')} <span>{otherWaiting.length}</span></summary><div className="meal-planner__fold-body">{!otherWaiting.length ? <p style={monoStyle}>{t('mealPrep.nothingWaiting')}</p> : otherWaiting.map(recipe => <div className="meal-planner__waiting-row" key={recipe.id}><RecipeCard compact recipe={recipe} shopping={shoppingIds.has(recipe.id)} onOpen={() => onSelectRecipe?.(recipe)} onPlan={() => setPickerRecipe(recipe)} t={t} /></div>)}</div></details>
-    <details className="meal-planner__fold"><summary>{lang === 'nl' ? 'Inspiratie & favorieten' : 'Inspiration & favourites'}</summary><div className="meal-planner__fold-body"><DopamineShelf recipes={recipes} cookStats={cookStats} collections={collections} collectionRecipeMap={collectionRecipeMap} onSelect={onSelectRecipe} onCreateCollection={null} isGuest={isGuest} onCollectionsChanged={onCollectionsChanged} /></div></details>
+    <details className="meal-planner__fold"><summary>{t('inline.inspiration_favourites')}</summary><div className="meal-planner__fold-body"><DopamineShelf recipes={recipes} cookStats={cookStats} collections={collections} collectionRecipeMap={collectionRecipeMap} onSelect={onSelectRecipe} onCreateCollection={null} isGuest={isGuest} onCollectionsChanged={onCollectionsChanged} /></div></details>
     {pickerRecipe && plannerReady && <MealDayPicker recipe={pickerRecipe} days={days} assignedDate={assignments[pickerRecipe.id]} initialDate={includeToday ? today : dateKey(focusedDay)} includeInitialDate={includeToday} saving={saving} onChoose={selected => saveAssignment(pickerRecipe, selected)} onClose={closeRecipePicker} error={error} />}
     {pickerDay && plannerReady && <MealNotePicker key={dateKey(pickerDay)} day={pickerDay} days={days} onDayChange={setPickerDay} initialText={initialNote} value={dayNotes[dateKey(pickerDay)] || ''} saving={saving} error={error} onClose={closeNotePicker} onSave={text => {
       const nextNotes = { ...dayNotes }
