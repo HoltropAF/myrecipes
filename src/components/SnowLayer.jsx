@@ -1,16 +1,11 @@
-// A few soft snowflakes in December (1 Dec to 6 Jan, see seasons.js). Own canvas,
-// no library. It ignores the pointer, sits under sheets and menus, stops when the
-// tab is hidden, and never starts when Reduce Motion is on or Seasonal is off.
+// A few soft snowflakes. SeasonLayer decides when (1 Dec to 6 Jan, never under
+// Reduce Motion or with Seasonal off). Own canvas, no library; it ignores the
+// pointer, sits under sheets and menus, and stops when the tab is hidden.
 
 import { useEffect, useRef } from 'react'
-import { useFunPrefs } from '../lib/funPrefs'
-import { canPlay } from '../lib/funRules'
-import { isInSeason } from '../lib/seasons'
 
-export default function SnowLayer() {
-  const { prefs, systemReduced } = useFunPrefs()
+export default function SnowLayer({ enabled }) {
   const canvasRef = useRef(null)
-  const enabled = canPlay('seasonal', prefs, systemReduced) && isInSeason('snow')
 
   useEffect(() => {
     if (!enabled) return undefined

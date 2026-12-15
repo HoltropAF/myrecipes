@@ -16,6 +16,7 @@ export const RELEASE_NOTES = [
       swipe: null,
       shopping: null,
       flip: null,
+      seasons: { en: 'Seasonal touches (all behind the Seasonal switch, off in Reduce Motion): snow, New Year fireworks, hearts for favourites in Valentine’s week, a Halloween bat, a hidden Easter egg, Pancake Day loading text, King’s Day and Sinterklaas greetings, and an optional birthday in your profile (kept on this device).', nl: 'Seizoenstouches (allemaal achter de schakelaar Seizoenstouches, uit bij Minder beweging): sneeuw, nieuwjaarsvuurwerk, hartjes bij favorieten in de Valentijnsweek, een Halloween-vleermuis, een verborgen paasei, pannenkoeken in de laadtekst, groeten op Koningsdag en Sinterklaas en een optionele verjaardag in je profiel (blijft op dit apparaat).' },
     },
   },
 ]

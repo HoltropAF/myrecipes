@@ -16,6 +16,8 @@
 //  * user_id is always rewritten to the importing user. A backup carries the
 //    original owner's id, and RLS would reject every row otherwise.
 
+import { restoreLocalPreferences } from './birthday.js'
+
 export const IMPORT_TABLES = [
   'recipes', 'cook_log', 'shopping_list', 'meal_groups', 'collections', 'collection_recipes', 'recipe_groups',
 ]
@@ -155,6 +157,9 @@ export async function importBackup(supabase, userId, parsed, { mode = 'merge', o
     const { error } = await supabase.from('my_ingredient_tags').upsert(wordRows, { onConflict: 'user_id,canonical_name' })
     report.myWordsRestored = error ? 0 : wordRows.length
   }
+
+  // Device-only settings (the optional birthday): restored only where this device has none.
+  report.localPreferencesRestored = restoreLocalPreferences(parsed.data.local_preferences)
 
   return report
 }

@@ -6,7 +6,7 @@ import { canPlayEffect } from './funPrefs'
 
 const COLORS = ['#c1432f', '#e8a33d', '#6b7c5e', '#f3b6a8', '#4f8995', '#8876b7']
 
-export function burstConfetti({ count = 60, duration = 1500, shapes = null } = {}) {
+export function burstConfetti({ count = 60, duration = 1500, shapes = null, origin = { x: 0.5, y: 0.72 }, radial = false, colors = COLORS } = {}) {
   if (typeof document === 'undefined' || !canPlayEffect('celebration')) return
   const canvas = document.createElement('canvas')
   canvas.setAttribute('aria-hidden', 'true')
@@ -23,13 +23,13 @@ export function burstConfetti({ count = 60, duration = 1500, shapes = null } = {
   const small = width < 400
   const total = small ? Math.round(count * 0.7) : count
   const pieces = Array.from({ length: total }, (_, i) => {
-    const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.5
-    const speed = 7 + Math.random() * 7
+    const angle = radial ? Math.random() * Math.PI * 2 : -Math.PI / 2 + (Math.random() - 0.5) * 1.5
+    const speed = radial ? 3 + Math.random() * 6 : 7 + Math.random() * 7
     return {
-      x: width / 2, y: height * 0.72,
+      x: width * origin.x, y: height * origin.y,
       vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
       size: 5 + Math.random() * 5, spin: Math.random() * 6, spinSpeed: (Math.random() - 0.5) * 0.4,
-      color: COLORS[i % COLORS.length], shape: shapes ? shapes[i % shapes.length] : null,
+      color: colors[i % colors.length], shape: shapes ? shapes[i % shapes.length] : null,
     }
   })
 

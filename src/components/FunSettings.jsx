@@ -6,6 +6,11 @@ import { useT } from '../lib/i18n'
 import { useFunPrefs, setFunPrefs } from '../lib/funPrefs'
 import { haptic } from '../lib/haptics'
 import { announce, createTapCounter, isSecretThemeUnlocked, unlockSecretTheme } from '../lib/secrets'
+import { PREVIEWABLE } from '../lib/seasons.js'
+import { getPreview, setPreview } from '../lib/seasonState'
+import { loadBirthday, isBirthday } from '../lib/birthday'
+import { useActiveSeasons } from '../lib/seasonState'
+import '../fun/seasons.css'
 
 function SwitchRow({ label, hint, checked, onChange, disabled }) {
   const id = useId()
@@ -35,8 +40,26 @@ export default function FunSettings() {
       <SwitchRow label={t('fun.foundation.haptics')} hint={t('fun.foundation.hapticsHint')} checked={prefs.haptics} onChange={set('haptics')} />
       <SwitchRow label={t('fun.foundation.celebrations')} hint={t('fun.foundation.celebrationsHint')} checked={prefs.celebrations} onChange={set('celebrations')} />
       <SwitchRow label={t('fun.foundation.seasonal')} hint={t('fun.foundation.seasonalHint')} checked={prefs.seasonal} onChange={set('seasonal')} />
+      {isSecretThemeUnlocked() && <SeasonPreview />}
       <SwitchRow label={t('fun.foundation.reduceMotion')} hint={t('fun.foundation.reduceMotionHint')} checked={prefs.reduceMotion || systemReduced} disabled={systemReduced} onChange={set('reduceMotion')} />
     </div>
+  )
+}
+
+// A hidden way to try each season (also ?season=<name> in the address). Shown once
+// the secret accent has been found, so it never clutters the normal Settings.
+function SeasonPreview() {
+  const { t } = useT()
+  const [value, setValue] = useState(getPreview() || '')
+  return (
+    <label className="mr-switch-row" style={{ display: 'grid', gap: 4 }}>
+      <span className="mr-switch-row__label">{t('fun.seasons.preview')}</span>
+      <select value={value} onChange={event => { setValue(event.target.value); setPreview(event.target.value) }}
+        style={{ minHeight: 44, border: '1px solid var(--line)', borderRadius: 8, background: 'var(--parchment)', color: 'var(--charcoal)', font: '14px var(--font-body)' }}>
+        <option value="">{t('fun.seasons.previewNone')}</option>
+        {PREVIEWABLE.map(name => <option key={name} value={name}>{t('fun.seasons.names.' + name)}</option>)}
+      </select>
+    </label>
   )
 }
 
@@ -60,13 +83,17 @@ export function LogoButton() {
   const { t } = useT()
   const [wiggle, setWiggle] = useState(false)
   const lines = t('fun.foundation.secret.logo', [])
+  // On the birthday (or in its preview) the logo wears a party hat.
+  const seasons = useActiveSeasons()
+  const hat = seasons.includes('birthday') || (seasons.length > 0 && isBirthday(loadBirthday()))
   return (
-    <button type="button" className="mr-quiet-button" aria-label="myrecipes" style={{ fontSize: 28, lineHeight: 1, minHeight: 44, minWidth: 44, cursor: 'pointer' }}
+    <button type="button" className="mr-quiet-button" aria-label="myrecipes" style={{ position: 'relative', fontSize: 28, lineHeight: 1, minHeight: 44, minWidth: 44, cursor: 'pointer' }}
       onClick={() => {
         setWiggle(true)
         setTimeout(() => setWiggle(false), 650)
         if (Array.isArray(lines) && lines.length) announce(lines[Math.floor(Math.random() * lines.length)])
       }}>
+      {hat && <span className="mr-hat" aria-hidden="true">🥳</span>}
       <span aria-hidden="true" className={wiggle ? 'mr-wiggle' : undefined} style={{ display: 'inline-block' }}>🥟</span>
     </button>
   )

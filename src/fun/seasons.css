@@ -1,0 +1,35 @@
+/* Seasonal touches. Only used while the Seasonal switch is on and motion is allowed. */
+html[data-season~="halloween"]::after,
+html[data-season~="kingsday"]::after,
+html[data-season~="sinterklaas"]::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2;
+}
+html[data-season~="halloween"]::after { background: linear-gradient(180deg, rgba(88, 40, 128, 0.09), rgba(255, 120, 0, 0.05)); }
+html[data-season~="kingsday"]::after { background: rgba(255, 110, 0, 0.08); }
+html[data-season~="sinterklaas"]::after { background: rgba(200, 30, 30, 0.06); }
+
+@keyframes mr-bat-fly { from { transform: translateX(-12vw) translateY(0); } 25% { transform: translateX(20vw) translateY(-14px); } 50% { transform: translateX(50vw) translateY(10px); } 75% { transform: translateX(80vw) translateY(-12px); } to { transform: translateX(112vw) translateY(0); } }
+@keyframes mr-bat-fly-rtl { from { transform: translateX(112vw) scaleX(-1); } 50% { transform: translateX(50vw) translateY(10px) scaleX(-1); } to { transform: translateX(-12vw) scaleX(-1); } }
+.mr-bat { position: fixed; left: 0; z-index: 31; font-size: 26px; line-height: 1; pointer-events: none; animation: mr-bat-fly 7s linear both; }
+.mr-bat--rtl { animation-name: mr-bat-fly-rtl; }
+
+.mr-egg { position: fixed; z-index: 31; width: 44px; height: 44px; border: 0; background: none; font-size: 22px; line-height: 1; opacity: 0.4; cursor: pointer; }
+.mr-egg:hover, .mr-egg:focus-visible { opacity: 1; }
+.mr-egg:focus-visible { outline: 2px solid var(--tomato); border-radius: 10px; }
+
+@keyframes mr-heart-rise { from { transform: translateY(0) scale(0.6); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-38vh) scale(1.1); opacity: 0; } }
+.mr-hearts { position: fixed; inset: 0; z-index: 9000; pointer-events: none; }
+.mr-hearts span { position: absolute; bottom: 18%; animation: mr-heart-rise 1.8s ease-out both; }
+
+@keyframes mr-pancake-flip { 0%, 100% { transform: translateY(0) rotateX(0); } 40% { transform: translateY(-14px) rotateX(180deg); } 80% { transform: translateY(0) rotateX(360deg); } }
+.mr-pancake { display: inline-block; animation: mr-pancake-flip 1.6s ease-in-out infinite; }
+html:not([data-motion="full"]) .mr-pancake { animation: none; }
+
+.mr-hat { position: absolute; top: -12px; left: 50%; transform: translateX(-30%) rotate(14deg); font-size: 18px; pointer-events: none; }
+.mr-birthday-form { display: grid; gap: 8px; margin-top: 10px; }
+.mr-birthday-form__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.mr-birthday-form label { display: grid; gap: 3px; font: 11px var(--font-mono); color: var(--charcoal-soft); flex: 1 1 80px; min-width: 0; }
+.mr-birthday-form input, .mr-birthday-form select { min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--settings-field, var(--parchment)); color: var(--charcoal); font: 14px var(--font-body); padding: 0 8px; min-width: 0; width: 100%; box-sizing: border-box; }
+.mr-birthday-form__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.mr-birthday-form__actions button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--charcoal); font: 600 13px var(--font-body); cursor: pointer; }
+.mr-birthday-form__hint { font: 12px/1.45 var(--font-body); color: var(--charcoal-soft); overflow-wrap: anywhere; margin: 0; }

@@ -20,6 +20,7 @@ import { useBackLayer } from '../../lib/useBackLayer'
 import { ALWAYS_STOCKED, getAlwaysStocked, saveAlwaysStocked } from '../../lib/aisles'
 import TemplateImportCard from '../TemplateImportCard'
 import FunSettings, { VersionTap, LogoButton } from '../FunSettings'
+import BirthdayField from '../BirthdayField'
 import { isSecretThemeUnlocked } from '../../lib/secrets'
 import { releaseNotesFor } from '../../lib/releaseNotes'
 
@@ -763,6 +764,7 @@ function GeneralSection({ userEmail }) {
       <span><b>{t('settings.cookbookAccount')}</b><small>{userEmail || t('settings.signedIn')}</small></span>
       <span className="settings-profile__status">{online ? t('settings.statusOnline') : t('settings.statusOffline')} <span aria-hidden="true">›</span></span>
     </summary>
+    <div style={{ padding: '0 12px 12px' }}><BirthdayField /></div>
     <button className="settings-sign-out" type="button" onClick={() => supabase.auth.signOut()}>{t('settings.signOut')}</button>
   </details>
 }
