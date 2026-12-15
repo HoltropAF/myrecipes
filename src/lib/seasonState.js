@@ -10,7 +10,7 @@ import { seasonsToShow, PREVIEWABLE } from './seasons.js'
 const KEY = 'mr_season_preview_v1'
 const listeners = new Set()
 
-export function readPreview() {
+function readPreview() {
   try {
     const query = new URLSearchParams(location.search).get('season')
     if (query === 'off') sessionStorage.removeItem(KEY)

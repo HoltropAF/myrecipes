@@ -7,8 +7,6 @@
 import { supabase, escapeLike } from './supabase.js'
 import { mergeDictionary } from './dictionaryMerge.js'
 
-export { mergeDictionary }
-
 let editorCheck = null
 
 /** Whether the signed-in person may change the shared list. Asked once per session. */

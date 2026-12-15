@@ -8,7 +8,7 @@ import { collectBackup } from './collectBackup.js'
 import { readLocalPreferences } from './birthday.js'
 import { formatAmount } from './ingredientParser'
 
-export function downloadJSON(filename, data) {
+function downloadJSON(filename, data) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
@@ -90,7 +90,7 @@ function recipeToHtml(recipe) {
   `
 }
 
-export function generateCookbookHtml(recipes) {
+function generateCookbookHtml(recipes) {
   // Group by category for a sensible table of contents / ordering
   const byCategory = {}
   for (const r of recipes) {

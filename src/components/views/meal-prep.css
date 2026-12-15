@@ -22,9 +22,6 @@
 .meal-planner__count{font:11px var(--font-mono);color:var(--sage)}
 .meal-planner__inbox-items{padding:0 13px 8px}
 .meal-planner__inbox-item{border-top:1px solid color-mix(in srgb,var(--sage) 16%,var(--line));padding:11px 0}
-.meal-planner__agenda-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
-.meal-planner__agenda-title h2{font:500 18px var(--font-display);margin:0}
-.meal-planner__agenda-title span{font:9px var(--font-mono);color:var(--charcoal-soft)}
 .meal-planner__day{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
 .meal-planner__date{display:flex;flex-direction:column;align-items:center;align-self:start;min-height:48px;padding:5px 0;border:0;border-radius:10px;background:transparent;color:var(--charcoal-soft);cursor:pointer}
 .meal-planner__date small{font:9px var(--font-mono);text-transform:uppercase}

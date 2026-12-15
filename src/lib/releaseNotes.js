@@ -2,7 +2,7 @@
 // feature line is its own key so parallel changes touch different lines.
 // A null line is a feature that has not shipped yet and is simply not shown.
 
-export const RELEASE_NOTES = [
+const RELEASE_NOTES = [
   {
     version: '1.0.44',
     date: '2026-12-15',
