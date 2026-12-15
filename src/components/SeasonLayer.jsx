@@ -13,7 +13,8 @@ import { useT } from '../lib/i18n'
 import { isPreviewing } from '../lib/seasonState'
 import '../fun/seasons.css'
 
-const FIREWORK_COLORS = ['#ffd24a', '#ff6b6b', '#6bd0ff', '#b48cff', '#7dffb0']
+// Warm, a little muted: the app's own tomato, mustard and sage, not neon.
+const FIREWORK_COLORS = ['#c1432f', '#e8a33d', '#6b7c5e', '#f3b6a8', '#9c3525']
 const once = (key, value) => {
   try { if (localStorage.getItem(key) === value) return false; localStorage.setItem(key, value) } catch { /* storage off: may repeat */ }
   return true

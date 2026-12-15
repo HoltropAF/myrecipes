@@ -1,0 +1,9 @@
+.mr-streak { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.mr-streak__flame { font-size: 40px; line-height: 1; flex: none; }
+.mr-streak__text { min-width: 0; }
+.mr-streak__count { font: 700 20px var(--font-display); color: var(--tomato-deep); overflow-wrap: anywhere; }
+.mr-streak__line { font: 13px/1.4 var(--font-body); color: var(--charcoal-soft); overflow-wrap: anywhere; }
+.mr-streak__dots { display: flex; gap: 6px; margin-top: 8px; }
+.mr-streak__dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--line); background: transparent; }
+.mr-streak__dot.is-cooked { background: var(--tomato); border-color: var(--tomato); }
+.mr-streak__dot.is-current { outline: 2px solid var(--mustard); outline-offset: 1px; }

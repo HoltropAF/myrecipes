@@ -172,6 +172,7 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
       <CookingMode
         recipe={recipe}
         steps={active.steps}
+        ingredients={active.ingredients}
         initialIndex={cookingProgress[activeVariant]}
         onProgress={index => setCookingProgress(current => ({ ...current, [activeVariant]: index }))}
         unitSystem={unitSystem}

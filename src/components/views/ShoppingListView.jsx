@@ -9,6 +9,9 @@ import { classifyAisle, isAlwaysStocked, AISLE_ORDER } from '../../lib/aisles'
 import LoadingGyoza from '../LoadingGyoza'
 import EmptyState from '../EmptyState'
 import SwipeToDelete from '../SwipeToDelete'
+import UndoToast from '../UndoToast'
+import { buildShareText } from '../../lib/shareList'
+import '../../fun/shopping.css'
 import { useT } from '../../lib/i18n'
 import { createCheckedItemGrace } from '../../lib/checkedItemGrace'
 
@@ -103,18 +106,51 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
     )
   }
 
+  // Removed rows are remembered for a few seconds so Undo can put them back.
+  const [undoRows, setUndoRows] = useState(null)
+  const [notice, setNotice] = useState(null)
+  const noticeCount = useRef(0)
+  const notify = text => setNotice({ id: ++noticeCount.current, text })
   const removeGroup = (ids) => {
     if (!ids.length) return
+    const removed = items.filter(item => ids.includes(item.id))
     return saveChange(
       () => supabase.from('shopping_list').delete().in('id', ids),
       () => {
         checkGrace.cancel(ids)
         setItems(prev => prev.filter(item => !ids.includes(item.id)))
+        haptic('delete')
+        if (removed.length) setUndoRows({ id: Date.now(), rows: removed })
       },
     )
   }
 
-  const clearChecked = () => removeGroup(items.filter(item => item.checked).map(item => item.id))
+  const undoRemove = () => {
+    const rows = undoRows?.rows
+    setUndoRows(null)
+    if (!rows?.length) return
+    return saveChange(
+      () => supabase.from('shopping_list').insert(rows).select(),
+      (data) => {
+        setItems(prev => [...prev, ...(Array.isArray(data) && data.length ? data : rows)])
+        notify(t('fun.shopping.restored'))
+      },
+    )
+  }
+
+  const clearChecked = () => { haptic('delete'); return removeGroup(items.filter(item => item.checked).map(item => item.id)) }
+
+  // Share the unchecked items as plain text (the phone's share sheet, else the clipboard).
+  const shareList = async () => {
+    const text = buildShareText(visibleSections, t('fun.shopping.title'))
+    if (!text) { notify(t('fun.shopping.shareEmpty')); return }
+    try {
+      if (navigator.share) { await navigator.share({ title: t('fun.shopping.title'), text }); notify(t('fun.shopping.shared')) }
+      else { await navigator.clipboard.writeText(text); notify(t('fun.shopping.copied')) }
+    } catch (error) {
+      if (error?.name !== 'AbortError') notify(t('fun.shopping.shareFailed'))
+    }
+  }
 
   const setGroupChecked = (ids, checked) => {
     const affected = items.filter(item => ids.includes(item.id) && !!item.checked !== checked)
@@ -282,6 +318,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
         <EmptyState kind="shopping">{t('shopping.emptyState')}</EmptyState>
       ) : (
         <>
+          <div className="mr-share-row"><button type="button" onClick={shareList}>↗ {t('fun.shopping.share')}</button></div>
           {checkedCount > 0 && <button type="button" onClick={() => setHideChecked(value => !value)} aria-pressed={hideChecked} style={{ ...checkedActionStyle, marginBottom: 14 }}>
             {nl
               ? `${checkedCount} aangevinkte item${checkedCount === 1 ? '' : 's'} ${hideChecked ? 'tonen' : 'verbergen'}`
@@ -322,7 +359,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
                             width: 44, height: 44, flexShrink: 0, cursor: 'pointer', border: 0, background: 'transparent',
                             display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--card)', fontSize: 13,
                           }}
-                        ><span aria-hidden='true'>{g.checked ? '✓' : ''}</span></button>
+                        ><span key={String(g.checked)} aria-hidden='true' className={'mr-tick' + (g.checked ? ' mr-tick--on' : '')}>{g.checked ? '✓' : ''}</span></button>
                         <div style={{
                           flex: 1, minWidth: 0, fontFamily: 'var(--font-body)', fontSize: 15,
                           color: g.checked ? 'var(--charcoal-soft)' : 'var(--charcoal)',
@@ -366,6 +403,8 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
           )}
         </>
       )}
+      {undoRows && <UndoToast key={undoRows.id} message={t('fun.shopping.removed')(undoRows.rows.length)} duration={6000} onUndo={undoRemove} onDismiss={() => setUndoRows(null)} />}
+      {notice && !undoRows && <UndoToast key={notice.id} message={notice.text} duration={3000} onDismiss={() => setNotice(null)} />}
     </div>
   )
 }

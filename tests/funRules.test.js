@@ -132,3 +132,14 @@ test('the Konami sequence completes only in order, and forgives a fumble', () =>
   assert.equal(['ArrowUp', 'ArrowDown', 'b', 'a'].map(wrong).some(Boolean), false)
   assert.equal(['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'B', 'A'].map(createSequenceMatcher()).some(Boolean), true)
 })
+
+import { recentWeeks } from '../src/lib/streak.js'
+
+test('recent weeks lists eight Mondays, oldest first, with cooked weeks marked', () => {
+  const weeks = recentWeeks(['2026-12-15', '2026-12-01', '2026-10-27'], '2026-12-15', 8)
+  assert.equal(weeks.length, 8)
+  assert.equal(weeks.at(-1).weekStart, '2026-12-14')
+  assert.equal(weeks.at(-1).current, true)
+  assert.deepEqual(weeks.map(w => w.cooked), [true, false, false, false, false, true, false, true])
+  assert.deepEqual(recentWeeks([], 'nope'), [])
+})

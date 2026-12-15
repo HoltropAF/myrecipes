@@ -99,3 +99,22 @@ test('shopping items land in the right supermarket aisle', () => {
   assert.equal(classifyAisle('2 uien'), 'groente')
   assert.equal(classifyAisle(''), 'overig')
 })
+
+import { findDurations } from '../src/lib/durationParser.js'
+
+test('findDurations finds every duration in reading order', () => {
+  const text = 'Bake 25 min, then rest 1 hour 10 min and serve after 20-25 minuten.'
+  const found = findDurations(text)
+  assert.deepEqual(found.map(f => f.seconds), [25 * 60, 4200, 25 * 60])
+  assert.deepEqual(found.map(f => f.text), ['25 min', '1 hour 10 min', '20-25 minuten'])
+  assert.equal(text.slice(found[1].start, found[1].end), '1 hour 10 min')
+})
+
+test('findDurations handles Dutch words, joins and non-durations', () => {
+  assert.deepEqual(findDurations('Laat een half uur rusten en 1 uur en 15 minuten sudderen').map(f => f.seconds), [1800, 4500])
+  assert.deepEqual(findDurations('Een kwartier koken').map(f => f.seconds), [900])
+  assert.deepEqual(findDurations('Voeg 200 g bloem toe en 3 eieren').map(f => f.seconds), [])
+  assert.deepEqual(findDurations('').map(f => f.seconds), [])
+  assert.deepEqual(findDurations(null), [])
+  assert.deepEqual(findDurations('Cook 30 sec, then 2 min').map(f => f.seconds), [30, 120])
+})

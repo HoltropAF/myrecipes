@@ -53,3 +53,24 @@ export function weeklyStreak(dates, today) {
   }
   return { streak, best: Math.max(best, streak), thisWeekDone, atRisk: streak > 0 && !thisWeekDone }
 }
+
+/**
+ * The last `count` weeks, oldest first, each marked cooked or not, for the little
+ * dot row under the streak. Week starts are Monday 'YYYY-MM-DD' strings.
+ */
+export function recentWeeks(dates, today, count = 8) {
+  const todayDay = dayNumber(today)
+  if (todayDay === null) return []
+  const cooked = new Set()
+  for (const date of dates || []) {
+    const day = dayNumber(date)
+    if (day !== null && day <= todayDay) cooked.add(weekStart(day))
+  }
+  const thisWeek = weekStart(todayDay)
+  const out = []
+  for (let i = count - 1; i >= 0; i--) {
+    const start = thisWeek - i * 7
+    out.push({ weekStart: new Date(start * DAY).toISOString().slice(0, 10), cooked: cooked.has(start), current: i === 0 })
+  }
+  return out
+}

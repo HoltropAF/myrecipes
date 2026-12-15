@@ -1,0 +1,18 @@
+.mr-surprise-open { flex: none; width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 18px; cursor: pointer; }
+.mr-surprise-sheet { background: var(--card); color: var(--charcoal); width: 100%; border-radius: 16px 16px 0 0; padding: 18px 18px calc(24px + env(safe-area-inset-bottom)); max-height: 85dvh; overflow-y: auto; }
+.mr-surprise-head { display: flex; align-items: center; justify-content: space-between; }
+.mr-surprise-head h2 { font: 700 18px var(--font-display); margin: 0; }
+.mr-surprise-head button { min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 18px; color: var(--charcoal-soft); cursor: pointer; }
+.mr-surprise-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 8px 0 14px; }
+.mr-surprise-filters label { display: grid; gap: 3px; font: 11px var(--font-mono); color: var(--charcoal-soft); }
+.mr-surprise-filters select { min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--parchment); color: var(--charcoal); font: 14px var(--font-body); padding: 0 8px; min-width: 0; }
+.mr-surprise-reel { min-height: 120px; display: grid; place-items: center; text-align: center; border: 1px solid var(--line); border-radius: 12px; background: var(--parchment); padding: 14px; overflow: hidden; }
+.mr-surprise-reel > div { display: grid; gap: 4px; }
+.mr-surprise-title { font: 700 22px/1.25 var(--font-display); overflow-wrap: anywhere; }
+.is-rolling .mr-surprise-title { opacity: 0.75; }
+.mr-surprise-meta { font: 12px var(--font-mono); color: var(--charcoal-soft); }
+.mr-surprise-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.mr-surprise-actions button { flex: 1 1 140px; min-height: 48px; border-radius: 12px; font: 700 15px var(--font-body); cursor: pointer; }
+.mr-surprise-roll { border: 0; background: var(--tomato); color: #fffdf9; }
+.mr-surprise-roll:disabled { opacity: 0.6; cursor: default; }
+.mr-surprise-go { border: 1px solid var(--tomato); background: none; color: var(--tomato-deep); }
