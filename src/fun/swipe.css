@@ -10,3 +10,10 @@
 .mr-quick-sheet h3 { font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--charcoal-soft); margin: 14px 0 4px; }
 .mr-quick-sheet button.mr-quick-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 4px; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: 15px var(--font-body); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .mr-quick-sheet button.mr-quick-row[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--tomato-deep); font-weight: 700; }
+
+/* The menu button is a small soft circle (quiet, but clearly a button). */
+.mr-swipe__menu { font-size: 0; }
+.mr-swipe__menu::before { content: "\22EF"; width: 30px; height: 30px; border-radius: 50%; background: var(--parchment-dim); color: var(--charcoal-soft); display: grid; place-items: center; font-size: 18px; line-height: 1; margin: 0 auto; }
+.mr-card-hint { display: flex; gap: 10px; align-items: flex-start; background: var(--sage-light); border: 1px solid var(--sage); border-radius: 12px; padding: 10px 12px; font: 13.5px/1.45 var(--font-body); color: var(--charcoal); }
+.mr-card-hint > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mr-card-hint button { min-height: 44px; min-width: 44px; border: 0; background: none; color: var(--tomato-deep); font: 700 12px var(--font-mono); cursor: pointer; }

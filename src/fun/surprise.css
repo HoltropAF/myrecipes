@@ -8,6 +8,10 @@
 .mr-surprise-filters select { min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--parchment); color: var(--charcoal); font: 14px var(--font-body); padding: 0 8px; min-width: 0; }
 .mr-surprise-reel { min-height: 120px; display: grid; place-items: center; text-align: center; border: 1px solid var(--line); border-radius: 12px; background: var(--parchment); padding: 14px; overflow: hidden; }
 .mr-surprise-reel > div { display: grid; gap: 4px; }
+.mr-surprise-result { display: flex !important; align-items: center; gap: 14px; text-align: left; width: 100%; }
+.mr-surprise-result > div { display: grid; gap: 4px; min-width: 0; }
+.mr-surprise-photo { width: 84px; height: 84px; border-radius: 10px; object-fit: cover; flex: none; background: var(--parchment-dim); }
+.mr-surprise-photo--none { display: grid; place-items: center; font-size: 34px; }
 .mr-surprise-title { font: 700 22px/1.25 var(--font-display); overflow-wrap: anywhere; }
 .is-rolling .mr-surprise-title { opacity: 0.75; }
 .mr-surprise-meta { font: 12px var(--font-mono); color: var(--charcoal-soft); }

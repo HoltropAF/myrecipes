@@ -37,8 +37,8 @@ const inRange = (today, year, anchor, from, to) => {
 }
 
 const SEASON_TESTS = {
-  // 1 Dec to 6 Jan, across New Year.
-  snow: date => { const v = dayValue(date.getMonth() + 1, date.getDate()); return v >= 1201 || v <= 106 },
+  // 1 Dec to 31 Jan, across New Year.
+  snow: date => { const v = dayValue(date.getMonth() + 1, date.getDate()); return v >= 1201 || v <= 131 },
   newyear: date => date.getMonth() === 0 && date.getDate() === 1,
   valentine: date => date.getMonth() === 1 && date.getDate() >= 8 && date.getDate() <= 14,
   halloween: date => date.getMonth() === 9 && date.getDate() >= 25,

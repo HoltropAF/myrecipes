@@ -1,0 +1,10 @@
+/* The shared small pop-up: centred, side margins, one title, one line, one row. */
+.mr-dialog { width: min(100%, 360px); background: var(--card); color: var(--charcoal); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); }
+.mr-dialog__title { font: 600 19px/1.25 var(--font-display); margin: 0 0 4px; overflow-wrap: anywhere; }
+.mr-dialog__body { font: 14px/1.45 var(--font-body); color: var(--charcoal-soft); margin: 0 0 14px; overflow-wrap: anywhere; }
+.mr-dialog__actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.mr-dialog__btn { min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--charcoal); font: 600 14px var(--font-body); cursor: pointer; }
+.mr-dialog__btn--primary { background: var(--tomato); border-color: var(--tomato); color: #fffdf9; }
+.mr-dialog__btn--primary.is-danger { background: var(--tomato-deep); border-color: var(--tomato-deep); }
+.mr-dialog__btn:disabled { opacity: 0.6; cursor: default; }
+.mr-dialog__btn:focus-visible { outline: 2px solid var(--tomato); outline-offset: 2px; }

@@ -32,7 +32,7 @@ export default function IngredientsTab({
       {/* Servings adjuster — first thing on this tab so scaling happens before reading amounts */}
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: 7, marginBottom: 12 }}>
       {baseServings && (
-        <div style={{ ...controlSurfaceStyle, display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 180 }}>
+        <div style={{ ...controlSurfaceStyle, display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 180, flexWrap: 'wrap' }}>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--charcoal-soft)' }}>{t('ingredientsTab.servings')}</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto' }}>
             <StepperBtn onClick={() => onServingsChange(s => Math.max(1, (s || baseServings) - 1))}>−</StepperBtn>

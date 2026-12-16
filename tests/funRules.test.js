@@ -39,14 +39,14 @@ test('each switch gates only its own effect', () => {
   assert.equal(canPlay('unknown', on, false), false)
 })
 
-test('snow window runs 1 December to 6 January, across New Year', () => {
+test('snow window runs 1 December to 31 January, across New Year', () => {
   const d = (y, m, day) => new Date(y, m - 1, day, 12)
   assert.equal(isInSeason('snow', d(2026, 11, 30)), false)
   assert.equal(isInSeason('snow', d(2026, 12, 1)), true)
   assert.equal(isInSeason('snow', d(2026, 12, 31)), true)
   assert.equal(isInSeason('snow', d(2027, 1, 1)), true)
-  assert.equal(isInSeason('snow', d(2027, 1, 6)), true)
-  assert.equal(isInSeason('snow', d(2027, 1, 7)), false)
+  assert.equal(isInSeason('snow', d(2027, 1, 31)), true)
+  assert.equal(isInSeason('snow', d(2027, 2, 1)), false)
   assert.equal(isInSeason('snow', d(2027, 7, 4)), false)
   assert.equal(isInSeason('nope', d(2026, 12, 15)), false)
   assert.equal(isInSeason('snow', new Date('x')), false)

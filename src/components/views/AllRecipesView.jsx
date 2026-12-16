@@ -9,6 +9,8 @@ import { ingredientSummary } from '../../lib/flipText'
 import '../../fun/flip.css'
 import SwipeActions from '../SwipeActions'
 import QuickActionsSheet from '../QuickActionsSheet'
+import CardHint from '../CardHint'
+import { markCardHintSeen } from '../../lib/cardHint'
 import UndoToast from '../UndoToast'
 import { haptic } from '../../lib/haptics'
 import { floatHearts } from '../../lib/seasonFx'
@@ -53,7 +55,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
   const [quickTarget, setQuickTarget] = useState(null)
   const [quickToast, setQuickToast] = useState(null)
   useBackLayer(!!quickTarget, () => setQuickTarget(null), 'recipe-quick-actions')
-  const tell = (message, undo) => setQuickToast({ id: Date.now(), message, undo })
+  const tell = (message, undo) => { markCardHintSeen(); setQuickToast({ id: Date.now(), message, undo }) }
   const applyFavourite = async (recipe, value) => {
     if (!isGuest) {
       const { error } = await supabase.from('recipes').update({ wishlist: value }).eq('id', recipe.id)
@@ -331,12 +333,13 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
         <LoadingGyoza label={t('recipesView.loadingLabel')} />
       ) : visibleRecipes.length === 0 ? (
         <EmptyState kind={query || activeFilterCount > 0 ? 'search' : activeCollection ? 'collection' : 'recipes'}>{query || activeFilterCount > 0 || activeCollection ? t('recipesView.noMatch') : t('recipesView.noRecipes')}
-          {(query || activeFilterCount > 0 || activeCollection) && <button type="button" onClick={() => { setQuery(''); clearRecipeFilters() }} style={filterButtonStyle}>
-            {t('inline.clear_search_and_filters')}
+          {(query || activeFilterCount > 0 || activeCollection) && <button type="button" onClick={() => { setQuery(''); clearRecipeFilters() }} className="mr-empty__btn">
+            <span aria-hidden="true">✕</span> {t('inline.clear_search_and_filters')}
           </button>}
         </EmptyState>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <CardHint />
           {existingGroups.length > 0 && <section style={{ display: 'grid', gap: 10 }}>
             <h2 style={{ margin: '8px 0 0', color: 'var(--tomato-deep)', fontFamily: 'var(--font-display)', fontSize: 17 }}>
               {t('inline.already_grouped')}
@@ -376,7 +379,7 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
                 onOpen={() => setOpenGroupId(item.group.id)} />
             ) : (
               <SwipeActions title={item.recipe.title} disabled={mergeMode}
-                onFavourite={() => toggleFavourite(item.recipe)} onCollections={() => setQuickTarget(item.recipe)} onMenu={() => setQuickTarget(item.recipe)}>
+                onFavourite={() => toggleFavourite(item.recipe)} onCollections={() => { markCardHintSeen(); setQuickTarget(item.recipe) }} onMenu={() => { markCardHintSeen(); setQuickTarget(item.recipe) }}>
               <RecipeCard recipe={item.recipe}
                 onClick={() => {
                   if (!mergeMode) onSelect(item.recipe)

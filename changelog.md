@@ -13,7 +13,7 @@ buzzes or snows when Reduce motion is on or your device asks for reduced motion.
 - **Fun & motion:** soft animations, haptics, confetti for milestones (recipes 1, 10,
   25, 50 and 100, your first collection, cooking streaks), drawn empty states, playful
   loading lines and a few hidden surprises. Four switches plus Reduce motion.
-- **Seasonal touches:** snow in December, New Year fireworks, hearts for favourites in
+- **Seasonal touches:** snow from December through January, New Year fireworks, hearts for favourites in
   Valentine's week, a Halloween bat, a hidden Easter egg, pancakes in the loading text
   around Shrove Tuesday, and greetings on King's Day and Sinterklaas. One switch turns
   them all off.
@@ -22,18 +22,25 @@ buzzes or snows when Reduce motion is on or your device asks for reduced motion.
 - **Cooking mode:** swipe or use the arrow keys, see every ingredient in one tap, and
   pick up where you left off.
 - **Timers:** tap a time in a step (like 25 min or 1 hour 10 min) to start a timer; run
-  several at once and get a banner when one is done.
+  several at once. A small bar on every screen shows the soonest one; tap it to see all
+  running timers and pause, add a minute or stop them. They survive leaving Cooking mode
+  and reloading. A web app cannot wake a locked phone, so the bar says so honestly, and
+  you can opt in to notifications for when the app is open in the background.
 - **Serving scaler:** a slider next to the stepper, amounts rounded the way you measure
   them (½, ⅓, steps of 5 g) and a quick way back to the original.
 - **Surprise me:** a dice button on the Recipes tab rolls a random recipe, optionally
-  from one collection, category or tag.
+  from one collection, category or tag, and shows the recipe's picture with the result.
 - **Cooking streak:** Stats shows how many weeks in a row you have cooked.
-- **Recipe cards:** swipe right to favourite, left for collections, or use the ⋯ button;
-  every change has an Undo. The ↻ button turns a card over to show its ingredients.
+- **Recipe cards:** swipe right to favourite, left for collections, or use the ⋯ button
+  (a one-time tip explains it); every change has an Undo. The ↻ button turns a card over to show its ingredients.
 - **Shopping list:** a pop when you tick an item, Undo after removing items, and a
   Share list button that sends the unchecked items as text.
 - **Settings:** the "Browse as" and "Default open category" pickers are gone; they had no
   effect any more. Your saved values are left untouched.
+- **Deleting a recipe** now asks first ("Delete 'name'? This can't be undone"), in one
+  small centred pop-up style. The empty search result has a calmer "Clear search" button,
+  the serving scaler's "Back to N" line now fits on narrow screens and with large text,
+  and snow now runs until 31 January.
 - **Behind the scenes:** the backup file now also carries your birthday if you set one,
   and about 120 unused texts and a handful of unused helpers were removed, with a few
   duplicated helpers merged. Nothing you see changed.

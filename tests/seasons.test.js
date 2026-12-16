@@ -24,6 +24,8 @@ test("King's Day moves to the 26th when the 27th is a Sunday", () => {
 })
 
 test('each season has its own window', () => {
+  assert.equal(isInSeason('snow', d(2027, 1, 31)), true)
+  assert.equal(isInSeason('snow', d(2027, 2, 1)), false)
   assert.equal(isInSeason('newyear', d(2027, 1, 1)), true)
   assert.equal(isInSeason('newyear', d(2027, 1, 2)), false)
   assert.equal(isInSeason('valentine', d(2026, 2, 8)), true)

@@ -157,6 +157,8 @@ const SettingsView     = lazy(() => import('./components/views/SettingsView'))
 import ErrorBoundary from './components/ErrorBoundary'
 import { useOnline } from './lib/useOnline'
 import SeasonLayer from './components/SeasonLayer'
+import ConfirmDialog from './components/ConfirmDialog'
+import TimerTray from './components/TimerTray'
 import { useFunEvents } from './lib/useFunEvents'
 import { clearBirthday } from './lib/birthday'
 import { haptic } from './lib/haptics'
@@ -584,45 +586,34 @@ function AppInner({ setLanguage }) {
   })
 
   const [setupBannerDismissed, setSetupBannerDismissed] = useState(false)
-  const [pendingDelete, setPendingDelete] = useState(null)
+  // Deleting a recipe is permanent, so it asks first (no Undo afterwards).
+  const [confirmDelete, setConfirmDelete] = useState(null)
+  const [deleteBusy, setDeleteBusy] = useState(false)
   const [deleteNotice, setDeleteNotice] = useState(null)
-  const deleteTimer = useRef(null)
+  useBackLayer(!!confirmDelete, () => { if (!deleteBusy) setConfirmDelete(null) }, 'confirm-delete')
 
-  const handleDelete = (recipe) => {
-    if (deleteTimer.current !== null) {
-      setDeleteNotice('app.deleteBusy')
-      return
-    }
-    setDeleteNotice(null)
-    haptic('delete')
-    closeRecipe()
-    setPendingDelete(recipe)
-    if (isGuest) setRecipes(prev => prev.filter(row => row.id !== recipe.id))
+  const handleDelete = recipe => setConfirmDelete(recipe)
 
-    deleteTimer.current = setTimeout(async () => {
-      deleteTimer.current = -1
-      setPendingDelete(null)
-      try {
-        if (isGuest) return
+  const performDelete = async () => {
+    const recipe = confirmDelete
+    if (!recipe || deleteBusy) return
+    setDeleteBusy(true)
+    try {
+      if (!isGuest) {
         const { data, error } = await supabase.from('recipes').delete().eq('id', recipe.id).select('id').maybeSingle()
         if (error || !data) throw error || new Error('Recipe was not deleted')
-        setRecipes(prev => prev.filter(row => row.id !== recipe.id))
-        setDeleteNotice(null)
-      } catch {
-        setDeleteNotice('app.deleteFailed')
-      } finally {
-        deleteTimer.current = null
       }
-    }, 5000)
-  }
-
-  const undoDelete = () => {
-    if (!pendingDelete || deleteTimer.current === null || deleteTimer.current === -1) return
-    clearTimeout(deleteTimer.current)
-    deleteTimer.current = null
-    if (isGuest) setRecipes(prev => [pendingDelete, ...prev])
-    setPendingDelete(null)
-    setDeleteNotice(null)
+      haptic('delete')
+      setRecipes(prev => prev.filter(row => row.id !== recipe.id))
+      setConfirmDelete(null)
+      closeRecipe()
+      setDeleteNotice(t('app.deleted')(recipe.title))
+    } catch {
+      setConfirmDelete(null)
+      setDeleteNotice(t('app.deleteFailed'))
+    } finally {
+      setDeleteBusy(false)
+    }
   }
 
   if (session === undefined) {
@@ -795,6 +786,7 @@ function AppInner({ setLanguage }) {
         </div>
       )}
 
+      <TimerTray />
       {updateReady && (
         <div style={{
           position: 'fixed', bottom: 72, left: '50%', transform: 'translateX(-50%)',
@@ -968,17 +960,15 @@ function AppInner({ setLanguage }) {
       )}
 
       <SeasonLayer />
-      {funNotice && !pendingDelete && !deleteNotice && (
+      {funNotice && !deleteNotice && (
         <UndoToast key={funNotice.id} message={funNotice.text} duration={4200} onDismiss={() => setFunNotice(null)} />
       )}
-      {deleteNotice && !pendingDelete && (
-        <UndoToast key={deleteNotice} message={t(deleteNotice)} onDismiss={() => setDeleteNotice(null)} />
+      {deleteNotice && (
+        <UndoToast key={deleteNotice} message={deleteNotice} onDismiss={() => setDeleteNotice(null)} />
       )}
-      {pendingDelete && (
-        <UndoToast
-          message={t(isGuest ? 'app.deleted' : 'app.deleteScheduled')(pendingDelete.title)}
-          onUndo={undoDelete}
-        />
+      {confirmDelete && (
+        <ConfirmDialog title={t('fun.dialogs.deleteTitle')(confirmDelete.title)} body={t('fun.dialogs.deleteBody')} confirmLabel={t('fun.dialogs.deleteConfirm')}
+          cancelLabel={t('fun.dialogs.cancel')} danger busy={deleteBusy} onConfirm={performDelete} onCancel={() => { if (!deleteBusy) setConfirmDelete(null) }} />
       )}
     </div>
     {importScreen || wizardScreen || detailScreen}

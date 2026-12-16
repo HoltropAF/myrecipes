@@ -1,4 +1,4 @@
-// A few soft snowflakes. SeasonLayer decides when (1 Dec to 6 Jan, never under
+// A few soft snowflakes. SeasonLayer decides when (1 Dec to 31 Jan, never under
 // Reduce Motion or with Seasonal off). Own canvas, no library; it ignores the
 // pointer, sits under sheets and menus, and stops when the tab is hidden.
 

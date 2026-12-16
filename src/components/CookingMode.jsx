@@ -13,7 +13,7 @@ import { supabase } from '../lib/supabase'
 import { todayLocalISO } from '../lib/dateUtils'
 import { detectDurationSeconds, findDurations, formatDuration } from '../lib/durationParser'
 import '../fun/timers.css'
-import { useTimers, remainingOf, ringAlarm } from '../lib/useTimers'
+import { useTimers, remainingOf } from '../lib/useTimers'
 import { useWakeLock } from '../lib/useWakeLock'
 
 const POSITION_KEY = 'mr_cook_pos_v1'
@@ -52,7 +52,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
   // Nobody wants to wipe their hands to wake the screen mid-recipe.
   useWakeLock(!showEndScreen)
 
-  const { timers, start, toggle, addTime, dismiss } = useTimers(ringAlarm)
+  const { timers, start, toggle, addTime, dismiss } = useTimers()
 
   // Tap a duration in the step text to time just that. Several can run at once.
   const startInlineTimer = (id, text, seconds) => {

@@ -11,3 +11,24 @@
 }
 .mr-timer-banner button { margin-left: auto; min-height: 44px; min-width: 44px; border: 1px solid rgba(255, 253, 249, 0.6); border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .mr-timer-note { font-family: var(--font-mono); font-size: 11px; line-height: 1.5; opacity: 0.6; margin-top: 8px; overflow-wrap: anywhere; }
+
+/* The running-timers tray: a slim bar above the page, and its list. */
+.mr-tray { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 14px; border: 0; border-bottom: 1px solid var(--tomato); background: var(--parchment-dim); color: var(--charcoal); font: 13px var(--font-mono); cursor: pointer; text-align: left; }
+.mr-tray.is-done { background: var(--tomato); color: #fffdf9; border-bottom-color: var(--tomato-deep); }
+.mr-tray__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-body); font-weight: 600; }
+.mr-tray__time { font-size: 14px; }
+.mr-tray__more { opacity: 0.75; font-size: 11px; white-space: nowrap; }
+.mr-tray:focus-visible { outline: 2px solid var(--tomato-deep); outline-offset: -3px; }
+.mr-tray-sheet { width: 100%; background: var(--card); color: var(--charcoal); border-radius: 18px 18px 0 0; padding: 14px 16px calc(20px + env(safe-area-inset-bottom)); max-height: 80dvh; overflow-y: auto; }
+.mr-tray-sheet__head { display: flex; align-items: center; justify-content: space-between; }
+.mr-tray-sheet__head h2 { font: 600 18px var(--font-display); margin: 0; }
+.mr-tray-sheet__head button { min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 18px; color: var(--charcoal-soft); cursor: pointer; }
+.mr-tray-sheet ul { list-style: none; margin: 6px 0 10px; padding: 0; }
+.mr-tray-sheet li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.mr-tray-sheet li.is-done .mr-tray-sheet__time { color: var(--tomato-deep); }
+.mr-tray-sheet__name { font: 600 15px var(--font-body); overflow-wrap: anywhere; }
+.mr-tray-sheet__time { font: 600 18px var(--font-mono); }
+.mr-tray-sheet__acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.mr-tray-sheet__acts button, .mr-tray-sheet__notify { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--charcoal); font: 600 13px var(--font-body); cursor: pointer; }
+.mr-tray-sheet__notify[aria-pressed="true"] { background: var(--sage-light); border-color: var(--sage); }
+.mr-tray-sheet__note { font: 12px/1.5 var(--font-mono); color: var(--charcoal-soft); margin: 10px 0 0; overflow-wrap: anywhere; }
