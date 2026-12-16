@@ -13,32 +13,46 @@ buzzes or snows when Reduce motion is on or your device asks for reduced motion.
 - **Fun & motion:** soft animations, haptics, confetti for milestones (recipes 1, 10,
   25, 50 and 100, your first collection, cooking streaks), drawn empty states, playful
   loading lines and a few hidden surprises. Four switches plus Reduce motion.
-- **Seasonal touches:** snow from December through January, New Year fireworks, hearts for favourites in
-  Valentine's week, a Halloween bat, a hidden Easter egg, pancakes in the loading text
-  around Shrove Tuesday, and greetings on King's Day and Sinterklaas. One switch turns
-  them all off.
-- **Birthday:** an optional day and month in your profile. A party hat and a little
-  confetti on the day. Kept on your device only, removed when you sign out.
-- **Cooking mode:** swipe or use the arrow keys, see every ingredient in one tap, and
-  pick up where you left off.
+- **Seasonal touches:** a Seasons list in Settings → Fun & motion, grouped by time of year,
+  with dates, an "active now" mark, a switch and a Preview for each. Snow now runs from
+  December through January; New Year fireworks; hearts for favourites in Valentine's week;
+  a Halloween bat; a hidden Easter egg (its prize is a small card with the secret accent);
+  pancakes in the loading text around Shrove Tuesday. New food seasons: pepernoten weeks,
+  oliebollen, pumpkin season, BBQ summer and asparagus season. Greetings (King's Day,
+  Sinterklaas, New Year, the season of the moment) are one quiet line under the Home
+  title, never a pop-up. One switch turns them all off.
+- **Birthday:** an optional day and month in your profile. A small party hat on the
+  gyoza logo, one quiet line on Home and one very soft confetti burst on the day. Kept on
+  your device only, removed when you sign out.
+- **Cooking mode:** swipe or use the arrow keys, see every ingredient in one tap, pick up
+  where you left off, and a "Keep the screen on" switch (on by default, remembered).
 - **Timers:** tap a time in a step (like 25 min or 1 hour 10 min) to start a timer; run
   several at once. A small bar on every screen shows the soonest one; tap it to see all
   running timers and pause, add a minute or stop them. They survive leaving Cooking mode
   and reloading. A web app cannot wake a locked phone, so the bar says so honestly, and
-  you can opt in to notifications for when the app is open in the background.
+  you can opt in to notifications (a button at the top of the list) for when the app is
+  open in the background. On Android an "Add to phone timer" button opens the clock app
+  with the time set; elsewhere you get a sentence to copy.
 - **Serving scaler:** a slider next to the stepper, amounts rounded the way you measure
   them (½, ⅓, steps of 5 g) and a quick way back to the original.
 - **Surprise me:** a dice button on the Recipes tab rolls a random recipe, optionally
   from one collection, category or tag, and shows the recipe's picture with the result.
-- **Cooking streak:** Stats shows how many weeks in a row you have cooked.
+- **Stats:** three new cards: when you cook (a weekday chart), cooked vs saved (a ring)
+  and the ingredients you use most (pantry staples like onion, garlic and oil left out),
+  next to the cooking streak.
 - **Recipe cards:** swipe right to favourite, left for collections, or use the ⋯ button
   (a one-time tip explains it); every change has an Undo. The ↻ button turns a card over to show its ingredients.
 - **Shopping list:** a pop when you tick an item, Undo after removing items, and a
   Share list button that sends the unchecked items as text.
 - **Settings:** the "Browse as" and "Default open category" pickers are gone; they had no
   effect any more. Your saved values are left untouched.
-- **Deleting a recipe** now asks first ("Delete 'name'? This can't be undone"), in one
-  small centred pop-up style. The empty search result has a calmer "Clear search" button,
+- **Recipes tab:** one search field, a row with All, Favourites and Collections and a
+  Filters button; sorting, search-in, linked first and grouped moved into the Filters
+  sheet. A quiet one-line tip about the card menu shows once. Surprise me shows the
+  recipe's picture with a wide photo.
+- **Deleting a recipe or a collection** now asks first ("Delete 'name'? This can't be
+  undone"), in one small centred pop-up style. What's new is now a section in Settings,
+  not a pop-up. The empty search result has a calmer "Clear search" button,
   the serving scaler's "Back to N" line now fits on narrow screens and with large text,
   and snow now runs until 31 January.
 - **Behind the scenes:** the backup file now also carries your birthday if you set one,

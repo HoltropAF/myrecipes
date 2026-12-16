@@ -11,12 +11,18 @@ import { useTimers, remainingOf, ringAlarm } from '../lib/useTimers'
 import { timerActions } from '../lib/timerStore'
 import { sortedBySoonest } from '../lib/timerLogic'
 import { formatDuration } from '../lib/durationParser'
+import { isAndroid, androidTimerLink, timerSentence } from '../lib/phoneTimer'
 import { notificationsSupported, notifyPermission, notifyEnabled, enableNotifications, disableNotifications, notifyTimerDone } from '../lib/timerNotify'
 import '../fun/timers.css'
 
 export default function TimerTray() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const { timers, toggle, addTime, dismiss } = useTimers()
+  const [copied, setCopied] = useState('')
+  const android = isAndroid()
+  const copySentence = async timer => {
+    try { await navigator.clipboard.writeText(timerSentence(timer.label, remainingOf(timer), lang)); setCopied(timer.id) } catch { setCopied('') }
+  }
   const [open, setOpen] = useState(false)
   const [notifyOn, setNotifyOn] = useState(notifyEnabled)
   const list = sortedBySoonest(timers)
@@ -57,6 +63,12 @@ export default function TimerTray() {
               <h2>{t('fun.timers.tray.title')}</h2>
               <button type="button" onClick={() => setOpen(false)} aria-label={t('fun.timers.tray.close')}>✕</button>
             </div>
+            {notificationsSupported() && notifyPermission() !== 'denied' && (
+              <button type="button" className="mr-tray-sheet__notify" aria-pressed={notifyOn} onClick={toggleNotify}>
+                <span aria-hidden="true">🔔</span> {notifyOn ? t('fun.timers.tray.notifyOn') : t('fun.timers.tray.notify')}
+              </button>
+            )}
+            {notifyPermission() === 'denied' && <p className="mr-tray-sheet__note">{t('fun.timers.tray.notifyBlocked')}</p>}
             <ul>
               {list.map(timer => {
                 const left = remainingOf(timer)
@@ -70,16 +82,13 @@ export default function TimerTray() {
                       <button type="button" onClick={() => addTime(timer.id, 60)}>{t('fun.timers.tray.plus')}</button>
                       <button type="button" onClick={() => { dismiss(timer.id); if (list.length === 1) setOpen(false) }}>{t('fun.timers.tray.stop')}</button>
                     </div>
+                    {!done && (android
+                      ? <a className="mr-tray-sheet__phone" href={androidTimerLink(timer.label, left)}>⏰ {t('fun.timers.tray.addPhone')}</a>
+                      : <div className="mr-tray-sheet__phonetext"><span>{timerSentence(timer.label, left, lang)}</span><button type="button" onClick={() => copySentence(timer)}>{copied === timer.id ? t('fun.timers.tray.copied') : t('fun.timers.tray.copy')}</button></div>)}
                   </li>
                 )
               })}
             </ul>
-            {notificationsSupported() && notifyPermission() !== 'denied' && (
-              <button type="button" className="mr-tray-sheet__notify" aria-pressed={notifyOn} onClick={toggleNotify}>
-                {notifyOn ? t('fun.timers.tray.notifyOn') : t('fun.timers.tray.notify')}
-              </button>
-            )}
-            {notifyPermission() === 'denied' && <p className="mr-tray-sheet__note">{t('fun.timers.tray.notifyBlocked')}</p>}
             <p className="mr-tray-sheet__note">{t('fun.timers.tray.note')}</p>
           </div>
         </ModalSheet>

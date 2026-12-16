@@ -24,7 +24,7 @@ export function SurpriseButton({ onClick, disabled }) {
   return (
     <button type="button" className="mr-surprise-open" onClick={onClick} disabled={disabled}
       aria-label={t('fun.surprise.open')} title={t('fun.surprise.open')}>
-      <span aria-hidden="true">🎲</span>
+      <span aria-hidden="true">🎲</span> {t('fun.surprise.open')}
     </button>
   )
 }

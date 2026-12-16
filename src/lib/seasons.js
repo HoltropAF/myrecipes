@@ -48,9 +48,25 @@ const SEASON_TESTS = {
   pancake: date => inRange(dayOf(date), date.getFullYear(), shroveTuesday(date.getFullYear()), -3, 0),
   kingsday: date => { const k = kingsDay(date.getFullYear()); return date.getMonth() + 1 === k.month && date.getDate() === k.day },
   sinterklaas: date => date.getMonth() === 11 && date.getDate() === 5,
+  // Food seasons.
+  oliebollen: date => date.getMonth() === 11 && date.getDate() >= 26,
+  // The three weeks before Sinterklaas: 14 Nov to 5 Dec.
+  pepernoten: date => { const v = dayValue(date.getMonth() + 1, date.getDate()); return v >= 1114 && v <= 1205 },
+  // Pumpkin season runs up to Halloween week.
+  pumpkin: date => { const v = dayValue(date.getMonth() + 1, date.getDate()); return v >= 901 && v <= 1024 },
+  bbq: date => date.getMonth() >= 5 && date.getMonth() <= 7,
+  asparagus: date => { const v = dayValue(date.getMonth() + 1, date.getDate()); return v >= 415 && v <= 624 },
 }
 
-const SEASON_NAMES = Object.freeze(Object.keys(SEASON_TESTS))
+/** Seasons by time of year for the Settings list, in calendar order within each group. */
+export const SEASON_GROUPS = Object.freeze([
+  ['winter', ['pepernoten', 'sinterklaas', 'oliebollen', 'newyear', 'snow']],
+  ['spring', ['valentine', 'pancake', 'easter', 'kingsday', 'asparagus']],
+  ['summer', ['bbq']],
+  ['autumn', ['pumpkin', 'halloween']],
+])
+
+export const SEASON_NAMES = Object.freeze(Object.keys(SEASON_TESTS))
 
 /** True when `date` (local time) falls inside the named season's window. */
 export function isInSeason(name, date = new Date()) {
@@ -74,5 +90,6 @@ export const PREVIEWABLE = Object.freeze([...SEASON_NAMES, 'birthday'])
 export function seasonsToShow({ prefs, systemReduced = false, date = new Date(), preview = null }) {
   if (!canPlay('seasonal', prefs, systemReduced)) return []
   if (preview && PREVIEWABLE.includes(preview)) return [preview]
-  return activeSeasons(date)
+  const off = Array.isArray(prefs?.seasonsOff) ? prefs.seasonsOff : []
+  return activeSeasons(date).filter(name => !off.includes(name))
 }

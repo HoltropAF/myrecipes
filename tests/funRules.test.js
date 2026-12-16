@@ -51,7 +51,7 @@ test('snow window runs 1 December to 31 January, across New Year', () => {
   assert.equal(isInSeason('nope', d(2026, 12, 15)), false)
   assert.equal(isInSeason('snow', new Date('x')), false)
   assert.deepEqual(activeSeasons(d(2026, 12, 15)), ['snow'])
-  assert.deepEqual(activeSeasons(d(2026, 6, 15)), [])
+  assert.deepEqual(activeSeasons(d(2026, 3, 10)), [])
 })
 
 test('milestones: first sight only records, later crossings celebrate once', () => {

@@ -1,6 +1,6 @@
-// A one-time friendly tip above the recipe list about the card menu and the
-// swipes. Dismissible, remembered on the device, and it goes away by itself once
-// the menu has been used.
+// A quiet one-line tip under the search field about the card menu and the swipes.
+// It shows only until it is dismissed (✕) or the menu has been used once; after
+// that it is gone for good (remembered on the device).
 
 import { useEffect, useState } from 'react'
 import { useT } from '../lib/i18n'
@@ -17,10 +17,9 @@ export default function CardHint() {
   }, [])
   if (hidden) return null
   return (
-    <div className="mr-card-hint mr-pop" role="note">
-      <span aria-hidden="true" style={{ fontSize: 18 }}>👋</span>
-      <div>{t('fun.swipe.tip')}</div>
-      <button type="button" onClick={markCardHintSeen}>{t('fun.swipe.gotIt')}</button>
+    <div className="mr-card-hint" role="note">
+      <span>{t('fun.swipe.tip')}</span>
+      <button type="button" onClick={markCardHintSeen} aria-label={t('fun.swipe.gotIt')}>✕</button>
     </div>
   )
 }

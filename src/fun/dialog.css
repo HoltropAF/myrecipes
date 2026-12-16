@@ -8,3 +8,5 @@
 .mr-dialog__btn--primary.is-danger { background: var(--tomato-deep); border-color: var(--tomato-deep); }
 .mr-dialog__btn:disabled { opacity: 0.6; cursor: default; }
 .mr-dialog__btn:focus-visible { outline: 2px solid var(--tomato); outline-offset: 2px; }
+.mr-prize { display: flex; gap: 8px; justify-content: center; margin: 0 0 14px; }
+.mr-prize i { width: 36px; height: 36px; border-radius: 50%; display: block; border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--line); }

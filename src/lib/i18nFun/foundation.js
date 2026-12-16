@@ -18,7 +18,7 @@ const en = {
   empty: {
     recipes: 'A blank page, a hungry cook',
     collection: 'An empty shelf, for now',
-    search: 'Nothing on this page',
+    search: ['Nothing found. Not even a dumpling.', 'The gyoza looked everywhere.', 'No luck. The gyoza is still searching.'],
     shopping: 'Nothing to buy. Lovely.',
     cook: 'No cooks yet',
   },
@@ -60,7 +60,7 @@ const nl = {
   empty: {
     recipes: 'Een leeg blad, een hongerige kok',
     collection: 'Een lege plank, voor nu',
-    search: 'Niets op deze pagina',
+    search: ['Niets gevonden. Zelfs geen dumpling.', 'De gyoza heeft overal gezocht.', 'Geen geluk. De gyoza zoekt nog.'],
     shopping: 'Niets te kopen. Heerlijk.',
     cook: 'Nog niet gekookt',
   },

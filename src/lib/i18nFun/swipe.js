@@ -4,7 +4,7 @@ const en = {
   favAdded: (title) => `${title} added to favourites`, favRemoved: (title) => `${title} removed from favourites`,
   colAdded: (title, col) => `${title} added to ${col}`, colRemoved: (title, col) => `${title} removed from ${col}`,
   failed: 'That did not work. Try again.', close: 'Close',
-  tip: 'Tip: swipe a card right to favourite it, left for collections, or tap the ⋯ button.', gotIt: 'Got it',
+  tip: 'Swipe a card, or tap ⋯', gotIt: 'Hide this tip',
 }
 const nl = {
   menu: 'Snelle acties', menuFor: (title) => `Snelle acties voor ${title}`,
@@ -12,6 +12,6 @@ const nl = {
   favAdded: (title) => `${title} toegevoegd aan favorieten`, favRemoved: (title) => `${title} uit favorieten gehaald`,
   colAdded: (title, col) => `${title} toegevoegd aan ${col}`, colRemoved: (title, col) => `${title} uit ${col} gehaald`,
   failed: 'Dat is niet gelukt. Probeer het opnieuw.', close: 'Sluiten',
-  tip: 'Tip: veeg een kaart naar rechts voor favoriet, naar links voor collecties, of tik op de ⋯-knop.', gotIt: 'Begrepen',
+  tip: 'Veeg een kaart, of tik op ⋯', gotIt: 'Verberg deze tip',
 }
 export default { en, nl }

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { easterSunday, shroveTuesday, kingsDay, isInSeason, activeSeasons, seasonsToShow } from '../src/lib/seasons.js'
-import { FUN_DEFAULTS } from '../src/lib/funRules.js'
+import { easterSunday, shroveTuesday, kingsDay, isInSeason, activeSeasons, seasonsToShow, SEASON_GROUPS, SEASON_NAMES } from '../src/lib/seasons.js'
+import { FUN_DEFAULTS, normalizeFunPrefs } from '../src/lib/funRules.js'
 import { normalizeBirthday, isBirthday, ageToday } from '../src/lib/birthday.js'
 
 const d = (y, m, day) => new Date(y, m - 1, day, 12)
@@ -46,12 +46,47 @@ test('each season has its own window', () => {
   assert.equal(isInSeason('pancake', d(2026, 2, 17)), true)
   assert.equal(isInSeason('pancake', d(2026, 2, 18)), false)
   assert.equal(isInSeason('pancake', d(2026, 2, 13)), false)
-  assert.deepEqual(activeSeasons(d(2026, 12, 5)), ['snow', 'sinterklaas'])
-  assert.deepEqual(activeSeasons(d(2026, 6, 1)), [])
+  assert.deepEqual(activeSeasons(d(2026, 12, 5)), ['snow', 'sinterklaas', 'pepernoten'])
+  assert.deepEqual(activeSeasons(d(2026, 3, 10)), [])
+})
+
+test('food seasons have their own windows', () => {
+  assert.equal(isInSeason('oliebollen', d(2026, 12, 25)), false)
+  assert.equal(isInSeason('oliebollen', d(2026, 12, 26)), true)
+  assert.equal(isInSeason('oliebollen', d(2026, 12, 31)), true)
+  assert.equal(isInSeason('pepernoten', d(2026, 11, 13)), false)
+  assert.equal(isInSeason('pepernoten', d(2026, 11, 14)), true)
+  assert.equal(isInSeason('pepernoten', d(2026, 12, 5)), true)
+  assert.equal(isInSeason('pepernoten', d(2026, 12, 6)), false)
+  assert.equal(isInSeason('pumpkin', d(2026, 9, 1)), true)
+  assert.equal(isInSeason('pumpkin', d(2026, 10, 24)), true)
+  assert.equal(isInSeason('pumpkin', d(2026, 10, 25)), false)
+  assert.equal(isInSeason('bbq', d(2026, 5, 31)), false)
+  assert.equal(isInSeason('bbq', d(2026, 6, 1)), true)
+  assert.equal(isInSeason('bbq', d(2026, 8, 31)), true)
+  assert.equal(isInSeason('bbq', d(2026, 9, 1)), false)
+  assert.equal(isInSeason('asparagus', d(2026, 4, 14)), false)
+  assert.equal(isInSeason('asparagus', d(2026, 4, 15)), true)
+  assert.equal(isInSeason('asparagus', d(2026, 6, 24)), true)
+  assert.equal(isInSeason('asparagus', d(2026, 6, 25)), false)
+})
+
+test('every season is in exactly one group of the Settings list', () => {
+  const listed = SEASON_GROUPS.flatMap(([, names]) => names)
+  assert.deepEqual([...listed].sort(), [...SEASON_NAMES].sort())
+  assert.equal(new Set(listed).size, listed.length)
+})
+
+test('a season switched off on its own does not show, the others do; a preview still previews', () => {
+  const prefs = { ...FUN_DEFAULTS, seasonsOff: ['snow'] }
+  assert.deepEqual(seasonsToShow({ prefs, date: d(2026, 12, 5) }), ['sinterklaas', 'pepernoten'])
+  assert.deepEqual(seasonsToShow({ prefs, date: d(2026, 12, 15), preview: 'snow' }), ['snow'])
+  assert.deepEqual(normalizeFunPrefs({ seasonsOff: ['snow', 3, 'snow', 'bbq'] }).seasonsOff, ['snow', 'bbq'])
+  assert.deepEqual(normalizeFunPrefs({}).seasonsOff, [])
 })
 
 test('seasons only show with Seasonal on and Reduce Motion off; a preview overrides the calendar', () => {
-  const date = d(2026, 6, 1)
+  const date = d(2026, 3, 10)
   assert.deepEqual(seasonsToShow({ prefs: FUN_DEFAULTS, date }), [])
   assert.deepEqual(seasonsToShow({ prefs: FUN_DEFAULTS, date, preview: 'halloween' }), ['halloween'])
   assert.deepEqual(seasonsToShow({ prefs: FUN_DEFAULTS, date, preview: 'birthday' }), ['birthday'])

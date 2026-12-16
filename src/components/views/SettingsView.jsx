@@ -402,7 +402,7 @@ function StorageRow({ label, value }) {
 // report a problem on a self-hosted copy.
 function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
   const { t, lang } = useT()
-  const detailsRef = useRef(null)
+  const [showNews, setShowNews] = useState(false)
   const info = useMemo(() => readInstanceInfo(), [])
   const [checking, setChecking] = useState(false)
   const [result, setResult] = useState(null)
@@ -433,11 +433,11 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
       <button type="button" disabled={checking || (updateReady && !onApplyUpdate)} onClick={updateReady ? onApplyUpdate : handleCheck}>
         {updateReady ? t('settings.updateNow') : checking ? t('settings.updateChecking') : t('inline.check_updates')}
       </button>
-      <button className="settings-instance__news" type="button" onClick={() => detailsRef.current?.showModal()}>{t('inline.what_s_new')}</button>
+      <button className="settings-instance__news" type="button" aria-expanded={showNews} onClick={() => setShowNews(open => !open)}>{t('inline.what_s_new')}</button>
     </div>
     <p className="settings-instance__status" role="status">{updateReady ? t('settings.updateWaiting') : checking ? t('settings.updateChecking') : RESULT_TEXT[result]}</p>
-    <dialog className="settings-release" ref={detailsRef} aria-labelledby="settings-release-title">
-      <h2 id="settings-release-title">{t('inline.what_s_new')}</h2>
+    {showNews && <div className="settings-news" id="settings-news">
+      <h2 id="settings-news-title">{t('inline.what_s_new')}</h2>
       <p>{t('inline.settings_has_compact_binder_tabs')}</p>
       <dl>
         <div><dt>{t('settings.instanceVersion')}</dt><dd>v{__APP_VERSION__}</dd></div>
@@ -447,8 +447,8 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
       </dl>
       <ReleaseNotesList lang={lang} />
       <a href={REPOSITORY_URL + '/blob/main/changelog.md'}>{t('settings.instanceChangelog')}</a>
-      <form method="dialog"><button type="submit">{t('inline.close')}</button></form>
-    </dialog>
+      <button type="button" onClick={() => setShowNews(false)}>{t('inline.close')}</button>
+    </div>}
   </section>
 }
 

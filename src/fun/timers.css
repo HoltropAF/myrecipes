@@ -30,5 +30,10 @@
 .mr-tray-sheet__time { font: 600 18px var(--font-mono); }
 .mr-tray-sheet__acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
 .mr-tray-sheet__acts button, .mr-tray-sheet__notify { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--charcoal); font: 600 13px var(--font-body); cursor: pointer; }
+.mr-tray-sheet__notify { width: 100%; margin: 8px 0 4px; min-height: 48px; border-color: var(--tomato); font-weight: 700; }
 .mr-tray-sheet__notify[aria-pressed="true"] { background: var(--sage-light); border-color: var(--sage); }
+.mr-tray-sheet__phone { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 99px; background: var(--tomato); color: #fffdf9; font: 700 13px var(--font-body); text-decoration: none; }
+.mr-tray-sheet__phonetext { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 12px/1.4 var(--font-mono); color: var(--charcoal-soft); }
+.mr-tray-sheet__phonetext span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mr-tray-sheet__phonetext button { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--charcoal); font: 600 12px var(--font-body); cursor: pointer; }
 .mr-tray-sheet__note { font: 12px/1.5 var(--font-mono); color: var(--charcoal-soft); margin: 10px 0 0; overflow-wrap: anywhere; }

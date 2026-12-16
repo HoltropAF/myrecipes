@@ -1,4 +1,8 @@
 /* Seasonal touches. Only used while the Seasonal switch is on and motion is allowed. */
+html[data-season~="bbq"]::after,
+html[data-season~="asparagus"]::after,
+html[data-season~="pumpkin"]::after,
+html[data-season~="pepernoten"]::after,
 html[data-season~="halloween"]::after,
 html[data-season~="kingsday"]::after,
 html[data-season~="sinterklaas"]::after {
@@ -7,6 +11,10 @@ html[data-season~="sinterklaas"]::after {
 /* Flat, soft washes of colour: a hint of the day, never a glow. */
 html[data-season~="halloween"]::after { background: rgba(110, 60, 120, 0.07); }
 html[data-season~="kingsday"]::after { background: rgba(255, 110, 0, 0.08); }
+html[data-season~="pepernoten"]::after { background: rgba(138, 90, 43, 0.05); }
+html[data-season~="pumpkin"]::after { background: rgba(230, 120, 30, 0.05); }
+html[data-season~="bbq"]::after { background: rgba(255, 196, 60, 0.06); }
+html[data-season~="asparagus"]::after { background: rgba(120, 170, 80, 0.06); }
 html[data-season~="sinterklaas"]::after { background: rgba(200, 30, 30, 0.06); }
 
 @keyframes mr-bat-fly { from { transform: translateX(-12vw) translateY(0); } 25% { transform: translateX(20vw) translateY(-14px); } 50% { transform: translateX(50vw) translateY(10px); } 75% { transform: translateX(80vw) translateY(-12px); } to { transform: translateX(112vw) translateY(0); } }
@@ -34,3 +42,17 @@ html:not([data-motion="full"]) .mr-pancake { animation: none; }
 .mr-birthday-form__actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .mr-birthday-form__actions button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--charcoal); font: 600 13px var(--font-body); cursor: pointer; }
 .mr-birthday-form__hint { font: 12px/1.45 var(--font-body); color: var(--charcoal-soft); overflow-wrap: anywhere; margin: 0; }
+
+/* The Seasons list in Settings, grouped by time of year. */
+.mr-seasons { margin-top: 14px; }
+.mr-seasons__title { font: 600 15px var(--font-display); margin: 0 0 2px; }
+.mr-seasons__label { font: 10px var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--charcoal-soft); margin: 12px 0 2px; }
+.mr-seasons ul { list-style: none; margin: 0; padding: 0; }
+.mr-seasons li { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 0; border-top: 1px solid var(--line); }
+.mr-seasons__emoji { font-size: 22px; width: 28px; text-align: center; flex: none; }
+.mr-seasons__text { flex: 1; min-width: 0; }
+.mr-seasons__text b { display: block; font: 600 14px var(--font-body); color: var(--charcoal); overflow-wrap: anywhere; }
+.mr-seasons__text small { display: block; font: 11px var(--font-mono); color: var(--charcoal-soft); overflow-wrap: anywhere; }
+.mr-seasons__preview { flex: none; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--tomato-deep); font: 600 12px var(--font-body); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.mr-seasons__preview[aria-pressed="true"] { font-weight: 700; }
+.mr-season-line { margin: 6px 0 0; text-align: center; font: 13px var(--font-hand, var(--font-body)); color: var(--charcoal-soft); }

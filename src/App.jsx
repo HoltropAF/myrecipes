@@ -580,6 +580,18 @@ function AppInner({ setLanguage }) {
     })
   }
 
+  // A palette chosen elsewhere (the Easter prize): apply and remember it.
+  useEffect(() => {
+    const onPalette = event => {
+      const next = String(event.detail || '')
+      if (!next) return
+      setPalette(next)
+      try { localStorage.setItem('mr_palette_v1', next) } catch { /* storage disabled */ }
+    }
+    window.addEventListener('mr-set-palette', onPalette)
+    return () => window.removeEventListener('mr-set-palette', onPalette)
+  }, [])
+
   const [funNotice, setFunNotice] = useFunEvents({
     t, isGuest, userId: session?.user?.id, recipesLoaded, recipeCount: recipes.length,
     collectionsLoaded, collectionCount: collections.length, cookDates,

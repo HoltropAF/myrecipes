@@ -1,3 +1,4 @@
+import SeasonLine from '../SeasonLine'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../lib/i18n'
 import { dateKey, isPlannerWeek, mealOnDay, readAssignments, readDayNotes, startOfWeek, weekName } from '../../lib/mealAssignments'
@@ -72,6 +73,7 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
 
   return <>
     <h1 className="notebook-title" id="recipe-index-title"><span>{t('home.indexTitle', 'Recipe index')}</span></h1>
+    <SeasonLine />
     <div className="notebook-content">
       <h3 className="notebook-label">{t('inline.tonight')}</h3>
       <button className="notebook-tonight" type="button" disabled={planLoading} aria-busy={planLoading} onClick={() => { if (tonight) onSelectRecipe(tonight); else if (planNote || currentPlan?.error) onOpenPlanner(); else setDinnerOpen(true) }}>
