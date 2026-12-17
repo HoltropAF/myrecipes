@@ -23,7 +23,7 @@ function downloadJSON(filename, data) {
 export async function exportFullBackup(supabase, userId) {
   const backup = await collectBackup(supabase, userId)
   // Settings that live only on this device (the optional birthday) go in the file too.
-  backup.local_preferences = readLocalPreferences()
+  backup.local_preferences = readLocalPreferences(userId)
   downloadJSON('myrecipes-backup-' + todayLocalISO() + '.json', backup)
   return backup
 }

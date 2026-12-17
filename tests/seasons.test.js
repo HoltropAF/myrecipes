@@ -140,3 +140,16 @@ test('the birthday travels in a backup, restores only onto a device without one,
     assert.equal(restoreLocalPreferences(undefined), false)
   } finally { delete globalThis.localStorage }
 })
+
+test('the Home lists travel in a backup and restore only onto a device without them', () => {
+  fakeStorage()
+  try {
+    localStorage.setItem('mr-notebook-v1:u1', JSON.stringify({ foodItems: [{ id: 'x', title: 'pizza' }] }))
+    const local = readLocalPreferences('u1')
+    assert.equal(local.notebook.foodItems[0].title, 'pizza')
+    assert.equal(restoreLocalPreferences(local, 'u1'), false) // already there
+    assert.equal(restoreLocalPreferences(local, 'u2'), true)
+    assert.equal(JSON.parse(localStorage.getItem('mr-notebook-v1:u2')).foodItems[0].title, 'pizza')
+    assert.deepEqual(readLocalPreferences(undefined), {})
+  } finally { delete globalThis.localStorage }
+})

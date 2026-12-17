@@ -21,6 +21,8 @@ import { ALWAYS_STOCKED, getAlwaysStocked, saveAlwaysStocked } from '../../lib/a
 import TemplateImportCard from '../TemplateImportCard'
 import FunSettings, { VersionTap, LogoButton } from '../FunSettings'
 import BirthdayField from '../BirthdayField'
+import DataOverview from '../DataOverview'
+import ConfirmDialog from '../ConfirmDialog'
 import { isSecretThemeUnlocked } from '../../lib/secrets'
 import { releaseNotesFor } from '../../lib/releaseNotes'
 
@@ -223,7 +225,10 @@ export default function SettingsView({
 
         {activeSection === 'backup' && (
           <>
-            <SettingsGroup title={t('settings.keepCopyLabel')} open={!['settings.importBackup', 'settings.storageLabel'].includes(searchMatch)}>
+            <SettingsGroup title={t('fun.data.title')} open={!['settings.fullBackup', 'settings.printableCookbook', 'settings.importBackup', 'settings.storageLabel'].includes(searchMatch)}>
+              <DataOverview recipes={recipes} scope={notebookScope} />
+            </SettingsGroup>
+            <SettingsGroup title={t('settings.keepCopyLabel')} open={['settings.fullBackup', 'settings.printableCookbook'].includes(searchMatch)}>
               <div className="settings-backup-card" style={cardStyle}>
                 <div><RowLabel>{t('settings.fullBackup')}</RowLabel><div style={hintStyle}>{t('settings.fullBackupDesc')}</div></div>
                 <button onClick={handleExportBackup} disabled={exporting} style={secondaryBtnStyle}>
@@ -339,6 +344,7 @@ function StorageCard() {
   const [cachedCount, setCachedCount] = useState(() => readCachedRecipeCount())
   const [quota, setQuota] = useState(null)
   const [cleared, setCleared] = useState(null)
+  const [confirmClear, setConfirmClear] = useState(false)
 
   useEffect(() => { readQuotaEstimate().then(setQuota) }, [])
 
@@ -379,9 +385,13 @@ function StorageCard() {
         <StorageRow label={t('settings.storageSettings')} value={formatBytes(usage.flags)} />
       </div>
 
-      <button onClick={handleClear} style={{ ...secondaryBtnStyle, width: '100%' }}>
+      <button onClick={() => setConfirmClear(true)} style={{ ...secondaryBtnStyle, width: '100%' }}>
         {t('settings.clearCache')}
       </button>
+      {confirmClear && (
+        <ConfirmDialog title={t('fun.data.cacheTitle')} body={t('fun.data.cacheBody')} confirmLabel={t('fun.data.cacheConfirm')} cancelLabel={t('fun.dialogs.cancel')}
+          onConfirm={() => { setConfirmClear(false); handleClear() }} onCancel={() => setConfirmClear(false)} />
+      )}
       <div style={{ ...hintStyle, marginTop: 6 }}>
         {cleared !== null ? t('settings.cacheCleared') : t('settings.clearCacheHint')}
       </div>

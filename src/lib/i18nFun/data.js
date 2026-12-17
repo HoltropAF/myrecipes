@@ -1,0 +1,33 @@
+const en = {
+  title: 'What is stored',
+  recipes: 'recipes', photos: 'with a photo', listItems: 'on the Home lists',
+  inAccount: 'In your account',
+  inAccountText: 'Recipes, cook log, shopping list, meal plans, collections, linked recipes, preferences and your own allergen words. It is there on every device you sign in on.',
+  onDevice: 'Only on this device',
+  onDeviceText: (birthday, timers) => `The Home lists and their titles, your Fun & motion switches, ${birthday ? 'your birthday' : 'no birthday yet'} and ${timers === 0 ? 'no running timers' : timers === 1 ? '1 timer' : timers + ' timers'}. The backup file includes the birthday and Home lists.`,
+  neverCloud: 'Nothing on this screen deletes anything in your account. To delete recipes, delete them in the cookbook.',
+  clearDevice: 'Remove what is only on this device',
+  clearTitle: 'Remove what is only on this device?',
+  clearBody: 'Your Home lists, birthday, timers and Fun & motion switches go. Your recipes and account stay.',
+  clearConfirm: 'Yes, remove',
+  cacheTitle: 'Clear cached data?',
+  cacheBody: 'The saved copy of your recipes is removed and loaded again. Nothing in your account is deleted.',
+  cacheConfirm: 'Yes, clear',
+}
+const nl = {
+  title: 'Wat er wordt bewaard',
+  recipes: 'recepten', photos: 'met een foto', listItems: 'op de Home-lijsten',
+  inAccount: 'In je account',
+  inAccountText: 'Recepten, kooklogboek, boodschappenlijst, weekplanningen, collecties, gekoppelde recepten, voorkeuren en je eigen allergenenwoorden. Het staat op elk apparaat waarop je inlogt.',
+  onDevice: 'Alleen op dit apparaat',
+  onDeviceText: (birthday, timers) => `De Home-lijsten en hun titels, je Plezier & beweging-schakelaars, ${birthday ? 'je verjaardag' : 'nog geen verjaardag'} en ${timers === 0 ? 'geen lopende timers' : timers === 1 ? '1 timer' : timers + ' timers'}. Het back-upbestand bevat de verjaardag en de Home-lijsten.`,
+  neverCloud: 'Niets op dit scherm verwijdert iets uit je account. Recepten verwijder je in het kookboek.',
+  clearDevice: 'Verwijder wat alleen op dit apparaat staat',
+  clearTitle: 'Verwijderen wat alleen op dit apparaat staat?',
+  clearBody: 'Je Home-lijsten, verjaardag, timers en Plezier & beweging-schakelaars verdwijnen. Je recepten en account blijven.',
+  clearConfirm: 'Ja, verwijderen',
+  cacheTitle: 'Gecachte gegevens wissen?',
+  cacheBody: 'De bewaarde kopie van je recepten wordt verwijderd en opnieuw geladen. Niets in je account wordt gewist.',
+  cacheConfirm: 'Ja, wissen',
+}
+export default { en, nl }

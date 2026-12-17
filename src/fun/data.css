@@ -1,0 +1,8 @@
+.mr-data h3 { font: 600 14px var(--font-display); margin: 12px 0 2px; }
+.mr-data p { font: 13px/1.5 var(--font-body); color: var(--charcoal-soft); margin: 0; overflow-wrap: anywhere; }
+.mr-data__tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mr-data__tiles div { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 10px 6px; text-align: center; }
+.mr-data__tiles b { display: block; font: 600 22px var(--font-display); color: var(--tomato-deep); }
+.mr-data__tiles span { display: block; font: 10px var(--font-mono); color: var(--charcoal-soft); overflow-wrap: anywhere; }
+.mr-data .mr-data__note { margin-top: 10px; }
+.mr-data__clear { min-height: 44px; width: 100%; margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--tomato-deep); font: 600 13px var(--font-body); cursor: pointer; }

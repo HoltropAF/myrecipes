@@ -53,15 +53,28 @@ export function saveBirthday(birthday) {
 }
 export function clearBirthday() { return saveBirthday(null) }
 
-/** Local-only settings that travel in a backup file. */
-export function readLocalPreferences() {
+/** Local-only things that travel in a backup file: the birthday, and the Home page lists. */
+export function readLocalPreferences(userId) {
   const birthday = loadBirthday()
-  return birthday ? { birthday } : {}
+  const notebook = userId ? readRawNotebook(userId) : null
+  return { ...(birthday ? { birthday } : {}), ...(notebook ? { notebook } : {}) }
+}
+
+// The "In the fridge" / "Almost ready" lists and titles (see notebookPreferences.js).
+function readRawNotebook(userId) {
+  try {
+    const raw = localStorage.getItem('mr-notebook-v1:' + userId)
+    return raw ? JSON.parse(raw) : null
+  } catch { return null }
 }
 
 /** Restore from a backup without overwriting what this device already has. */
-export function restoreLocalPreferences(local) {
+export function restoreLocalPreferences(local, userId) {
   if (typeof localStorage === 'undefined' || !local || typeof local !== 'object') return false
-  if (loadBirthday() || !local.birthday) return false
-  return !!saveBirthday(local.birthday)
+  let restored = false
+  if (local.birthday && !loadBirthday()) restored = !!saveBirthday(local.birthday)
+  if (userId && local.notebook && typeof local.notebook === 'object' && !readRawNotebook(userId)) {
+    try { localStorage.setItem('mr-notebook-v1:' + userId, JSON.stringify(local.notebook)); restored = true } catch { /* storage off */ }
+  }
+  return restored
 }
