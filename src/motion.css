@@ -130,3 +130,15 @@ html:not([data-motion="full"]) *:not(.mr-leaving) { transition: none !important;
 .mr-sheet-chip { min-height: 40px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--parchment-dim); color: var(--charcoal); font: 600 12px var(--font-body); cursor: pointer; }
 .mr-sheet-chip[aria-pressed="true"] { background: var(--sage-light); border-color: var(--sage); }
 .mr-sheet-chip:disabled { opacity: 0.5; }
+
+/* Low pills: a small visual height with a comfortable 44px hit area around it. */
+.mr-low { position: relative; min-height: 18px !important; padding: 0 10px !important; font-size: 11px !important; line-height: 16px; border-radius: 99px; }
+.mr-low::after { content: ""; position: absolute; inset: -13px -2px; }
+.mr-low-row { row-gap: 26px !important; margin: 14px 0 !important; }
+label.mr-low input { position: relative; z-index: 1; width: 13px !important; height: 13px !important; }
+/* The Filters icon lives inside the search field, mirroring the magnifier. */
+.mr-search-filter { position: relative; flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--charcoal); cursor: pointer; }
+.mr-search-filter.has-count { background: var(--tomato-deep); color: var(--card); }
+.mr-search-filter:focus-visible { outline: 2px solid var(--tomato); }
+.mr-quiet-icon { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--charcoal-soft); cursor: pointer; }
+.mr-quiet-icon:focus-visible { outline: 2px solid var(--tomato); }

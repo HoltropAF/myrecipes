@@ -4,6 +4,18 @@
 
 const RELEASE_NOTES = [
   {
+    version: '1.0.45',
+    date: '2026-12-17',
+    items: {
+      home: { en: 'Home is written straight on the paper again. Tap the little drawing for another one; it starts as an onigiri.', nl: 'Home staat weer direct op het papier. Tik op het tekeningetje voor een ander; het begint als een onigiri.' },
+      fridge: { en: 'In the fridge: add anything, like "pizza", from the edit list. These lists are now in your backup.', nl: 'In de koelkast: voeg van alles toe, zoals "pizza", via de bewerklijst. Deze lijsten zitten nu in je back-up.' },
+      cards: { en: 'Recipe cards: long-press (or right-click) for the menu.', nl: 'Receptkaarten: houd ingedrukt (of klik rechts) voor het menu.' },
+      header: { en: 'Recipes and shopping list: a tidier header, Filters inside the search field and much lower buttons.', nl: 'Recepten en boodschappen: een rustiger kop, Filters in het zoekveld en veel lagere knoppen.' },
+      linked: { en: 'Linked recipes open in a roomier sheet, with a small pencil to edit.', nl: 'Gekoppelde recepten openen in een ruimer venster, met een klein potlood om te bewerken.' },
+      data: { en: 'Settings → Data shows what is stored where and asks before clearing anything.', nl: 'Instellingen → Gegevens laat zien wat waar staat en vraagt eerst voordat er iets wordt gewist.' },
+    },
+  },
+  {
     version: '1.0.44',
     date: '2026-12-15',
     items: {

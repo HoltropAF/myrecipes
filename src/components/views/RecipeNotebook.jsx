@@ -3,13 +3,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../lib/i18n'
 import { dateKey, isPlannerWeek, mealOnDay, readAssignments, readDayNotes, startOfWeek, weekName } from '../../lib/mealAssignments'
 import { MAX_ALMOST_READY_RECIPES, MAX_FRIDGE_RECIPES, readNotebook, saveNotebook } from '../../lib/notebookPreferences'
-import { recipeArt } from '../../lib/recipeArt'
+import { FIGURES, readFigure, saveFigure, nextFigure } from '../../lib/tonightFigure'
 import { supabase } from '../../lib/supabase'
 
 const recentPlans = new Map()
 const illustrations = import.meta.glob('../../assets/notebook/*.png', { eager: true, import: 'default' })
 
-export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelectRecipe, onOpenPlanner, onCreateFridgeRecipe }) {
+export default function RecipeNotebook({ recipes, scope, cookStats = {}, demoMealGroups, onSelectRecipe, onOpenPlanner, onCreateFridgeRecipe }) {
   const { t } = useT()
   const [linkedIds, setLinkedIds] = useState(() => readNotebook(scope).recipeIds)
   const [foodItems, setFoodItems] = useState(() => readNotebook(scope).foodItems)
@@ -60,7 +60,18 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
   const notebook = readNotebook(scope)
   const heading = notebook.heading || (t('inline.in_the_fridge'))
   const almostReadyHeading = notebook.almostReadyHeading || (t('inline.almost_ready'))
-  const art = illustrations['../../assets/notebook/' + recipeArt(tonight) + '.png']
+  // The figure on the page: onigiri until you tap it; your pick stays until tonight's
+  // dish is cooked (ticked off) or a different dish is planned.
+  const tonightKey = tonight?.id || planNote || ''
+  const cookedToday = Boolean(tonight && cookStats[tonight.id]?.lastCooked === today)
+  const [figure, setFigure] = useState(() => readFigure(scope))
+  const shownFigure = figure && figure.item === tonightKey && !cookedToday ? figure.art : FIGURES[0]
+  const art = illustrations['../../assets/notebook/' + shownFigure + '.png']
+  const switchFigure = () => {
+    const next = { art: nextFigure(shownFigure), item: tonightKey }
+    setFigure(next)
+    saveFigure(scope, next)
+  }
 
   function saveFridge(ids, foods) {
     if (ids.length + foods.length > MAX_FRIDGE_RECIPES) return false
@@ -108,7 +119,7 @@ export default function RecipeNotebook({ recipes, scope, demoMealGroups, onSelec
         </li>)}
       </ul> : <p className="notebook-fridge notebook-empty">{t('inline.no_recipes_added_yet')}</p>}
       <div className="notebook-footer">
-        <div className="notebook-art" aria-hidden="true"><img src={art} alt="" /></div>
+        <button type="button" className="notebook-art" onClick={switchFigure} aria-label={t('fun.home.figure')} title={t('fun.home.figure')}><img src={art} alt="" /></button>
       </div>
     </div>
     {fridgeMode === 'almost' && <AlmostReadyEditor recipes={recipes} entries={almostReady}
@@ -177,8 +188,19 @@ function FridgePicker({ recipes, selected, foods, onSave, onClose, editing }) {
   const [keptFoods, setKeptFoods] = useState(foods)
   const count = ids.length + keptFoods.length
   const [query, setQuery] = useState('')
+  const [newItem, setNewItem] = useState('')
+  const [added, setAdded] = useState([])
   const [saveError, setSaveError] = useState(false)
   useEffect(() => { dialog.current.showModal() }, [])
+  // Anything can go on the list ("pizza"), not only linked recipes.
+  const addItem = () => {
+    const title = newItem.trim()
+    if (!title || count >= MAX_FRIDGE_RECIPES) return
+    const item = { id: crypto.randomUUID(), title }
+    setAdded(current => [...current, item])
+    setKeptFoods(current => [...current, item])
+    setNewItem('')
+  }
 
   const visibleRecipes = recipes.filter(recipe => recipe.title.toLowerCase().includes(query.trim().toLowerCase()))
   function toggle(id) {
@@ -193,9 +215,15 @@ function FridgePicker({ recipes, selected, foods, onSave, onClose, editing }) {
       <h2 id="fridge-picker-title">{editing ? (t('inline.edit_list')) : (t('inline.link_recipes_2'))}</h2>
       {editing && <p>{t('inline.uncheck_anything_you_want_to')}</p>}
       <p role="status">{count} / {MAX_FRIDGE_RECIPES}</p>
+      {editing && <div className="notebook-add-row">
+        <input type="text" maxLength={120} value={newItem} onChange={event => setNewItem(event.target.value)}
+          onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addItem() } }}
+          aria-label={t('inline.add_a_food_item')} placeholder={t('inline.for_example_noodles')} />
+        <button type="button" onClick={addItem} disabled={!newItem.trim() || count >= MAX_FRIDGE_RECIPES}>{t('inline.add')}</button>
+      </div>}
       <input type="search" value={query} onChange={event => setQuery(event.target.value)} aria-label={t('inline.search_recipes')} placeholder={t('inline.search_recipes')} />
       <div className="notebook-picker-list">
-        {foods.map(food => {
+        {[...foods, ...added].map(food => {
           const chosen = keptFoods.some(item => item.id === food.id)
           return <label key={food.id}><input type="checkbox" checked={chosen} disabled={!chosen && count >= MAX_FRIDGE_RECIPES}
             onChange={() => setKeptFoods(current => chosen ? current.filter(item => item.id !== food.id) : [...current, food])} />{food.title}</label>

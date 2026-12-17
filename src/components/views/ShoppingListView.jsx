@@ -280,13 +280,14 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
       {saving && <p role="status">{t('shopping.saving')}</p>}
 
       {!loading && !loadFailed && (
-        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
+        <div className="mr-low-row" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
           {['aisle', 'recipe', 'alpha'].map(mode => (
             <button
+              className="mr-low"
               key={mode}
               aria-pressed={grouping === mode} onClick={() => changeGrouping(mode)}
               style={{
-                minHeight: 44, padding: '5px 8px', borderRadius: 99, cursor: 'pointer', whiteSpace: 'nowrap',
+                borderRadius: 99, cursor: 'pointer', whiteSpace: 'nowrap',
                 border: `1px solid ${grouping === mode ? 'var(--tomato)' : 'var(--line)'}`,
                 background: grouping === mode ? 'var(--tomato-deep)' : 'var(--card)',
                 color: grouping === mode ? 'var(--card)' : 'var(--charcoal-soft)',
@@ -294,7 +295,7 @@ export default function ShoppingListView({ userId, isGuest = false, recipes = []
               }}
             >{t(`shopping.grouping.${mode}`)}</button>
           ))}
-          <label title={t('inline.automatically_hide_checked_items_after')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 44, padding: '5px 6px', marginLeft: 'auto', border: '1px solid var(--line)', borderRadius: 99, background: 'var(--card)', fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--charcoal-soft)', whiteSpace: 'nowrap', cursor: 'pointer' }}>
+          <label className="mr-low" title={t('inline.automatically_hide_checked_items_after')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, marginLeft: 'auto', border: '1px solid var(--line)', borderRadius: 99, background: 'var(--card)', fontFamily: 'var(--font-body)', fontSize: 11, color: 'var(--charcoal-soft)', whiteSpace: 'nowrap', cursor: 'pointer' }}>
             <input type="checkbox" checked={autoHide} aria-label={t('inline.automatically_hide_checked_items_after')} onChange={e => {
               const enabled = e.target.checked
               setAutoHide(enabled); setHideChecked(enabled)

@@ -33,7 +33,7 @@
 - **Shop smarter**: add a recipe's ingredients to one list, merged and sorted by supermarket aisle
 - **Plan the week**: a calm week planner, with room for "eating out" and leftovers too
 - **Stop deciding**: let the app pick a dinner, roll the dice with Surprise me, see what you can make from what's in the fridge, or open your Dopamine Menu of sure-fire favourites
-- **Remember what worked**: heart your favourites (swipe a card or use its menu), log each cook with a thumbs up and a note, keep a weekly cooking streak and spot forgotten gems
+- **Remember what worked**: heart your favourites (swipe a card, or long-press it for more), log each cook with a thumbs up and a note, keep a weekly cooking streak and spot forgotten gems
 - **A little fun**: soft animations, a bit of confetti for milestones, drawn empty states, and seasonal touches like December snow. All optional, and all off when Reduce motion is on
 - **Take it with you**: installs on your phone like an app, in English or Dutch, light or dark
 

@@ -191,6 +191,10 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
         <h1 className="cookbook-heading">{t('recipesView.title')}</h1>
       </div>
 
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '0 2px 8px' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--charcoal-soft)' }}>{t('recipesView.resultCount')(visibleRecipes.length, recipes.length)}</span>
+        <SurpriseButton onClick={() => setShowSurprise(true)} disabled={mergeMode || recipes.length === 0} />
+      </div>
       <div style={{
         display: 'flex', alignItems: 'center', gap: 8, padding: '5px 6px 5px 13px',
         border: '1px solid var(--line)', borderRadius: 99, background: 'var(--card)',
@@ -203,20 +207,20 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
           style={{ minWidth: 0, flex: 1, padding: '8px 0', border: 0, background: 'transparent', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontSize: 15 }}
         />
         {query && <button onClick={() => setQuery('')} aria-label={t('recipesView.clearSearch')} style={iconButtonStyle}><CloseIcon /></button>}
-      </div>
-
-      <CardHint />
-      <div className="mr-rtabs" role="group" aria-label={t('recipesView.title')}>
-        <button type="button" className="mr-rtab" aria-pressed={!wishlistOnly && !activeCollection && !showCollections}
-          onClick={() => { setWishlistOnly(false); setActiveCollection(null); setShowCollections(false) }}>{t('fun.recipes.all')}</button>
-        <button type="button" className="mr-rtab" aria-pressed={wishlistOnly}
-          onClick={() => { setWishlistOnly(true); setActiveCollection(null); setShowCollections(false) }}>♥ {t('fun.recipes.favourites')}</button>
-        <button type="button" className="mr-rtab" aria-pressed={!!activeCollection || showCollections} aria-expanded={showCollections}
-          onClick={() => setShowCollections(open => !open)}>{t('fun.recipes.collections')} {showCollections ? '⌃' : '⌄'}</button>
-        <button type="button" className={'mr-rtab mr-rtab--icon' + (activeFilterCount ? ' has-count' : '')} onClick={() => setShowFilters(true)}
+        <button type="button" className={'mr-search-filter' + (activeFilterCount ? ' has-count' : '')} onClick={() => setShowFilters(true)}
           aria-label={t('recipesView.filtersBtn')} title={t('recipesView.filtersBtn')}>
           <FilterIcon />{activeFilterCount > 0 && <span className="mr-rtab__count">{activeFilterCount}</span>}
         </button>
+      </div>
+
+      <CardHint />
+      <div className="mr-rtabs mr-low-row" role="group" aria-label={t('recipesView.title')}>
+        <button type="button" className="mr-rtab mr-low" aria-pressed={!wishlistOnly && !activeCollection && !showCollections}
+          onClick={() => { setWishlistOnly(false); setActiveCollection(null); setShowCollections(false) }}>{t('fun.recipes.all')}</button>
+        <button type="button" className="mr-rtab mr-low" aria-pressed={wishlistOnly}
+          onClick={() => { setWishlistOnly(true); setActiveCollection(null); setShowCollections(false) }}>♥ {t('fun.recipes.favourites')}</button>
+        <button type="button" className="mr-rtab mr-low" aria-pressed={!!activeCollection || showCollections} aria-expanded={showCollections}
+          onClick={() => setShowCollections(open => !open)}>{t('fun.recipes.collections')} {showCollections ? '⌃' : '⌄'}</button>
       </div>
       {(showCollections || activeCollection) && (
         <CollectionsBar
@@ -237,10 +241,6 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
           {t('recipesView.mergeHint')}
         </div>
       )}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '0 2px 8px' }}>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, color: 'var(--charcoal-soft)' }}>{t('recipesView.resultCount')(visibleRecipes.length, recipes.length)}</span>
-        <SurpriseButton onClick={() => setShowSurprise(true)} disabled={mergeMode || recipes.length === 0} />
-      </div>
 
       {showFilters && (
         <ModalSheet label={t('recipesView.filtersBtn')} onClose={() => setShowFilters(false)} backdropStyle={sheetBackdropStyle}>
@@ -252,23 +252,23 @@ export default function AllRecipesView({ recipes, loading, onSelect, searchMode:
             </div>
           <div style={{ marginBottom: 12 }}>
             <div className="mr-sheet-label">{t('fun.recipes.sortBy')}</div>
-            <div className="mr-sheet-chips">
-              {SORT_KEYS.map(key => <button type="button" key={key} className="mr-sheet-chip" aria-pressed={sortBy === key} onClick={() => onSortChange?.(key)}>{t('recipesView.sort.' + key)}</button>)}
+            <div className="mr-sheet-chips mr-low-row">
+              {SORT_KEYS.map(key => <button type="button" key={key} className="mr-sheet-chip mr-low" aria-pressed={sortBy === key} onClick={() => onSortChange?.(key)}>{t('recipesView.sort.' + key)}</button>)}
             </div>
           </div>
           <div style={{ marginBottom: 12 }}>
             <div className="mr-sheet-label">{t('fun.recipes.searchIn')}</div>
-            <div className="mr-sheet-chips">
+            <div className="mr-sheet-chips mr-low-row">
               {[['title', t('inline.name')], ['ingredient', t('inline.ingredient')]].map(([mode, label]) => (
-                <button type="button" key={mode} className="mr-sheet-chip" aria-pressed={searchMode === mode} onClick={() => setSearchOverride(mode)}>{label}</button>
+                <button type="button" key={mode} className="mr-sheet-chip mr-low" aria-pressed={searchMode === mode} onClick={() => setSearchOverride(mode)}>{label}</button>
               ))}
             </div>
           </div>
           <div style={{ marginBottom: 12 }}>
             <div className="mr-sheet-label">{t('fun.recipes.show')}</div>
-            <div className="mr-sheet-chips">
-              <button type="button" className="mr-sheet-chip" aria-pressed={linkedFirst} disabled={mergeMode} onClick={() => onLinkedFirstChange?.(!linkedFirst)}>{t('recipesView.linkedFirst')}</button>
-              <button type="button" className="mr-sheet-chip" aria-pressed={groupedView} disabled={mergeMode} onClick={() => onGroupedViewChange?.(!groupedView)}>{t('inline.grouped_view')}</button>
+            <div className="mr-sheet-chips mr-low-row">
+              <button type="button" className="mr-sheet-chip mr-low" aria-pressed={linkedFirst} disabled={mergeMode} onClick={() => onLinkedFirstChange?.(!linkedFirst)}>{t('recipesView.linkedFirst')}</button>
+              <button type="button" className="mr-sheet-chip mr-low" aria-pressed={groupedView} disabled={mergeMode} onClick={() => onGroupedViewChange?.(!groupedView)}>{t('inline.grouped_view')}</button>
             </div>
           </div>
           <FilterGroup
@@ -708,12 +708,13 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
 
   return (
     <div onMouseDown={e => e.target === e.currentTarget && onClose()} style={sheetBackdropStyle}>
-      <section style={sheetStyle} className="cookbook-sheet" role="dialog" aria-modal="true" aria-labelledby="group-members-title">
+      <section style={{ ...sheetStyle, minHeight: '72dvh', maxHeight: '92dvh' }} className="cookbook-sheet" role="dialog" aria-modal="true" aria-labelledby="group-members-title">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
           <h2 id="group-members-title" style={{ margin: 0, flex: 1, fontFamily: 'var(--font-display)', fontSize: 20, color: 'var(--tomato-deep)' }}>{group.name}</h2>
-          {!showAddPicker && <button type="button" disabled={busy} aria-pressed={editing} style={ungroupButtonStyle}
+          {!showAddPicker && <button type="button" disabled={busy} aria-pressed={editing} className="mr-quiet-icon"
+            aria-label={editing ? t('inline.done') : t('inline.edit')} title={editing ? t('inline.done') : t('inline.edit')}
             onClick={() => { setEditing(value => !value); setError('') }}>
-            {editing ? (t('inline.done')) : (t('inline.edit'))}
+            {editing ? <span aria-hidden="true">✓</span> : <svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 10.1-.7 3.6 3.6-.7 7-7a1.5 1.5 0 0 0 0-2.1l-.8-.8a1.5 1.5 0 0 0-2.1 0zM9 4.1 11.9 7" /></svg>}
           </button>}
           <button onClick={onClose} aria-label={t('recipesView.closeFilters')} style={iconButtonStyle}><CloseIcon /></button>
         </div>

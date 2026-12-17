@@ -4,6 +4,24 @@ What changed in each release, in plain words. The newest release is first. The s
 lines appear inside the app under Settings → What's new (from `src/lib/releaseNotes.js`).
 Releases before 1.0.44 were not written down, so the history starts here.
 
+## 1.0.45 — 17 December 2026
+
+A tidier Home and Recipes tab.
+
+- **Home:** Tonight, In the fridge and Almost ready are written straight on the paper again.
+  The little drawing starts as an onigiri; tap it for another one, and it stays until
+  tonight's dish is cooked or changes.
+- **In the fridge:** the edit list lets you add anything, such as "pizza". These lists are
+  now part of the backup file.
+- **Recipe cards:** long-press (or right-click) a card for its menu; the ⋯ button is gone.
+  Keyboard and screen reader users still have a button that appears on focus.
+- **Recipes tab:** the recipe count and Surprise me sit above the search field, Filters is
+  inside it, and All / Favourites / Collections are much lower. The shopping list buttons
+  match them.
+- **Linked recipes:** a roomier sheet with a quiet pencil for editing.
+- **Settings → Data:** starts with what is stored where, can remove what is only on this
+  device, and asks before clearing anything. Nothing in your account is deleted.
+
 ## 1.0.44 — 15 December 2026
 
 A release about making the app more fun to use, without getting in the way. Every

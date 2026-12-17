@@ -381,14 +381,9 @@
   cursor: pointer;
 }
 
-/* Tonight, In the fridge and Almost ready sit on a lighter, softly green panel so they stand apart
-   from the ruled paper around them. Padding and negative margin cancel out, so nothing moves. */
-.notebook-tonight, .notebook-fridge, .notebook-almost-slot {
-  background: color-mix(in srgb, var(--sage) 9%, var(--card));
-  border-radius: 10px;
-  padding: 6px 8px;
-  margin: -6px -8px;
-}
-[data-theme="dark"] .notebook-tonight, [data-theme="dark"] .notebook-fridge, [data-theme="dark"] .notebook-almost-slot {
-  background: color-mix(in srgb, var(--sage) 16%, var(--card));
-}
+button.notebook-art { border: 0; background: none; padding: 0; cursor: pointer; }
+button.notebook-art:focus-visible { outline: 2px solid var(--notebook-ink, var(--tomato)); outline-offset: 2px; border-radius: 12px; }
+.notebook-add-row { display: flex; gap: 8px; margin: 8px 0; }
+.notebook-add-row input { flex: 1; min-width: 0; min-height: 44px; }
+.notebook-add-row button { min-height: 44px; padding: 0 14px; }
+.notebook-art img { pointer-events: auto; }

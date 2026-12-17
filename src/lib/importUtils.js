@@ -159,7 +159,7 @@ export async function importBackup(supabase, userId, parsed, { mode = 'merge', o
   }
 
   // Device-only settings (the optional birthday): restored only where this device has none.
-  report.localPreferencesRestored = restoreLocalPreferences(parsed.data.local_preferences)
+  report.localPreferencesRestored = restoreLocalPreferences(parsed.data.local_preferences, userId)
 
   return report
 }
