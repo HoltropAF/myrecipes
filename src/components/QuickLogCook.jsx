@@ -37,7 +37,7 @@ export default function QuickLogCook({ recipes, onClose, onLogged }) {
     if (!user_id) {
       setError(t('cookLog.notSignedIn'))
       setSaving(false)
-      return
+      return null
     }
 
     const { error: insertError } = await supabase.from('cook_log').insert({
@@ -51,9 +51,9 @@ export default function QuickLogCook({ recipes, onClose, onLogged }) {
     setSaving(false)
     if (insertError) {
       setError(t('cookLog.saveError'))
-      return
+      return null
     }
-    onLogged?.()
+    return () => onLogged?.()
   }
 
   return (
@@ -124,6 +124,7 @@ export default function QuickLogCook({ recipes, onClose, onLogged }) {
               notes={notes} setNotes={setNotes}
               onSave={handleSave} saving={saving} error={error}
               size="sheet"
+              recipeTitle={selectedRecipe.title}
             />
           </>
         )}

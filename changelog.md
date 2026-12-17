@@ -4,6 +4,10 @@ What changed in each release, in plain words. The newest release is first. The s
 lines appear inside the app under Settings → What's new (from `src/lib/releaseNotes.js`).
 Releases before 1.0.44 were not written down, so the history starts here.
 
+## 1.0.48 — 17 December 2026
+
+- A few new little surprises. They follow the Fun & motion switches.
+
 ## 1.0.47 — 17 December 2026
 
 - **Home picture:** tapping it works again after tonight's dish is cooked, and it is no

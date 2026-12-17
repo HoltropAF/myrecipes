@@ -271,6 +271,7 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
         )}
         {activeTab === 'cooklog' && (
           <CookLogSection
+            recipeTitle={recipe.title}
             onCookAgain={() => { setCookingProgress(current => ({ ...current, [activeVariant]: 0 })); setShowCookingMode(true) }}
             recipeId={recipe.id} variants={variants} isGuest={isGuest}
             demoEntries={isGuest ? DEMO_COOK_LOG.filter(e => e.recipe_id === recipe.id) : null}

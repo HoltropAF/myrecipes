@@ -1,0 +1,11 @@
+.mr-eggs { position: fixed; left: 0; right: 0; z-index: 1400; overflow: hidden; pointer-events: none; color: var(--charcoal-soft); }
+.mr-eggs__hero { position: absolute; left: 0; bottom: 0; }
+.mr-eggs--thief { top: 16vh; height: 200px; }
+.mr-eggs__card { position: absolute; top: 20px; left: 50%; width: min(260px, 80vw); margin-left: max(-130px, -40vw); box-sizing: border-box; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 8px 24px rgba(70, 35, 35, .18); font: 600 19px/1.25 var(--font-display); color: var(--tomato-deep); overflow-wrap: anywhere; }
+.mr-eggs--highfive { top: 8px; height: 116px; }
+.mr-eggs--highfive .mr-eggs__hero { bottom: 6px; }
+.mr-eggs__spark { position: absolute; color: #e8a33d; font-size: 22px; opacity: 0; }
+.mr-eggs__say { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 3px 12px; border-radius: 99px; background: var(--card); font: italic 600 16px var(--font-display); color: var(--tomato-deep); opacity: 0; }
+.mr-eggs--thief .mr-eggs__say { top: 142px; }
+.mr-eggs--highfive .mr-eggs__say { top: 4px; }
+.mr-eggs--peek { bottom: 0; height: 66px; }

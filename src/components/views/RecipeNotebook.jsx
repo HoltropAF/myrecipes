@@ -1,4 +1,7 @@
 import SeasonLine from '../SeasonLine'
+import { playEgg } from '../../lib/eggs'
+import { peekOnItsOwn } from '../../lib/eggRules'
+import { createTapCounter } from '../../lib/secrets'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../lib/i18n'
 import { dateKey, isPlannerWeek, mealOnDay, readAssignments, readDayNotes, startOfWeek, weekName } from '../../lib/mealAssignments'
@@ -18,6 +21,12 @@ export default function RecipeNotebook({ recipes, scope, cookStats = {}, demoMea
   const [dinnerOpen, setDinnerOpen] = useState(false)
   const now = new Date()
   const today = dateKey(now)
+  // Three taps on the title and the gyoza peeks up; now and then it does so by itself.
+  const [titleTaps] = useState(() => createTapCounter(3, 1500))
+  useEffect(() => {
+    const later = setTimeout(() => { if (peekOnItsOwn(dateKey(new Date()), Math.random())) playEgg('peek') }, 6000)
+    return () => clearTimeout(later)
+  }, [])
   const week = weekName(startOfWeek(now))
   const planKey = scope + ":" + week
   const [planResult, setPlanResult] = useState(() => {
@@ -84,7 +93,7 @@ export default function RecipeNotebook({ recipes, scope, cookStats = {}, demoMea
   }
 
   return <>
-    <h1 className="notebook-title" id="recipe-index-title"><span>{t('home.indexTitle', 'Recipe index')}</span></h1>
+    <h1 className="notebook-title" id="recipe-index-title"><span onClick={() => { if (titleTaps(Date.now())) playEgg('peek') }}>{t('home.indexTitle', 'Recipe index')}</span></h1>
     <SeasonLine />
     <div className="notebook-content">
       <h3 className="notebook-label">{t('inline.tonight')}</h3>

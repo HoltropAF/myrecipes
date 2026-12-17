@@ -4,6 +4,7 @@
 
 import { useState } from 'react'
 import { useT } from '../lib/i18n'
+import { SearchGyozaShapes } from './Gyoza'
 
 const DRAWINGS = {
   recipes: (
@@ -20,16 +21,7 @@ const DRAWINGS = {
     </>
   ),
   // The mascot looking for your recipe: a gyoza with a magnifying glass.
-  search: (
-    <>
-      <path d="M12 60c0-18 15-30 36-30s36 12 36 30c0 6-5 10-11 10H23c-6 0-11-4-11-10Z" fill="var(--parchment-dim)" />
-      <path d="M28 40l3 9M39 35l2 10M50 34l1 10M61 35l-1 10M71 39l-3 9" opacity=".55" />
-      <circle cx="56" cy="54" r="15" fill="var(--card)" fillOpacity=".7" />
-      <path d="m67 65 17 17" strokeWidth="3.2" />
-      <circle cx="40" cy="52" r="1.6" fill="currentColor" stroke="none" />
-      <circle cx="47" cy="52" r="1.6" fill="currentColor" stroke="none" />
-    </>
-  ),
+  search: <SearchGyozaShapes />,
   shopping: (
     <>
       <path d="M18 38h60l-7 38H25Z" fill="var(--parchment-dim)" />
