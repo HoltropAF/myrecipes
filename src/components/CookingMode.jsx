@@ -9,6 +9,8 @@ import { formatIngredientRow } from '../lib/ingredientParser'
 import '../fun/cooking.css'
 import { convertStepTemperatures } from '../lib/unitConverter'
 import { useT } from '../lib/i18n'
+import { useThiefTaps } from '../lib/useThiefTaps'
+import { playEgg } from '../lib/eggs'
 import { supabase } from '../lib/supabase'
 import { todayLocalISO } from '../lib/dateUtils'
 import { detectDurationSeconds, findDurations, formatDuration } from '../lib/durationParser'
@@ -122,6 +124,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
     return user?.id || null
   }
 
+  // Saves the cook and hands back what closes the screen, or null if it failed.
   const handleLogCook = async () => {
     setSaving(true)
     setError(null)
@@ -129,7 +132,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
     if (!userId) {
       setError(t('cookLog.notSignedIn'))
       setSaving(false)
-      return
+      return null
     }
     const { error: insertError } = await supabase.from('cook_log').insert({
       recipe_id: recipe.id,
@@ -140,12 +143,13 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
     setSaving(false)
     if (insertError) {
       setError(t('cookLog.saveError'))
-      return
+      return null
     }
     savePosition(recipe.id, 0)
     onLogged?.()
-    onClose()
+    return onClose
   }
+  const thief = useThiefTaps(handleLogCook, () => ({ title: recipe.title, text: t('fun.eggs.mine') }))
 
   const handleSaveToNotes = async () => {
     setSaving(true)
@@ -208,14 +212,14 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
         )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%', maxWidth: 440 }}>
           <button
-            onClick={handleLogCook} disabled={saving}
+            onClick={thief.tap} aria-disabled={saving || thief.logged}
             style={{
               padding: '14px 0', borderRadius: 12, border: 'none', cursor: saving ? 'default' : 'pointer',
               background: 'var(--tomato)', color: '#fffdf9', fontFamily: 'var(--font-body)',
               fontWeight: 700, fontSize: 15, opacity: saving ? 0.6 : 1,
             }}
-          >{saving ? t('cookingMode.saving') : t('cookingMode.logCook')}</button>
-          {endNotes.trim() && (
+          >{thief.logged ? t('fun.eggs.logged') : saving ? t('cookingMode.saving') : t('cookingMode.logCook')}</button>
+          {endNotes.trim() && !thief.logged && (
             <button
               onClick={handleSaveToNotes} disabled={saving}
               style={{
@@ -388,7 +392,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
       <div className="cookbook-cooking-nav">
         <button onClick={goBack} disabled={isFirst} style={{ ...navBtnStyle, opacity: isFirst ? 0.3 : 1 }}>{t('cookingMode.back')}</button>
         {isLast ? (
-          <button onClick={() => { savePosition(recipe.id, 0); setShowEndScreen(true) }} style={{ ...primaryNavBtnStyle, flex: 2 }}>{t('cookingMode.done')}</button>
+          <button onClick={() => { savePosition(recipe.id, 0); setShowEndScreen(true); playEgg('highfive', { text: t('fun.eggs.cooked') }) }} style={{ ...primaryNavBtnStyle, flex: 2 }}>{t('cookingMode.done')}</button>
         ) : (
           <button onClick={goNext} style={{ ...primaryNavBtnStyle, flex: 2 }}>{t('cookingMode.next')}</button>
         )}

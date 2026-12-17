@@ -8,6 +8,7 @@ import './motion.css'
 import { initMotion } from './lib/funPrefs'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import EggStage from './components/EggStage.jsx'
 
 initMotion()
 
@@ -15,6 +16,7 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>
       <App />
+      <EggStage />
     </ErrorBoundary>
   </StrictMode>,
 )

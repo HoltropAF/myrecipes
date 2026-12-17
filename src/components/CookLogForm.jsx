@@ -1,4 +1,5 @@
 import { useT } from '../lib/i18n'
+import { useThiefTaps } from '../lib/useThiefTaps'
 import { labelTextStyle, inputStyleCompact as inputStyle } from '../lib/formStyles'
 
 // The date / version / thumbs / notes / save form, shared by the Log tab on a
@@ -6,7 +7,8 @@ import { labelTextStyle, inputStyleCompact as inputStyle } from '../lib/formStyl
 // carried their own copy, including ThumbButton and the style constants.
 //
 // Fully controlled — the parent owns the state and the save handler, since the
-// two callers insert into cook_log slightly differently.
+// two callers insert into cook_log slightly differently. onSave resolves to what
+// should happen next (close the form), or null when nothing was saved.
 
 
 
@@ -37,11 +39,12 @@ export default function CookLogForm({
   variantLabel, setVariantLabel,
   thumbs, setThumbs,
   notes, setNotes,
-  onSave, saving = false, error = null,
+  onSave, saving = false, error = null, recipeTitle = '',
   size = 'inline',
 }) {
   const { t } = useT()
   const saveSize = SAVE_SIZES[size] || SAVE_SIZES.inline
+  const thief = useThiefTaps(onSave, () => ({ title: recipeTitle, text: t('fun.eggs.mine') }))
 
   return (
     <>
@@ -83,14 +86,14 @@ export default function CookLogForm({
       </label>
 
       <button
-        onClick={onSave} disabled={saving}
+        onClick={thief.tap} aria-disabled={saving || thief.logged}
         style={{
           width: '100%', borderRadius: 9, border: 'none', cursor: saving ? 'default' : 'pointer',
           background: 'var(--tomato)', color: 'var(--card)',
           fontFamily: 'var(--font-body)', fontWeight: 700, opacity: saving ? 0.7 : 1,
           ...saveSize,
         }}
-      >{saving ? t('cookLog.saving') : t('cookLog.save')}</button>
+      >{thief.logged ? t('fun.eggs.logged') : saving ? t('cookLog.saving') : t('cookLog.save')}</button>
 
       {error && (
         <div style={{

@@ -6,7 +6,7 @@ import { useT } from '../lib/i18n'
 import { todayLocalISO } from '../lib/dateUtils'
 import CookLogForm from './CookLogForm'
 
-export default function CookLogSection({ recipeId, variants = [], isGuest = false, demoEntries = [], onLogged, onCookAgain }) {
+export default function CookLogSection({ recipeId, recipeTitle = '', variants = [], isGuest = false, demoEntries = [], onLogged, onCookAgain }) {
   const { t } = useT()
   const [remoteEntries, setRemoteEntries] = useState(null)
   const [guestEntries, setGuestEntries] = useState(demoEntries)
@@ -43,11 +43,11 @@ export default function CookLogSection({ recipeId, variants = [], isGuest = fals
     setSaving(true); setError(null)
     const { data } = await supabase.auth.getUser()
     const userId = data?.user?.id
-    if (!userId) { setError(t('cookLog.notSignedIn')); setSaving(false); return }
+    if (!userId) { setError(t('cookLog.notSignedIn')); setSaving(false); return null }
     const { error: insertError } = await supabase.from('cook_log').insert({ user_id: userId, recipe_id: recipeId, cooked_date: date, thumbs, notes: notes.trim() || null, variant_label: variantLabel || null })
     setSaving(false)
-    if (insertError) { setError(t('cookLog.saveError')); return }
-    setShowForm(false); setThumbs(null); setNotes(''); setVariantLabel(''); setDate(todayLocalISO()); load(); onLogged?.()
+    if (insertError) { setError(t('cookLog.saveError')); return null }
+    return () => { setShowForm(false); setThumbs(null); setNotes(''); setVariantLabel(''); setDate(todayLocalISO()); load(); onLogged?.() }
   }
 
   const saveEditedNote = async entry => {
@@ -73,7 +73,7 @@ export default function CookLogSection({ recipeId, variants = [], isGuest = fals
     </section>
 
     {showForm && <div style={{ background: 'var(--parchment-dim)', borderRadius: 12, padding: 14, margin: '12px 0' }}>
-      <CookLogForm date={date} setDate={setDate} variants={variants} variantLabel={variantLabel} setVariantLabel={setVariantLabel} thumbs={thumbs} setThumbs={setThumbs} notes={notes} setNotes={setNotes} onSave={handleSave} saving={saving} error={error} />
+      <CookLogForm recipeTitle={recipeTitle} date={date} setDate={setDate} variants={variants} variantLabel={variantLabel} setVariantLabel={setVariantLabel} thumbs={thumbs} setThumbs={setThumbs} notes={notes} setNotes={setNotes} onSave={handleSave} saving={saving} error={error} />
     </div>}
 
     {!loading && noteEntries.length > 0 && <>

@@ -4,6 +4,13 @@
 
 const RELEASE_NOTES = [
   {
+    version: '1.0.48',
+    date: '2026-12-17',
+    items: {
+      surprises: { en: 'A few new little surprises. They follow your Fun & motion switches.', nl: 'Een paar nieuwe kleine verrassingen. Ze volgen je Plezier & beweging-schakelaars.' },
+    },
+  },
+  {
     version: '1.0.47',
     date: '2026-12-17',
     items: {
