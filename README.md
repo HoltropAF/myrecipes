@@ -20,7 +20,7 @@
 
 <p align="center">
   <img src="docs/readme/home.png" alt="The Home tab: a notebook-style recipe index with Tonight, In the fridge and Almost ready" width="150">
-  <img src="docs/readme/recipes.png" alt="The Recipes tab with search, Name and Ingredient chips, filters and recipe cards" width="150">
+  <img src="docs/readme/recipes.png" alt="The Recipes tab with the search field and its Filters icon, All, Favourites and Collections, and recipe cards" width="150">
   <img src="docs/readme/ingredients.png" alt="A recipe's ingredients, with servings you can scale and a button to add them to the shopping list" width="150">
   <img src="docs/readme/cooking.png" alt="Cooking mode: one step at a time in big letters" width="150">
   <img src="docs/readme/list.png" alt="The shopping list, sorted by supermarket aisle" width="150">
@@ -28,7 +28,7 @@
 
 ## What it does
 
-- **Keep your cookbook**: import a recipe from a website link in one tap, from a video with your own AI chatbot, or type or paste it yourself
+- **Keep your cookbook**: link versions of a dish with a short note, import a recipe from a website link in one tap, from a video with your own AI chatbot, or type or paste it yourself
 - **Cook without the mess**: big-letter cooking mode, timers found in the steps, scaling and metric or US units
 - **Shop smarter**: add a recipe's ingredients to one list, merged and sorted by supermarket aisle
 - **Plan the week**: a calm week planner, with room for "eating out" and leftovers too

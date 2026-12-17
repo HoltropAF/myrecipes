@@ -4,6 +4,13 @@ What changed in each release, in plain words. The newest release is first. The s
 lines appear inside the app under Settings → What's new (from `src/lib/releaseNotes.js`).
 Releases before 1.0.44 were not written down, so the history starts here.
 
+## 1.0.46 — 17 December 2026
+
+- **Linked recipes:** add a short description; it shows under the name and is edited with the
+  pencil. It is included in backups.
+- **Can't decide?** opens on top again; it was hidden behind the Kitchen tools sheet.
+- Screenshots and instructions in the README and wiki match the app again.
+
 ## 1.0.45 — 17 December 2026
 
 A tidier Home and Recipes tab.
