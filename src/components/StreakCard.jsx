@@ -4,13 +4,14 @@
 
 import { useMemo } from 'react'
 import { useT } from '../lib/i18n'
-import { weeklyStreak, recentWeeks, localISODate } from '../lib/streak'
+import { weeklyStreak, recentWeeks } from '../lib/streak'
+import { todayLocalISO } from '../lib/dateUtils'
 import '../fun/streak.css'
 
 export default function StreakCard({ dates }) {
   const { t } = useT()
-  const { streak, best, thisWeekDone, atRisk } = useMemo(() => weeklyStreak(dates, localISODate()), [dates])
-  const weeks = useMemo(() => recentWeeks(dates, localISODate(), 8), [dates])
+  const { streak, best, thisWeekDone, atRisk } = useMemo(() => weeklyStreak(dates, todayLocalISO()), [dates])
+  const weeks = useMemo(() => recentWeeks(dates, todayLocalISO(), 8), [dates])
   const cookedCount = weeks.filter(week => week.cooked).length
   const line = streak === 0 ? t('fun.streak.start') : thisWeekDone ? t('fun.streak.done') : atRisk ? t('fun.streak.risk') : ''
   return (

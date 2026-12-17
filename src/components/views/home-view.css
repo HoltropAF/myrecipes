@@ -85,8 +85,6 @@
 [data-theme="dark"] .decide-meal-picker__suggestion b { color: var(--charcoal); }
 [data-theme="dark"] .decide-meal-picker__decision button.is-secondary, [data-theme="dark"] .decide-meal-picker__accepted button.is-secondary { background: #302324; }
 
-.recipe-home__paper-title { margin: 0 0 5px; color: var(--home-accent); font: 600 clamp(1.35rem, 5vw, 1.8rem)/1.15 var(--font-display); }
-.recipe-home__paper-title span { margin-inline-start: 4px; font-size: .62em; }
 .recipe-home__row, .decide-home-row { display: grid; grid-template-columns: 25px minmax(0,1fr) 12px; align-items: center; gap: 7px; width: 100%; min-height: clamp(44px, 7cqh, 57px); padding: 5px 6px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--charcoal); text-align: start; font: 600 .93rem/1.2 var(--font-display); cursor: pointer; }
 .recipe-home__row:last-child { border-bottom-color: transparent; }
 .decide-home-row { border-radius: 7px; background: color-mix(in srgb,var(--home-accent) 9%,var(--card)); color: var(--home-accent); }
@@ -310,16 +308,6 @@
 }
 
 .notebook-empty { min-height: 28px; padding: 7px 3px 0; }
-.notebook-dinner-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.notebook-dinner-choices button {
-  min-height: 44px;
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  color: var(--tomato-deep);
-  background: var(--card);
-  cursor: pointer;
-}
 
 .notebook-dinner-list { list-style: none; padding: 0; margin: 12px 0; }
 .notebook-dinner-list button {
@@ -391,4 +379,16 @@
   color: #fff4db;
   font-size: 20px;
   cursor: pointer;
+}
+
+/* Tonight, In the fridge and Almost ready sit on a lighter, softly green panel so they stand apart
+   from the ruled paper around them. Padding and negative margin cancel out, so nothing moves. */
+.notebook-tonight, .notebook-fridge, .notebook-almost-slot {
+  background: color-mix(in srgb, var(--sage) 9%, var(--card));
+  border-radius: 10px;
+  padding: 6px 8px;
+  margin: -6px -8px;
+}
+[data-theme="dark"] .notebook-tonight, [data-theme="dark"] .notebook-fridge, [data-theme="dark"] .notebook-almost-slot {
+  background: color-mix(in srgb, var(--sage) 16%, var(--card));
 }

@@ -102,6 +102,9 @@ html:not([data-motion="full"]) :is(.mr-bob, .mr-wiggle, .loading-gyoza) { animat
 .mr-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 16px 36px; text-align: center; }
 .mr-empty svg { width: 96px; height: 96px; color: var(--tomato-deep); }
 .mr-empty__title { font-family: var(--font-display); font-weight: 600; font-size: 17px; color: var(--charcoal); overflow-wrap: anywhere; }
+.mr-empty__btn { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; padding: 0 10px; border: 0; background: none; color: var(--tomato-deep); font: 600 13px var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mr-empty__btn:hover { color: var(--tomato); }
+.mr-empty__btn:focus-visible { outline: 2px solid var(--tomato); outline-offset: 2px; }
 .mr-empty__body { font-family: var(--font-mono); font-size: 13px; color: var(--charcoal-soft); line-height: 1.6; overflow-wrap: anywhere; }
 
 /* Without full motion, nothing slides or scales through a transition either
@@ -113,3 +116,17 @@ html:not([data-motion="full"]) *:not(.mr-leaving) { transition: none !important;
 .settings-release__notes h3 small { font: 11px var(--font-mono); color: var(--charcoal-soft); }
 .settings-release__notes ul { margin: 0; padding-left: 18px; }
 .settings-release__notes li { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* Recipes header: the All / Favourites / Collections tab row and the Filters sheet chips. */
+.mr-rtabs { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; flex-wrap: wrap; }
+.mr-rtab { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--charcoal-soft); font: 12px var(--font-mono); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.mr-rtab[aria-pressed="true"] { background: var(--sage-light); border-color: var(--sage); color: var(--charcoal); font-weight: 700; }
+.mr-rtab--icon { margin-left: auto; width: 44px; padding: 0; justify-content: center; position: relative; }
+.mr-rtab--icon.has-count { background: var(--tomato-deep); color: var(--card); border-color: var(--tomato-deep); }
+.mr-rtab__count { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; border-radius: 99px; background: #fffdf9; color: var(--tomato-deep); font-size: 10px; display: grid; place-items: center; }
+.mr-rtab:focus-visible, .mr-sheet-chip:focus-visible { outline: 2px solid var(--tomato); outline-offset: 2px; }
+.mr-sheet-label { font: 10px var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--charcoal-soft); margin-bottom: 6px; }
+.mr-sheet-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mr-sheet-chip { min-height: 40px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--parchment-dim); color: var(--charcoal); font: 600 12px var(--font-body); cursor: pointer; }
+.mr-sheet-chip[aria-pressed="true"] { background: var(--sage-light); border-color: var(--sage); }
+.mr-sheet-chip:disabled { opacity: 0.5; }

@@ -1,27 +1,5 @@
-// Tag vocabularies: main ingredients, meal types, diets and allergen labels,
+// Tag vocabularies: meal types, diets and allergen labels,
 // matched with Dutch and English patterns.
-
-// Main proteins / key ingredients worth filtering or grouping recipes by.
-export const MAIN_INGREDIENTS = [
-  { key: 'kip', label: 'Chicken', match: /kipfilet|chicken breast|chicken fillet|\bkip\b|\bchicken\b/i },
-  { key: 'rundvlees', label: 'Beef', match: /rundvlees|\bbeef\b|short rib|sukade|ground beef|gehakt/i },
-  { key: 'varkensvlees', label: 'Pork', match: /pork belly|pork shoulder|\bspek\b|\bbacon\b|spekjes|ground pork/i },
-  { key: 'zalm', label: 'Salmon', match: /\bzalm\b|\bsalmon\b/i },
-  { key: 'tofu', label: 'Tofu', match: /\btofu\b/i },
-  { key: 'kikkererwten', label: 'Chickpeas', match: /kikkererwten|chickpea/i },
-  { key: 'kaas', label: 'Cheese', match: /\bkaas\b|\bcheese\b|mozzarella|feta|mascarpone/i },
-  { key: 'pasta', label: 'Pasta', match: /\bpasta\b|tagliatelle|lasagne/i },
-  { key: 'rijst', label: 'Rice', match: /\brijst\b|\brice\b/i },
-  { key: 'aardappel', label: 'Potato', match: /aardappel|\bpotato/i },
-]
-
-export function getMainIngredientKeys(recipe) {
-  const allText = (recipe.ingredients || [])
-    .flatMap(g => g.items || [])
-    .map(item => item.name)
-    .join(' | ')
-  return MAIN_INGREDIENTS.filter(m => m.match.test(allText)).map(m => m.key)
-}
 
 export const ALLERGEN_LABELS = {
   meat: 'Meat', fish: 'Fish', shellfish: 'Shellfish',

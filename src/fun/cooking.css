@@ -5,3 +5,10 @@
 .mr-cook-sheet ul { list-style: none; margin: 0; padding: 0; }
 .mr-cook-sheet li { padding: 8px 0; border-top: 1px solid var(--line); font: 15px/1.4 var(--font-body); overflow-wrap: anywhere; }
 .cookbook-cooking-step { touch-action: pan-y; }
+.mr-awake { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 20px 4px; font: 12px var(--font-mono); opacity: 0.85; }
+.mr-awake__switch { min-width: 48px; min-height: 44px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
+.mr-awake__switch span { position: relative; width: 40px; height: 24px; border-radius: 99px; background: rgba(253, 248, 240, 0.3); display: block; }
+.mr-awake__switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--parchment); transition: transform var(--mr-dur-fast) var(--mr-ease); }
+.mr-awake__switch[aria-checked="true"] span { background: var(--tomato); }
+.mr-awake__switch[aria-checked="true"] span::after { transform: translateX(16px); }
+.mr-awake__switch:focus-visible { outline: 2px solid var(--tomato); outline-offset: 2px; border-radius: 8px; }

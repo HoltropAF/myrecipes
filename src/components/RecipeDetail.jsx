@@ -1,5 +1,6 @@
 import ModalSheet from './ModalSheet'
 import { haptic } from '../lib/haptics'
+import TimerTray from './TimerTray'
 import { floatHearts } from '../lib/seasonFx'
 // A single recipe: photo header, binder tabs (Info, Ingredients, Steps, Log,
 // Storage), scaling, units, the favourite heart, collections and adding to the
@@ -184,6 +185,7 @@ export default function RecipeDetail({ recipe, onClose, onEdit, onDelete, unitSy
 
   return (
     <div className="recipe-detail" style={{ height: '100dvh', maxHeight: '100dvh', overflow: 'hidden', background: 'color-mix(in srgb, var(--tomato) 7%, var(--parchment))', display: 'flex', flexDirection: 'column' }}>
+      <TimerTray />
       {/* Header */}
       <div style={{ flexShrink: 0, zIndex: 5, background: 'var(--card)', borderBottom: '1px solid var(--line)', padding: '10px 14px 0' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>

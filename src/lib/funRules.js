@@ -10,9 +10,11 @@ export const FUN_DEFAULTS = Object.freeze({
   // The app's own Reduce Motion switch. It adds to the system setting
   // (prefers-reduced-motion); it can never switch the system setting off.
   reduceMotion: false,
+  // Seasons the user switched off one by one (the Seasonal switch still rules them all).
+  seasonsOff: Object.freeze([]),
 })
 
-export const FUN_KEYS = Object.freeze(Object.keys(FUN_DEFAULTS))
+const FUN_KEYS = Object.freeze(Object.keys(FUN_DEFAULTS).filter(key => key !== 'seasonsOff'))
 
 /** Keep only known boolean keys; anything missing or odd falls back to the default. */
 export function normalizeFunPrefs(raw) {
@@ -21,10 +23,11 @@ export function normalizeFunPrefs(raw) {
   for (const key of FUN_KEYS) {
     result[key] = typeof source[key] === 'boolean' ? source[key] : FUN_DEFAULTS[key]
   }
+  result.seasonsOff = Array.isArray(source.seasonsOff) ? [...new Set(source.seasonsOff.filter(name => typeof name === 'string'))] : []
   return result
 }
 
-export function isReduced(prefs, systemReduced) {
+function isReduced(prefs, systemReduced) {
   return Boolean(systemReduced || prefs?.reduceMotion)
 }
 

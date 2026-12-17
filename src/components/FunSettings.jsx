@@ -6,10 +6,8 @@ import { useT } from '../lib/i18n'
 import { useFunPrefs, setFunPrefs } from '../lib/funPrefs'
 import { haptic } from '../lib/haptics'
 import { announce, createTapCounter, isSecretThemeUnlocked, unlockSecretTheme } from '../lib/secrets'
-import { PREVIEWABLE } from '../lib/seasons.js'
-import { getPreview, setPreview } from '../lib/seasonState'
-import { loadBirthday, isBirthday } from '../lib/birthday'
-import { useActiveSeasons } from '../lib/seasonState'
+import { getPreview, setPreview, useBirthdayToday } from '../lib/seasonState'
+import { SEASON_GROUPS, isInSeason } from '../lib/seasons.js'
 import '../fun/seasons.css'
 
 function SwitchRow({ label, hint, checked, onChange, disabled }) {
@@ -40,26 +38,49 @@ export default function FunSettings() {
       <SwitchRow label={t('fun.foundation.haptics')} hint={t('fun.foundation.hapticsHint')} checked={prefs.haptics} onChange={set('haptics')} />
       <SwitchRow label={t('fun.foundation.celebrations')} hint={t('fun.foundation.celebrationsHint')} checked={prefs.celebrations} onChange={set('celebrations')} />
       <SwitchRow label={t('fun.foundation.seasonal')} hint={t('fun.foundation.seasonalHint')} checked={prefs.seasonal} onChange={set('seasonal')} />
-      {isSecretThemeUnlocked() && <SeasonPreview />}
+      <SeasonsList />
       <SwitchRow label={t('fun.foundation.reduceMotion')} hint={t('fun.foundation.reduceMotionHint')} checked={prefs.reduceMotion || systemReduced} disabled={systemReduced} onChange={set('reduceMotion')} />
     </div>
   )
 }
 
-// A hidden way to try each season (also ?season=<name> in the address). Shown once
-// the secret accent has been found, so it never clutters the normal Settings.
-function SeasonPreview() {
+// Every season with its dates, an "active now" mark, its own switch and a Preview.
+// The list is grouped by time of year. (?season=<name> in the address previews too.)
+const SEASON_EMOJI = { snow: '❄️', newyear: '🎆', valentine: '💗', pancake: '🥞', easter: '🐣', kingsday: '🧡', halloween: '🦇', sinterklaas: '🎁', oliebollen: '🍩', pepernoten: '🍪', pumpkin: '🎃', bbq: '🔥', asparagus: '🌿' }
+
+function SeasonsList() {
   const { t } = useT()
-  const [value, setValue] = useState(getPreview() || '')
+  const { prefs } = useFunPrefs()
+  const [preview, setPreviewState] = useState(getPreview() || '')
+  const now = new Date()
+  const toggle = name => setFunPrefs({ seasonsOff: prefs.seasonsOff.includes(name) ? prefs.seasonsOff.filter(x => x !== name) : [...prefs.seasonsOff, name] })
+  const togglePreview = name => { const next = preview === name ? '' : name; setPreviewState(next); setPreview(next) }
   return (
-    <label className="mr-switch-row" style={{ display: 'grid', gap: 4 }}>
-      <span className="mr-switch-row__label">{t('fun.seasons.preview')}</span>
-      <select value={value} onChange={event => { setValue(event.target.value); setPreview(event.target.value) }}
-        style={{ minHeight: 44, border: '1px solid var(--line)', borderRadius: 8, background: 'var(--parchment)', color: 'var(--charcoal)', font: '14px var(--font-body)' }}>
-        <option value="">{t('fun.seasons.previewNone')}</option>
-        {PREVIEWABLE.map(name => <option key={name} value={name}>{t('fun.seasons.names.' + name)}</option>)}
-      </select>
-    </label>
+    <section className="mr-seasons" aria-label={t('fun.seasons.listTitle')}>
+      <h3 className="mr-seasons__title">{t('fun.seasons.listTitle')}</h3>
+      <p className="mr-switch-row__hint">{t('fun.seasons.listHint')}</p>
+      {SEASON_GROUPS.map(([group, names]) => (
+        <div key={group} className="mr-seasons__group">
+          <div className="mr-seasons__label">{t('fun.seasons.groups.' + group)}</div>
+          <ul>
+            {names.map(name => {
+              const on = !prefs.seasonsOff.includes(name)
+              return (
+                <li key={name}>
+                  <span className="mr-seasons__emoji" aria-hidden="true">{SEASON_EMOJI[name]}</span>
+                  <div className="mr-seasons__text">
+                    <b>{t('fun.seasons.names.' + name)}</b>
+                    <small>{t('fun.seasons.dates.' + name)}{isInSeason(name, now) ? ' · ' + t('fun.seasons.activeNow') : ''}</small>
+                  </div>
+                  <button type="button" className="mr-seasons__preview" aria-pressed={preview === name} onClick={() => togglePreview(name)}>{preview === name ? t('fun.seasons.stopPreview') : t('fun.seasons.preview')}</button>
+                  <button type="button" role="switch" aria-checked={on} aria-label={t('fun.seasons.names.' + name)} className="mr-switch" onClick={() => toggle(name)}><span className="mr-switch__track" aria-hidden="true" /></button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ))}
+    </section>
   )
 }
 
@@ -84,8 +105,7 @@ export function LogoButton() {
   const [wiggle, setWiggle] = useState(false)
   const lines = t('fun.foundation.secret.logo', [])
   // On the birthday (or in its preview) the logo wears a party hat.
-  const seasons = useActiveSeasons()
-  const hat = seasons.includes('birthday') || (seasons.length > 0 && isBirthday(loadBirthday()))
+  const hat = useBirthdayToday()
   return (
     <button type="button" className="mr-quiet-button" aria-label="myrecipes" style={{ position: 'relative', fontSize: 28, lineHeight: 1, minHeight: 44, minWidth: 44, cursor: 'pointer' }}
       onClick={() => {

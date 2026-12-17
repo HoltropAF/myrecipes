@@ -2,6 +2,7 @@
 // uses currentColor and the theme variables, so it follows light, dark and the
 // accent. It floats gently only when motion is allowed (CSS decides).
 
+import { useState } from 'react'
 import { useT } from '../lib/i18n'
 
 const DRAWINGS = {
@@ -18,11 +19,15 @@ const DRAWINGS = {
       <path d="M30 54h36M30 64h22" opacity=".6" />
     </>
   ),
+  // The mascot looking for your recipe: a gyoza with a magnifying glass.
   search: (
     <>
-      <circle cx="42" cy="42" r="22" fill="var(--parchment-dim)" />
-      <path d="m58 58 22 22" />
-      <path d="M34 42h16" opacity=".6" />
+      <path d="M12 60c0-18 15-30 36-30s36 12 36 30c0 6-5 10-11 10H23c-6 0-11-4-11-10Z" fill="var(--parchment-dim)" />
+      <path d="M28 40l3 9M39 35l2 10M50 34l1 10M61 35l-1 10M71 39l-3 9" opacity=".55" />
+      <circle cx="56" cy="54" r="15" fill="var(--card)" fillOpacity=".7" />
+      <path d="m67 65 17 17" strokeWidth="3.2" />
+      <circle cx="40" cy="52" r="1.6" fill="currentColor" stroke="none" />
+      <circle cx="47" cy="52" r="1.6" fill="currentColor" stroke="none" />
     </>
   ),
   shopping: (
@@ -44,12 +49,16 @@ const DRAWINGS = {
 export default function EmptyState({ kind = 'recipes', titleKey, children }) {
   const { t } = useT()
   const drawing = DRAWINGS[kind] || DRAWINGS.recipes
+  // A title can be a list of playful variants: one is picked per screen visit.
+  const [pick] = useState(() => Math.random())
+  const rawTitle = t(titleKey || 'fun.foundation.empty.' + kind)
+  const title = Array.isArray(rawTitle) ? rawTitle[Math.floor(pick * rawTitle.length)] : rawTitle
   return (
     <div className="mr-empty mr-pop">
       <svg className="mr-bob" viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
         {drawing}
       </svg>
-      <div className="mr-empty__title">{t(titleKey || 'fun.foundation.empty.' + kind)}</div>
+      <div className="mr-empty__title">{title}</div>
       <div className="mr-empty__body">{children}</div>
     </div>
   )

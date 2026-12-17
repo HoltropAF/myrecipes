@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '../../lib/supabase'
 import LoadingGyoza from '../LoadingGyoza'
 import StreakCard from '../StreakCard'
+import StatsExtras from '../StatsExtras'
 import { useT } from '../../lib/i18n'
 import { daysBetween, relativeDayLabel } from '../../lib/dateUtils'
 
@@ -111,6 +112,7 @@ export default function StatsView({ recipes, isGuest = false, demoCookLog = null
       </div>
 
       <StreakCard dates={streakDates} />
+      <StatsExtras recipes={recipes} cookLog={cookLog} />
 
       {stats.totalCooks === 0 && !isGuest && (
         <div style={{

@@ -1,0 +1,15 @@
+.mr-stat-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+.mr-stat-card h2 { font: 10px var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--charcoal-soft); margin: 0 0 8px; }
+.mr-stat-card p { font: 13px/1.45 var(--font-body); color: var(--charcoal-soft); margin: 8px 0 0; overflow-wrap: anywhere; }
+.mr-stat-bars { display: flex; align-items: flex-end; gap: 6px; height: 72px; }
+.mr-stat-bars span { flex: 1; background: var(--sage); border-radius: 4px 4px 0 0; }
+.mr-stat-bars span.is-top { background: var(--tomato); }
+.mr-stat-days { display: flex; gap: 6px; margin-top: 4px; }
+.mr-stat-days span { flex: 1; text-align: center; font: 9px var(--font-mono); color: var(--charcoal-soft); }
+.mr-stat-ring { display: flex; align-items: center; gap: 14px; }
+.mr-stat-ring h2 { margin-bottom: 2px; }
+.mr-stat-ring p { margin: 0; }
+.mr-ring { flex: none; width: 76px; height: 76px; border-radius: 50%; background: conic-gradient(var(--tomato) 0 var(--p), var(--parchment-dim) 0); display: grid; place-items: center; }
+.mr-ring span { width: 56px; height: 56px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font: 600 14px var(--font-display); }
+.mr-stat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mr-stat-chips span { padding: 6px 12px; border-radius: 99px; background: var(--sage-light); border: 1px solid var(--sage); font: 12px var(--font-mono); }

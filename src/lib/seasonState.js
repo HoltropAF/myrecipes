@@ -3,14 +3,16 @@
 // for the tab; ?season=off clears it. The Settings preview picker (shown once the
 // secret accent is found) sets the same value.
 
-import { useSyncExternalStore } from 'react'
+import { useState, useEffect, useSyncExternalStore } from 'react'
 import { useFunPrefs, getFunPrefs, isSystemReduced } from './funPrefs'
 import { seasonsToShow, PREVIEWABLE } from './seasons.js'
+import { canPlay } from './funRules.js'
+import { loadBirthday, isBirthday } from './birthday'
 
 const KEY = 'mr_season_preview_v1'
 const listeners = new Set()
 
-export function readPreview() {
+function readPreview() {
   try {
     const query = new URLSearchParams(location.search).get('season')
     if (query === 'off') sessionStorage.removeItem(KEY)
@@ -35,6 +37,19 @@ export function useActiveSeasons() {
   const { prefs, systemReduced } = useFunPrefs()
   const current = useSyncExternalStore(subscribe, getPreview, getPreview)
   return seasonsToShow({ prefs, systemReduced, preview: current })
+}
+
+/** True on the user's birthday (or in the birthday preview), unless Celebrations or motion are off. */
+export function useBirthdayToday() {
+  const { prefs, systemReduced } = useFunPrefs()
+  const current = useSyncExternalStore(subscribe, getPreview, getPreview)
+  const [birthday, setBirthday] = useState(loadBirthday)
+  useEffect(() => {
+    const onChange = () => setBirthday(loadBirthday())
+    window.addEventListener('mr-birthday-changed', onChange)
+    return () => window.removeEventListener('mr-birthday-changed', onChange)
+  }, [])
+  return canPlay('celebration', prefs, systemReduced) && (current === 'birthday' || isBirthday(birthday, new Date()))
 }
 
 /** Same answer without a hook, for event handlers. */

@@ -1,7 +1,6 @@
 // Supermarket aisles, so a shopping list reads in the order you actually walk.
 //
-// Same shape and the same bilingual caution as MAIN_INGREDIENTS in recipeTags:
-// the recipes here are mostly Dutch, so English-only patterns miss most of the
+// The recipes here are mostly Dutch, so English-only patterns miss most of the
 // list. Order is roughly an Albert Heijn floor plan — produce at the entrance,
 // freezers at the back.
 //
@@ -17,7 +16,7 @@
 // because product names routinely mention a vegetable — "boursin knoflook &
 // fijne kruiden" is cheese, not garlic. Spices come before produce for the same
 // reason: "black pepper" is not a bell pepper.
-export const AISLES = [
+const AISLES = [
   {
     // Checked first: a prepared or tinned product belongs with the cupboard
     // goods even though its name leads with a fresh ingredient
@@ -71,18 +70,6 @@ export function classifyAisle(name) {
   return 'overig'
 }
 
-// Two different questions that look like one.
-//
-// PANTRY_STAPLES — "so common that sharing it means nothing". Used by meal-prep
-// pairing, where onion and garlic genuinely are noise: nearly every savoury
-// recipe has them, so pairing on them would suggest everything goes with
-// everything. Lived in MealPrepView until now, which is why it was invisible to
-// the shopping list.
-export const PANTRY_STAPLES = new Set([
-  'zout', 'peper', 'olijfolie', 'olie', 'water', 'suiker', 'boter', 'bloem',
-  'salt', 'pepper', 'oil', 'sugar', 'butter', 'flour', 'ui', 'onion', 'knoflook', 'garlic',
-])
-
 // ALWAYS_STOCKED — "you certainly have this already". A narrower claim, and the
 // right one for fading the shopping list and for deciding whether a recipe is
 // makeable tonight. Onion and garlic are deliberately absent: you often do need
@@ -107,10 +94,6 @@ export function saveAlwaysStocked(values) {
   const cleaned = [...new Set(values.map(value => String(value).trim().toLowerCase()).filter(Boolean))]
   try { localStorage.setItem(ALWAYS_STOCKED_KEY, JSON.stringify(cleaned)) } catch { /* device storage unavailable */ }
   return cleaned
-}
-
-export function isPantryStaple(normalisedName) {
-  return PANTRY_STAPLES.has(String(normalisedName || '').trim())
 }
 
 export function isAlwaysStocked(normalisedName) {

@@ -1,7 +1,7 @@
 // Milestones worth a small celebration, and the bookkeeping that makes each one
 // show exactly once. State is a plain object kept on the device.
 
-export const MILESTONES = Object.freeze({
+const MILESTONES = Object.freeze({
   recipes: [1, 10, 25, 50, 100],
   collections: [1],
   // Weeks in a row with at least one cook.

@@ -13,8 +13,9 @@ import { supabase } from '../lib/supabase'
 import { todayLocalISO } from '../lib/dateUtils'
 import { detectDurationSeconds, findDurations, formatDuration } from '../lib/durationParser'
 import '../fun/timers.css'
-import { useTimers, remainingOf, ringAlarm } from '../lib/useTimers'
+import { useTimers, remainingOf } from '../lib/useTimers'
 import { useWakeLock } from '../lib/useWakeLock'
+import { wakeLockPreferred, saveWakeLockPreferred } from '../lib/wakeLockPref'
 
 const POSITION_KEY = 'mr_cook_pos_v1'
 function loadPositions() { try { return JSON.parse(localStorage.getItem(POSITION_KEY)) || {} } catch { return {} } }
@@ -50,9 +51,10 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
   const [error, setError] = useState(null)
 
   // Nobody wants to wipe their hands to wake the screen mid-recipe.
-  useWakeLock(!showEndScreen)
+  const [keepAwake, setKeepAwake] = useState(wakeLockPreferred)
+  useWakeLock(!showEndScreen && keepAwake)
 
-  const { timers, start, toggle, addTime, dismiss } = useTimers(ringAlarm)
+  const { timers, start, toggle, addTime, dismiss } = useTimers()
 
   // Tap a duration in the step text to time just that. Several can run at once.
   const startInlineTimer = (id, text, seconds) => {
@@ -247,6 +249,12 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
         <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, opacity: 0.6 }} aria-live="polite">
           {index + 1} / {flatSteps.length}
         </div>
+      </div>
+
+      <div className="mr-awake">
+        <span id="mr-awake-label">{t('fun.cooking.screenOn')}</span>
+        <button type="button" role="switch" aria-checked={keepAwake} aria-labelledby="mr-awake-label" className="mr-awake__switch"
+          onClick={() => { const next = !keepAwake; setKeepAwake(next); saveWakeLockPreferred(next) }}><span aria-hidden="true" /></button>
       </div>
 
       {/* Progress bar */}

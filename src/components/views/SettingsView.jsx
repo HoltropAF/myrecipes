@@ -39,9 +39,7 @@ const SEARCH_INDEX = [
   { section: 'appearance', key: 'settings.themeLabel',           extra: 'theme dark light auto donker licht thema night mode' },
   { section: 'recipes',    key: 'settings.measurementsLabel',    extra: 'units metric us cups grams eenheden maten gram' },
   { section: 'appearance', key: 'settings.homeIconLabel',        extra: 'home button icon compass cookbook startknop icoon kompas kookboek' },
-  { section: 'recipes',    key: 'settings.defaultViewLabel',     extra: 'view list folders cookbook weergave lijst mappen' },
   { section: 'recipes',    key: 'settings.searchBy',             extra: 'search ingredient title zoeken ingredient titel' },
-  { section: 'recipes',    key: 'settings.cookbookLabel',        extra: 'category default open categorie standaard' },
   { section: 'recipes', key: 'settings.alwaysStocked', extra: 'pantry shopping staples always stocked voorraad boodschappen' },
   { section: 'tags',       key: 'settings.manageTags',           extra: 'tags labels recipe tags beheren' },
   { section: 'tags',       key: 'settings.manageAllergenTags',   extra: 'allergens allergy gluten dairy nuts allergenen lactose noten' },
@@ -56,8 +54,8 @@ const SEARCH_INDEX = [
 
 export default function SettingsView({
   userEmail, recipes = [], onRecipesChanged, notebookScope,
-  theme, palette, defaultCategory, unitSystem,
-  recipeViewMode, recipeSearchMode, compactMode, homeIcon,
+  theme, palette, unitSystem,
+  recipeSearchMode, compactMode, homeIcon,
   language,
   onSavePreferences,
   updateReady = false,
@@ -95,7 +93,7 @@ export default function SettingsView({
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState(null)
 
-  const saved = { theme, palette, defaultCategory, unitSystem, recipeViewMode, recipeSearchMode, compactMode, homeIcon, language }
+  const saved = { theme, palette, unitSystem, recipeSearchMode, compactMode, homeIcon, language }
   const savedKey = JSON.stringify(saved)
 
   const [draft, setDraft] = useState(saved)
@@ -134,11 +132,6 @@ export default function SettingsView({
   const [showPdfFilter, setShowPdfFilter] = useState(false)
   useBackLayer(showPdfFilter, () => setShowPdfFilter(false), 'pdf-filter')
   const handleExportPDF = () => setShowPdfFilter(true)
-
-  const categories = useMemo(
-    () => [...new Set(recipes.map(r => r.category).filter(Boolean))].sort(),
-    [recipes]
-  )
 
   return (
     <div className="settings-view main-page-stripes">
@@ -190,12 +183,6 @@ export default function SettingsView({
         {activeSection === 'recipes' && (
           <>
             <div className="settings-app-form settings-recipe-form">
-              <SettingsPicker label={t('settings.browseAs')} value={draft.recipeViewMode} onChange={value => patch('recipeViewMode', value)}
-                options={[
-                  { value: 'folders', label: t('settings.viewCookbook') },
-                  { value: 'list', label: t('settings.viewList') },
-                  { value: 'grid', label: t('settings.viewGrid') },
-                ]} />
               <SettingsPicker label={t('settings.searchBy')} value={draft.recipeSearchMode} onChange={value => patch('recipeSearchMode', value)}
                 options={[
                   { value: 'title', label: t('settings.searchByName') },
@@ -206,12 +193,6 @@ export default function SettingsView({
               <SettingsPicker label={t('settings.compactMode')} value={draft.compactMode ? 'on' : 'off'}
                 onChange={value => patch('compactMode', value === 'on')}
                 options={[{ value: 'off', label: t('inline.off') }, { value: 'on', label: t('inline.on') }]} />
-              <SettingsPicker label={t('settings.defaultOpenCategory')} value={draft.defaultCategory || ''}
-                onChange={value => patch('defaultCategory', value || null)}
-                options={[
-                  { value: '', label: t('settings.defaultCategoryNone') },
-                  ...categories.map(category => ({ value: category, label: category })),
-                ]} />
             </div>
             <SettingsGroup title={t('settings.alwaysStocked')} open={searchMatch === 'settings.alwaysStocked'}>
               <AlwaysStockedEditor />
@@ -421,7 +402,7 @@ function StorageRow({ label, value }) {
 // report a problem on a self-hosted copy.
 function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
   const { t, lang } = useT()
-  const detailsRef = useRef(null)
+  const [showNews, setShowNews] = useState(false)
   const info = useMemo(() => readInstanceInfo(), [])
   const [checking, setChecking] = useState(false)
   const [result, setResult] = useState(null)
@@ -452,11 +433,11 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
       <button type="button" disabled={checking || (updateReady && !onApplyUpdate)} onClick={updateReady ? onApplyUpdate : handleCheck}>
         {updateReady ? t('settings.updateNow') : checking ? t('settings.updateChecking') : t('inline.check_updates')}
       </button>
-      <button className="settings-instance__news" type="button" onClick={() => detailsRef.current?.showModal()}>{t('inline.what_s_new')}</button>
+      <button className="settings-instance__news" type="button" aria-expanded={showNews} onClick={() => setShowNews(open => !open)}>{t('inline.what_s_new')}</button>
     </div>
     <p className="settings-instance__status" role="status">{updateReady ? t('settings.updateWaiting') : checking ? t('settings.updateChecking') : RESULT_TEXT[result]}</p>
-    <dialog className="settings-release" ref={detailsRef} aria-labelledby="settings-release-title">
-      <h2 id="settings-release-title">{t('inline.what_s_new')}</h2>
+    {showNews && <div className="settings-news" id="settings-news">
+      <h2 id="settings-news-title">{t('inline.what_s_new')}</h2>
       <p>{t('inline.settings_has_compact_binder_tabs')}</p>
       <dl>
         <div><dt>{t('settings.instanceVersion')}</dt><dd>v{__APP_VERSION__}</dd></div>
@@ -465,9 +446,9 @@ function InstanceCard({ updateReady, onApplyUpdate, onCheckUpdate }) {
         {__BUILD_COMMIT__ && <div><dt>Git commit</dt><dd><a href={REPOSITORY_URL + '/commit/' + __BUILD_COMMIT__}>{__BUILD_COMMIT__.slice(0, 7)}</a></dd></div>}
       </dl>
       <ReleaseNotesList lang={lang} />
-      <a href={REPOSITORY_URL + '/commits/main'}>{t('settings.instanceChangelog')}</a>
-      <form method="dialog"><button type="submit">{t('inline.close')}</button></form>
-    </dialog>
+      <a href={REPOSITORY_URL + '/blob/main/changelog.md'}>{t('settings.instanceChangelog')}</a>
+      <button type="button" onClick={() => setShowNews(false)}>{t('inline.close')}</button>
+    </div>}
   </section>
 }
 

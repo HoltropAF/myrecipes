@@ -9,14 +9,22 @@ import { useT } from '../lib/i18n'
 import { useFunPrefs } from '../lib/funPrefs'
 import { haptic } from '../lib/haptics'
 import { filterPool, pickOne, rollFrames, frameDelays, facetOptions } from '../lib/surprise'
+import { CATEGORY_ICONS } from '../lib/categories'
 import '../fun/surprise.css'
+
+// The recipe's picture next to the result (or its category icon when there is none).
+function SurprisePhoto({ recipe }) {
+  return recipe.photo_url
+    ? <img className="mr-surprise-photo" src={recipe.photo_url} alt="" referrerPolicy="no-referrer" onError={event => { event.currentTarget.style.display = 'none' }} />
+    : <span className="mr-surprise-photo mr-surprise-photo--none" aria-hidden="true">{CATEGORY_ICONS[recipe.category] || '🍽'}</span>
+}
 
 export function SurpriseButton({ onClick, disabled }) {
   const { t } = useT()
   return (
     <button type="button" className="mr-surprise-open" onClick={onClick} disabled={disabled}
       aria-label={t('fun.surprise.open')} title={t('fun.surprise.open')}>
-      <span aria-hidden="true">🎲</span>
+      <span aria-hidden="true">🎲</span> {t('fun.surprise.open')}
     </button>
   )
 }
@@ -93,7 +101,12 @@ export default function SurpriseSheet({ recipes, collections = [], collectionRec
           <>
             <div className={'mr-surprise-reel' + (rolling ? ' is-rolling' : '')} aria-live="polite" aria-atomic="true">
               {shown
-                ? <div key={rolling ? 'rolling' : shown.id} className={rolling ? undefined : 'mr-pop'}><span className="mr-surprise-title">{shown.title}</span>{!rolling && shown.category && <span className="mr-surprise-meta">{shown.category}</span>}</div>
+                ? (rolling
+                  ? <div key="rolling"><span className="mr-surprise-title">{shown.title}</span></div>
+                  : <div key={shown.id} className="mr-pop mr-surprise-result">
+                      <SurprisePhoto recipe={shown} />
+                      <div><span className="mr-surprise-title">{shown.title}</span>{shown.category && <span className="mr-surprise-meta">{shown.category}</span>}</div>
+                    </div>)
                 : <span className="mr-surprise-meta">{t('fun.surprise.ready')(pool.length)}</span>}
             </div>
             <div className="mr-surprise-actions">

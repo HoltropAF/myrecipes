@@ -157,13 +157,11 @@ const SettingsView     = lazy(() => import('./components/views/SettingsView'))
 import ErrorBoundary from './components/ErrorBoundary'
 import { useOnline } from './lib/useOnline'
 import SeasonLayer from './components/SeasonLayer'
+import ConfirmDialog from './components/ConfirmDialog'
+import TimerTray from './components/TimerTray'
+import { useFunEvents } from './lib/useFunEvents'
 import { clearBirthday } from './lib/birthday'
-import { burstConfetti } from './lib/confetti'
-import { canPlayEffect } from './lib/funPrefs'
 import { haptic } from './lib/haptics'
-import { evaluateMilestone } from './lib/milestones'
-import { weeklyStreak, localISODate } from './lib/streak'
-import { announce, createSequenceMatcher } from './lib/secrets'
 import './App.css'
 import './cookbook.css'
 
@@ -212,8 +210,6 @@ function AppInner({ setLanguage }) {
   const [palette, setPalette] = useState(() => {
     try { return localStorage.getItem('mr_palette_v1') || 'blush' } catch { return 'blush' }
   })
-  const [defaultCategory, setDefaultCategory] = useState(null)
-  const [recipeViewMode, setRecipeViewMode] = useState('folders') // 'folders' | 'list'
   const [recipeSearchMode, setRecipeSearchMode] = useState('title') // 'title' | 'ingredient'
   const [compactMode, setCompactMode] = useState(false)
   // Lifted out of AllRecipesView itself: that component fully unmounts
@@ -243,8 +239,6 @@ function AppInner({ setLanguage }) {
     setShowAllergenDisclaimer(false)
   }
   const [updateReady, setUpdateReady] = useState(false)
-  // A small cheerful message (milestone, secret, logo). One at a time.
-  const [funNotice, setFunNotice] = useState(null)
   const [cookDates, setCookDates] = useState(null)
   const [collectionsLoaded, setCollectionsLoaded] = useState(false)
   const [showFirstRun, setShowFirstRun] = useState(false)
@@ -527,8 +521,6 @@ function AppInner({ setLanguage }) {
         }
         if (data.unit_system) setUnitSystem(data.unit_system)
         if (data.theme) setTheme(data.theme)
-        if (data.default_category) setDefaultCategory(data.default_category)
-        if (data.recipe_view_mode) setRecipeViewMode(data.recipe_view_mode)
         if (data.recipe_search_mode) setRecipeSearchMode(data.recipe_search_mode)
         if (data.compact_mode !== null && data.compact_mode !== undefined) setCompactMode(data.compact_mode)
         const languageResetKey = `${ENGLISH_LANGUAGE_RESET_PREFIX}_${session.user.id}`
@@ -573,9 +565,7 @@ function AppInner({ setLanguage }) {
     setTheme(draft.theme)
     setPalette(draft.palette || 'blush')
     try { localStorage.setItem('mr_palette_v1', draft.palette || 'blush') } catch { /* storage disabled */ }
-    setDefaultCategory(draft.defaultCategory)
     setUnitSystem(draft.unitSystem)
-    setRecipeViewMode(draft.recipeViewMode)
     setRecipeSearchMode(draft.recipeSearchMode)
     setCompactMode(draft.compactMode)
     setHomeIcon(draft.homeIcon)
@@ -583,104 +573,59 @@ function AppInner({ setLanguage }) {
     if (draft.language) setLanguage(draft.language)
     await savePreferences({
       theme: draft.theme,
-      default_category: draft.defaultCategory,
       unit_system: draft.unitSystem,
-      recipe_view_mode: draft.recipeViewMode,
       recipe_search_mode: draft.recipeSearchMode,
       compact_mode: draft.compactMode,
       language: draft.language,
     })
   }
 
-  // Messages announced from elsewhere (secret unlock, logo tap).
+  // A palette chosen elsewhere (the Easter prize): apply and remember it.
   useEffect(() => {
-    const onAnnounce = event => setFunNotice({ id: Date.now(), text: event.detail?.message })
-    window.addEventListener('mr-announce', onAnnounce)
-    return () => window.removeEventListener('mr-announce', onAnnounce)
+    const onPalette = event => {
+      const next = String(event.detail || '')
+      if (!next) return
+      setPalette(next)
+      try { localStorage.setItem('mr_palette_v1', next) } catch { /* storage disabled */ }
+    }
+    window.addEventListener('mr-set-palette', onPalette)
+    return () => window.removeEventListener('mr-set-palette', onPalette)
   }, [])
 
-  // Konami code: harmless, keyboard only, and ignored while typing in a field.
-  useEffect(() => {
-    const match = createSequenceMatcher()
-    const onKey = event => {
-      const el = event.target
-      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return
-      if (event.ctrlKey || event.metaKey || event.altKey) return
-      if (match(event.key)) {
-        burstConfetti({ count: 36, shapes: ['🥟'] })
-        setFunNotice({ id: Date.now(), text: t('fun.foundation.secret.konami') })
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [t])
-
-  // Milestones: shown once each, remembered on this device. The first look
-  // only records where you already are (see milestones.js).
-  useEffect(() => {
-    if (isGuest || !session?.user?.id || !recipesLoaded) return
-    const key = 'mr_milestones_v1_' + session.user.id
-    let state
-    try { state = JSON.parse(localStorage.getItem(key)) || {} } catch { state = {} }
-    const checks = [['recipes', recipes.length]]
-    if (collectionsLoaded) checks.push(['collections', collections.length])
-    if (cookDates) checks.push(['streak', weeklyStreak(cookDates, localISODate()).streak])
-    let message = null
-    for (const [kind, count] of checks) {
-      const result = evaluateMilestone(state, kind, count)
-      state = result.state
-      if (result.celebrate && !message) {
-        message = kind === 'streak' ? t('fun.foundation.milestone.streak')(result.celebrate) : t('fun.foundation.milestone.' + kind + '.' + result.celebrate)
-      }
-    }
-    try { localStorage.setItem(key, JSON.stringify(state)) } catch { /* storage disabled: may repeat next visit */ }
-    if (message && canPlayEffect('celebration')) {
-      burstConfetti()
-      announce(message)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isGuest, session?.user?.id, recipesLoaded, recipes.length, collectionsLoaded, collections.length, cookDates])
+  const [funNotice, setFunNotice] = useFunEvents({
+    t, isGuest, userId: session?.user?.id, recipesLoaded, recipeCount: recipes.length,
+    collectionsLoaded, collectionCount: collections.length, cookDates,
+  })
 
   const [setupBannerDismissed, setSetupBannerDismissed] = useState(false)
-  const [pendingDelete, setPendingDelete] = useState(null)
+  // Deleting a recipe is permanent, so it asks first (no Undo afterwards).
+  const [confirmDelete, setConfirmDelete] = useState(null)
+  const [deleteBusy, setDeleteBusy] = useState(false)
   const [deleteNotice, setDeleteNotice] = useState(null)
-  const deleteTimer = useRef(null)
+  useBackLayer(!!confirmDelete, () => { if (!deleteBusy) setConfirmDelete(null) }, 'confirm-delete')
 
-  const handleDelete = (recipe) => {
-    if (deleteTimer.current !== null) {
-      setDeleteNotice('app.deleteBusy')
-      return
-    }
-    setDeleteNotice(null)
-    haptic('delete')
-    closeRecipe()
-    setPendingDelete(recipe)
-    if (isGuest) setRecipes(prev => prev.filter(row => row.id !== recipe.id))
+  const handleDelete = recipe => setConfirmDelete(recipe)
 
-    deleteTimer.current = setTimeout(async () => {
-      deleteTimer.current = -1
-      setPendingDelete(null)
-      try {
-        if (isGuest) return
+  const performDelete = async () => {
+    const recipe = confirmDelete
+    if (!recipe || deleteBusy) return
+    setDeleteBusy(true)
+    try {
+      if (!isGuest) {
         const { data, error } = await supabase.from('recipes').delete().eq('id', recipe.id).select('id').maybeSingle()
         if (error || !data) throw error || new Error('Recipe was not deleted')
-        setRecipes(prev => prev.filter(row => row.id !== recipe.id))
-        setDeleteNotice(null)
-      } catch {
-        setDeleteNotice('app.deleteFailed')
-      } finally {
-        deleteTimer.current = null
       }
-    }, 5000)
-  }
-
-  const undoDelete = () => {
-    if (!pendingDelete || deleteTimer.current === null || deleteTimer.current === -1) return
-    clearTimeout(deleteTimer.current)
-    deleteTimer.current = null
-    if (isGuest) setRecipes(prev => [pendingDelete, ...prev])
-    setPendingDelete(null)
-    setDeleteNotice(null)
+      haptic('delete')
+      setRecipes(prev => prev.filter(row => row.id !== recipe.id))
+      setConfirmDelete(null)
+      closeRecipe()
+      setDeleteNotice(t('app.deleted')(recipe.title))
+    } catch {
+      setConfirmDelete(null)
+      setDeleteNotice(t('app.deleteFailed'))
+    } finally {
+      setDeleteBusy(false)
+    }
   }
 
   if (session === undefined) {
@@ -853,6 +798,7 @@ function AppInner({ setLanguage }) {
         </div>
       )}
 
+      <TimerTray />
       {updateReady && (
         <div style={{
           position: 'fixed', bottom: 72, left: '50%', transform: 'translateX(-50%)',
@@ -868,7 +814,7 @@ function AppInner({ setLanguage }) {
             <div style={{ fontSize: 11, color: 'var(--charcoal-soft)', fontFamily: 'var(--font-mono)', marginTop: 2 }}>
               {t('app.updateReady')}{' '}
               <a
-                href="https://github.com/HoltropAF/myrecipes/commits/main"
+                href="https://github.com/HoltropAF/myrecipes/blob/main/changelog.md"
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ color: 'var(--tomato-deep)', fontWeight: 600 }}
@@ -998,9 +944,7 @@ function AppInner({ setLanguage }) {
                 onRecipesChanged={loadRecipes}
                 theme={theme}
                 palette={palette}
-                defaultCategory={defaultCategory}
                 unitSystem={unitSystem}
-                recipeViewMode={recipeViewMode}
                 recipeSearchMode={recipeSearchMode}
                 compactMode={compactMode}
                 homeIcon={homeIcon}
@@ -1028,17 +972,15 @@ function AppInner({ setLanguage }) {
       )}
 
       <SeasonLayer />
-      {funNotice && !pendingDelete && !deleteNotice && (
+      {funNotice && !deleteNotice && (
         <UndoToast key={funNotice.id} message={funNotice.text} duration={4200} onDismiss={() => setFunNotice(null)} />
       )}
-      {deleteNotice && !pendingDelete && (
-        <UndoToast key={deleteNotice} message={t(deleteNotice)} onDismiss={() => setDeleteNotice(null)} />
+      {deleteNotice && (
+        <UndoToast key={deleteNotice} message={deleteNotice} onDismiss={() => setDeleteNotice(null)} />
       )}
-      {pendingDelete && (
-        <UndoToast
-          message={t(isGuest ? 'app.deleted' : 'app.deleteScheduled')(pendingDelete.title)}
-          onUndo={undoDelete}
-        />
+      {confirmDelete && (
+        <ConfirmDialog title={t('fun.dialogs.deleteTitle')(confirmDelete.title)} body={t('fun.dialogs.deleteBody')} confirmLabel={t('fun.dialogs.deleteConfirm')}
+          cancelLabel={t('fun.dialogs.cancel')} danger busy={deleteBusy} onConfirm={performDelete} onCancel={() => { if (!deleteBusy) setConfirmDelete(null) }} />
       )}
     </div>
     {importScreen || wizardScreen || detailScreen}

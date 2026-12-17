@@ -18,4 +18,14 @@ The local regression pass uses synthetic browser sessions and stubbed Supabase r
 
 ### JSON backup contents
 
-The version 3 file contains recipes, groups, cooking history, list items, meal-plan groups, collections and their recipe links, preferences, and personal ingredient words. It reads ordered pages across the server row limit and aborts on a failed page. Pause edits during export so the paged reads see a stable library. Photo URLs and paths are references. Keep separate copies of original image files and verify access before retiring the source deployment.
+The version 3 file contains recipes, groups, cooking history, list items, meal-plan groups, collections and their recipe links, preferences, and personal ingredient words. A `local_preferences` object also carries settings that live only on the device (today: the optional birthday); a restore applies it only where the device has none. It reads ordered pages across the server row limit and aborts on a failed page. Pause edits during export so the paged reads see a stable library. Photo URLs and paths are references. Keep separate copies of original image files and verify access before retiring the source deployment.
+
+## Releasing
+
+Work flows feature branch → `dev` → `main`:
+
+1. Branch from `dev`, make the change, open a pull request **into `dev`**. CI (lint, tests, build) runs on every pull request and every push, whatever branch it targets.
+2. A release is one pull request `dev` → `main`, merged with a **merge commit** (not squash), so the individual commits stay in `main`'s history. Each release gets a version bump in `package.json` and `package-lock.json`, one entry at the top of `changelog.md` and a matching line in `src/lib/releaseNotes.js` (shown under Settings → What's new).
+3. After the release merges, bring `dev` back level with `main` (fast-forward).
+
+Vercel only builds `main`: `vercel.json` has an `ignoreCommand` that exits 0 (skip) for every branch other than `main`, so branches and pull requests do not use up the free plan's deployment limit. Collect changes into larger releases and merge to `main` at most about once a day.
