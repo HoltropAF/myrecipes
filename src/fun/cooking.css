@@ -1,4 +1,4 @@
-.mr-cook-ingredients { min-height: 44px; padding: 0 14px; border: 1px solid rgba(253, 248, 240, 0.35); border-radius: 99px; background: none; color: var(--parchment); font: 600 13px var(--font-body); cursor: pointer; }
+.mr-cook-ingredients { min-height: 44px; padding: 0 14px; border: 1px solid rgba(253, 248, 240, 0.35); border-radius: 99px; background: none; color: var(--cook-ink); font: 600 13px var(--font-body); cursor: pointer; }
 .mr-cook-sheet { background: var(--card); color: var(--charcoal); width: 100%; border-radius: 16px 16px 0 0; padding: 20px 20px calc(28px + env(safe-area-inset-bottom)); max-height: 75dvh; overflow-y: auto; }
 .mr-cook-sheet h2 { font: 700 17px var(--font-display); margin: 0 0 12px; }
 .mr-cook-sheet h3 { font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--tomato-deep); margin: 14px 0 4px; }
@@ -8,7 +8,7 @@
 .mr-awake { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 20px 4px; font: 12px var(--font-mono); opacity: 0.85; }
 .mr-awake__switch { min-width: 48px; min-height: 44px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
 .mr-awake__switch span { position: relative; width: 40px; height: 24px; border-radius: 99px; background: rgba(253, 248, 240, 0.3); display: block; }
-.mr-awake__switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--parchment); transition: transform var(--mr-dur-fast) var(--mr-ease); }
+.mr-awake__switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--cook-ink); transition: transform var(--mr-dur-fast) var(--mr-ease); }
 .mr-awake__switch[aria-checked="true"] span { background: var(--tomato); }
 .mr-awake__switch[aria-checked="true"] span::after { transform: translateX(16px); }
 .mr-awake__switch:focus-visible { outline: 2px solid var(--tomato); outline-offset: 2px; border-radius: 8px; }
