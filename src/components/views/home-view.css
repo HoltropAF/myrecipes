@@ -193,7 +193,7 @@
   text-align: left;
   padding: 7px 3px 0;
 }
-.notebook-footer { position: relative; flex: 1; min-height: 56px; }
+.notebook-footer { position: relative; flex: 1; min-height: 80px; }
 .notebook-links {
   display: grid;
   justify-items: end;
@@ -203,9 +203,10 @@
 .notebook-links button { min-height: var(--notebook-rule); padding: 7px 3px 0; text-align: left; }
 .notebook-art {
   position: absolute;
-  inset: 0 -8px 0 auto;
+  right: -8px;
+  bottom: 0;
   width: min(100%, 185px);
-  pointer-events: none;
+  height: min(146px, 100%);
 }
 .notebook-art img {
   position: absolute; right: 0; bottom: 6px;
@@ -381,9 +382,15 @@
   cursor: pointer;
 }
 
-button.notebook-art { border: 0; background: none; padding: 0; cursor: pointer; }
+/* The button is only as big as the picture, with no tap flash or save-image menu. */
+button.notebook-art { border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; }
 button.notebook-art:focus-visible { outline: 2px solid var(--notebook-ink, var(--tomato)); outline-offset: 2px; border-radius: 12px; }
 .notebook-add-row { display: flex; gap: 8px; margin: 8px 0; }
 .notebook-add-row input { flex: 1; min-width: 0; min-height: 44px; }
 .notebook-add-row button { min-height: 44px; padding: 0 14px; }
-.notebook-art img { pointer-events: auto; }
+
+/* Short phones: give up a ruled line or two at the top so the picture still fits. */
+@media (max-height: 640px) {
+  .recipe-home__notebook.recipe-home__index { padding-top: var(--notebook-top); }
+  .notebook-title { margin-bottom: var(--notebook-rule); }
+}

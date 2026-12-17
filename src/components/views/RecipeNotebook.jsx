@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../lib/i18n'
 import { dateKey, isPlannerWeek, mealOnDay, readAssignments, readDayNotes, startOfWeek, weekName } from '../../lib/mealAssignments'
 import { MAX_ALMOST_READY_RECIPES, MAX_FRIDGE_RECIPES, readNotebook, saveNotebook } from '../../lib/notebookPreferences'
-import { FIGURES, readFigure, saveFigure, nextFigure } from '../../lib/tonightFigure'
+import { readFigure, saveFigure, nextFigure, shownFigure } from '../../lib/tonightFigure'
 import { supabase } from '../../lib/supabase'
 
 const recentPlans = new Map()
@@ -65,10 +65,11 @@ export default function RecipeNotebook({ recipes, scope, cookStats = {}, demoMea
   const tonightKey = tonight?.id || planNote || ''
   const cookedToday = Boolean(tonight && cookStats[tonight.id]?.lastCooked === today)
   const [figure, setFigure] = useState(() => readFigure(scope))
-  const shownFigure = figure && figure.item === tonightKey && !cookedToday ? figure.art : FIGURES[0]
-  const art = illustrations['../../assets/notebook/' + shownFigure + '.png']
+  const picture = shownFigure(figure, tonightKey, cookedToday, planLoading)
+  const art = illustrations['../../assets/notebook/' + picture + '.png']
   const switchFigure = () => {
-    const next = { art: nextFigure(shownFigure), item: tonightKey }
+    if (planLoading) return
+    const next = { art: nextFigure(picture), item: tonightKey, cooked: cookedToday }
     setFigure(next)
     saveFigure(scope, next)
   }
