@@ -21,6 +21,7 @@ create table if not exists recipe_groups (
   id         uuid primary key default gen_random_uuid(),
   user_id    uuid not null references auth.users(id) on delete cascade,
   name       text not null,
+  description text,
   created_at timestamptz not null default now()
 );
 
@@ -186,6 +187,8 @@ alter table recipes
   add column if not exists reheat_instructions text,
   add column if not exists prep_ahead          text,
   add column if not exists group_id            uuid references recipe_groups(id) on delete set null;
+alter table recipe_groups
+  add column if not exists description text;
 alter table ingredient_tags
   add column if not exists substitutes jsonb   not null default '[]',
   add column if not exists reviewed    boolean not null default false;

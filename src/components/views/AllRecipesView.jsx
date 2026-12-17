@@ -647,6 +647,11 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
   const [addSelectedIds, setAddSelectedIds] = useState(new Set())
 
   const [name, setName] = useState(group.name)
+  const [description, setDescription] = useState(group.description || '')
+  const changes = {
+    ...(name.trim() !== group.name && { name: name.trim() }),
+    ...(description.trim() !== (group.description || '') && { description: description.trim() || null }),
+  }
   const addCandidates = allRecipes
     .filter(r => !r.group_id)
     .filter(r => !addQuery.trim() || r.title.toLowerCase().includes(addQuery.trim().toLowerCase()))
@@ -721,11 +726,14 @@ function GroupMembersSheet({ group, members, allRecipes = [], onClose, onOpenRec
 
         {editing && !showAddPicker && <form onSubmit={event => {
           event.preventDefault()
-          if (name.trim()) editGroup(() => supabase.from('recipe_groups').update({ name: name.trim() }).eq('id', group.id))
-        }} style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+          if (name.trim() && Object.keys(changes).length) editGroup(() => supabase.from('recipe_groups').update(changes).eq('id', group.id))
+        }} style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
           <input aria-label={t('inline.group_name')} value={name} onChange={event => setName(event.target.value)} style={groupSearchInputStyle} />
-          <button type="submit" disabled={busy || !name.trim() || name.trim() === group.name} style={confirmAddButtonStyle}>{t('inline.save_name')}</button>
+          <textarea aria-label={t('fun.home.groupDescription')} placeholder={t('fun.home.groupDescription')} maxLength={200} rows={3}
+            value={description} onChange={event => setDescription(event.target.value)} style={{ ...groupSearchInputStyle, resize: 'vertical' }} />
+          <button type="submit" disabled={busy || !name.trim() || !Object.keys(changes).length} style={confirmAddButtonStyle}>{t('fun.home.groupSave')}</button>
         </form>}
+        {!editing && !showAddPicker && group.description && <p style={{ margin: '-6px 0 14px', fontSize: 13.5, lineHeight: 1.5, color: 'var(--charcoal-soft)', whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{group.description}</p>}
         {showAddPicker ? (
           <>
             <input aria-label={t('recipesView.addToGroupSearch')}

@@ -433,7 +433,7 @@ function AppInner({ setLanguage }) {
       // Stats can surface loved-but-forgotten recipes, without a second query.
       supabase.from('cook_log').select('recipe_id, cooked_date, thumbs'),
       supabase.from('recipe_computed_tags').select('recipe_id, allergen_tags, is_vegan, is_vegetarian, is_pescatarian_or_better'),
-      supabase.from('recipe_groups').select('id, name'),
+      supabase.from('recipe_groups').select('*'),
     ])
     if (Array.isArray(groupData)) setRecipeGroups(groupData)
     // A failed fetch (offline, expired refresh token, 5xx) yields data === null.

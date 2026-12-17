@@ -4,6 +4,14 @@
 
 const RELEASE_NOTES = [
   {
+    version: '1.0.46',
+    date: '2026-12-17',
+    items: {
+      description: { en: 'Linked recipes can have a short description, edited with the pencil.', nl: 'Gekoppelde recepten kunnen een korte beschrijving krijgen, via het potlood.' },
+      decide: { en: 'Can\'t decide? opens on top again instead of behind Kitchen tools.', nl: 'Kun je niet kiezen? opent weer bovenop in plaats van achter de keukenhulpjes.' },
+    },
+  },
+  {
     version: '1.0.45',
     date: '2026-12-17',
     items: {
