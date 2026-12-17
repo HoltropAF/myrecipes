@@ -111,8 +111,9 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--charcoal);
-  color: var(--parchment);
+  background: var(--cook-bg);
+  color: var(--cook-ink);
+  color-scheme: dark;
 }
 .cookbook-cooking-step {
   flex: 1;
@@ -140,7 +141,7 @@
   margin-inline: auto;
   padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
   border-top: 1px solid rgba(253, 248, 240, .24);
-  background: var(--charcoal);
+  background: var(--cook-bg);
 }
 
 .cookbook-page :is(button,input,select):focus-visible,

@@ -4,6 +4,13 @@
 
 const RELEASE_NOTES = [
   {
+    version: '1.0.49',
+    date: '2026-12-17',
+    items: {
+      cookingDark: { en: 'Dark mode: Cooking mode and its end screen stay dark and readable.', nl: 'Donkere modus: de kookmodus en het eindscherm blijven donker en leesbaar.' },
+    },
+  },
+  {
     version: '1.0.48',
     date: '2026-12-17',
     items: {

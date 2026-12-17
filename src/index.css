@@ -19,6 +19,9 @@
 
 /* Dark palette — same warm character, inverted: deep charcoal bg, brightened tomato,
    cream text. Activated via data-theme="dark" on the root element. */
+/* Cooking mode is dark in both themes, so these two never swap. */
+:root { --cook-bg: #2a2420; --cook-ink: #fdf8f0; }
+
 [data-theme="dark"] {
   --parchment: #1c1714;
   --parchment-dim: #241d18;

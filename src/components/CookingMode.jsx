@@ -181,14 +181,14 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
   if (showEndScreen) {
     return (
       <div style={{
-        minHeight: '100dvh', background: 'var(--charcoal)', display: 'flex', flexDirection: 'column',
+        minHeight: '100dvh', background: 'var(--cook-bg)', colorScheme: 'dark', display: 'flex', flexDirection: 'column',
         alignItems: 'center', justifyContent: 'center', padding: '32px 24px', gap: 20,
       }}>
         <div style={{ fontSize: 52, lineHeight: 1 }}>🍽</div>
-        <div style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 700, color: 'var(--parchment)', textAlign: 'center' }}>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 700, color: 'var(--cook-ink)', textAlign: 'center' }}>
           {t('cookingMode.endTitle')}
         </div>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'rgba(253,248,240,0.55)', textAlign: 'center' }}>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'rgba(253,248,240,0.75)', textAlign: 'center' }}>
           {t('cookingMode.endHint')}
         </div>
         <textarea aria-label={t('cookingMode.notesPlaceholder')}
@@ -199,7 +199,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
           style={{
             width: '100%', maxWidth: 440, padding: '12px 14px', borderRadius: 10,
             border: '1px solid rgba(253,248,240,0.2)', background: 'rgba(253,248,240,0.07)',
-            color: 'var(--parchment)', fontFamily: 'var(--font-body)', fontSize: 14,
+            color: 'var(--cook-ink)', fontFamily: 'var(--font-body)', fontSize: 14,
             resize: 'none', lineHeight: 1.5,
           }}
         />
@@ -207,7 +207,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
           <div style={{
             width: '100%', maxWidth: 440, padding: '10px 14px', borderRadius: 10,
             background: 'rgba(217,79,58,0.15)', border: '1px solid var(--tomato)',
-            color: 'var(--parchment)', fontFamily: 'var(--font-body)', fontSize: 13, textAlign: 'center',
+            color: 'var(--cook-ink)', fontFamily: 'var(--font-body)', fontSize: 13, textAlign: 'center',
           }}>{error}</div>
         )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%', maxWidth: 440 }}>
@@ -224,7 +224,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
               onClick={handleSaveToNotes} disabled={saving}
               style={{
                 padding: '13px 0', borderRadius: 12, border: '1px solid rgba(253,248,240,0.25)', cursor: saving ? 'default' : 'pointer',
-                background: 'none', color: 'var(--parchment)', fontFamily: 'var(--font-body)',
+                background: 'none', color: 'var(--cook-ink)', fontFamily: 'var(--font-body)',
                 fontWeight: 600, fontSize: 14, opacity: saving ? 0.6 : 1,
               }}
             >{saving ? t('cookingMode.saving') : t('cookingMode.saveToNotes')}</button>
@@ -233,7 +233,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
             onClick={onClose} disabled={saving}
             style={{
               padding: '13px 0', borderRadius: 12, border: 'none', cursor: saving ? 'default' : 'pointer',
-              background: 'none', color: 'rgba(253,248,240,0.4)', fontFamily: 'var(--font-body)',
+              background: 'none', color: 'rgba(253,248,240,0.75)', fontFamily: 'var(--font-body)',
               fontWeight: 600, fontSize: 14,
             }}
           >{t('cookingMode.skip')}</button>
@@ -246,7 +246,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
     <div className="cookbook-cooking">
       {/* Header */}
       <div style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--parchment)', fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: 14, cursor: 'pointer', opacity: 0.8 }}>
+        <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--cook-ink)', fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: 14, cursor: 'pointer', opacity: 0.8 }}>
           {t('cookingMode.exit')}
         </button>
         <button type="button" className="mr-cook-ingredients" onClick={() => setShowIngredients(true)}>{t('fun.cooking.ingredients')}</button>
@@ -281,7 +281,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
 
       {activeTimers.length > 0 && (
         <div style={{ padding: '10px 20px 4px' }}>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(253,248,240,0.5)', marginBottom: 7 }}>Currently cooking</div>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(253,248,240,0.75)', marginBottom: 7 }}>Currently cooking</div>
           <div style={{ display: 'grid', gap: 7 }}>
             {activeTimers.map(timer => {
               const left = remainingOf(timer)
@@ -302,9 +302,9 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
 
       {/* Step content */}
       <div className="cookbook-cooking-step mr-in" key={current.id || index} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
-        {activeTimers.length > 0 && <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '.08em', textTransform: 'uppercase', opacity: .5, marginBottom: 10 }}>Next step</div>}
+        {activeTimers.length > 0 && <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '.08em', textTransform: 'uppercase', opacity: .75, marginBottom: 10 }}>Next step</div>}
         {current.section && (
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--tomato-deep)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 14 }}>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: '#ee9a86', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 14 }}>
             {current.section}
           </div>
         )}
@@ -326,7 +326,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
             <div style={{
               fontFamily: 'var(--font-mono)', fontSize: 44, fontWeight: 700,
-              color: stepTimer && stepRemaining === 0 ? 'var(--tomato)' : 'var(--parchment)',
+              color: stepTimer && stepRemaining === 0 ? 'var(--tomato)' : 'var(--cook-ink)',
             }}>
               {formatDuration(stepRemaining ?? stepSeconds)}
             </div>
@@ -334,7 +334,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
             {/* The timer wasn't set by the author — say so, so a wrong guess is
                 obviously a guess rather than something the recipe promised. */}
             {!current.timer_seconds && !stepTimer && (
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'rgba(253,248,240,0.45)' }}>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'rgba(253,248,240,0.75)' }}>
                 {t('cookingMode.detectedTimer')}
               </div>
             )}
@@ -345,7 +345,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
                 style={{
                   padding: '10px 22px', borderRadius: 99, border: 'none', cursor: 'pointer',
                   background: stepTimer?.running ? 'rgba(253,248,240,0.15)' : 'var(--tomato)',
-                  color: stepTimer?.running ? 'var(--parchment)' : '#fffdf9',
+                  color: stepTimer?.running ? 'var(--cook-ink)' : '#fffdf9',
                   fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 14,
                 }}
               >
@@ -361,7 +361,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
                   style={{
                     padding: '10px 14px', borderRadius: 99, cursor: 'pointer',
                     border: '1px solid rgba(253,248,240,0.25)', background: 'none',
-                    color: 'var(--parchment)', fontFamily: 'var(--font-mono)', fontSize: 13,
+                    color: 'var(--cook-ink)', fontFamily: 'var(--font-mono)', fontSize: 13,
                   }}
                 >{t('cookingMode.addMinute')}</button>
               )}
@@ -426,7 +426,7 @@ function StepText({ text, stepKey, timers, onTimer, t }) {
 
 const navBtnStyle = {
   flex: 1, padding: '14px 0', borderRadius: 12, border: '1px solid rgba(253,248,240,0.25)',
-  background: 'none', color: 'var(--parchment)', fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
+  background: 'none', color: 'var(--cook-ink)', fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
 }
 const primaryNavBtnStyle = {
   padding: '14px 0', borderRadius: 12, border: 'none',
@@ -436,4 +436,4 @@ const closeBtnStyle = {
   padding: '10px 18px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--card)',
   color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: 14, cursor: 'pointer',
 }
-const timerActionStyle = { padding: '4px 5px', border: 0, background: 'transparent', color: 'var(--parchment)', fontFamily: 'var(--font-mono)', fontSize: 10, cursor: 'pointer' }
+const timerActionStyle = { padding: '4px 5px', border: 0, background: 'transparent', color: 'var(--cook-ink)', fontFamily: 'var(--font-mono)', fontSize: 10, cursor: 'pointer' }
