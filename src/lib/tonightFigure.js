@@ -10,6 +10,15 @@ export function nextFigure(current, figures = FIGURES) {
   return figures[(figures.indexOf(current) + 1) % figures.length]
 }
 
+// The saved pick counts for the same dish in the same state: cooking it (or
+// planning another) brings the onigiri back, and a tap after that counts again.
+// While the plan is still loading, keep showing the pick instead of flashing.
+export function shownFigure(saved, item, cooked, loading) {
+  if (!saved) return FIGURES[0]
+  if (loading) return saved.art
+  return saved.item === item && Boolean(saved.cooked) === cooked ? saved.art : FIGURES[0]
+}
+
 export function readFigure(scope) {
   try {
     const saved = JSON.parse(localStorage.getItem(key(scope)))

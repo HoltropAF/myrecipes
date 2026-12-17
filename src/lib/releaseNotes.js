@@ -4,6 +4,13 @@
 
 const RELEASE_NOTES = [
   {
+    version: '1.0.47',
+    date: '2026-12-17',
+    items: {
+      figure: { en: 'Home: tapping the little picture works again after tonight is cooked, and it is no longer squashed on small screens.', nl: 'Home: tikken op het plaatje werkt weer nadat vanavond gekookt is, en het wordt niet meer platgedrukt op kleine schermen.' },
+    },
+  },
+  {
     version: '1.0.46',
     date: '2026-12-17',
     items: {
