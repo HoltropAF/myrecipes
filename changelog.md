@@ -4,6 +4,13 @@ What changed in each release, in plain words. The newest release is first. The s
 lines appear inside the app under Settings → What's new (from `src/lib/releaseNotes.js`).
 Releases before 1.0.44 were not written down, so the history starts here.
 
+## 1.0.52 — 21 December 2026
+
+- **Find your own recipes on Home:** when you add something to "In the fridge", typing in the box
+  now shows matching recipes from your cookbook under it. Tap one to put that recipe on the list.
+  This works in "Add a food item" and in the pencil "Edit list". What you typed can still be added
+  as plain words with Add. Recipes already on the list are not suggested again.
+
 ## 1.0.51 — 21 December 2026
 
 - **Where it came from:** the Info tab of a recipe now has a Source row. A web link shows as just

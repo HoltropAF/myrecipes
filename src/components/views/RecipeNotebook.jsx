@@ -8,6 +8,7 @@ import { dateKey, isPlannerWeek, mealOnDay, readAssignments, readDayNotes, start
 import { MAX_ALMOST_READY_RECIPES, MAX_FRIDGE_RECIPES, readNotebook, saveNotebook } from '../../lib/notebookPreferences'
 import { readFigure, saveFigure, nextFigure, shownFigure } from '../../lib/tonightFigure'
 import { supabase } from '../../lib/supabase'
+import { matchRecipes } from '../../lib/recipeMatch'
 
 const recentPlans = new Map()
 const illustrations = import.meta.glob('../../assets/notebook/*.png', { eager: true, import: 'default' })
@@ -145,8 +146,9 @@ export default function RecipeNotebook({ recipes, scope, cookStats = {}, demoMea
     {fridgeMode === 'choose' && <FridgeAddMenu full={entries.length >= MAX_FRIDGE_RECIPES} onChoose={setFridgeMode}
       onCreateRecipe={onCreateFridgeRecipe} onClose={() => setFridgeMode('')} />}
     {(fridgeMode === 'link' || fridgeMode === 'edit') && <FridgePicker editing={fridgeMode === 'edit'} recipes={fridgeMode === 'edit' ? fridge : recipes} selected={fridge.map(recipe => recipe.id)}
-      foods={foodItems} onSave={saveFridge} onClose={() => setFridgeMode('')} />}
-    {fridgeMode === 'food' && <FridgeFoodForm onSave={title => saveFridge(fridge.map(recipe => recipe.id),
+      foods={foodItems} allRecipes={recipes} onSave={saveFridge} onClose={() => setFridgeMode('')} />}
+    {fridgeMode === 'food' && <FridgeFoodForm recipes={recipes} linkedIds={fridge.map(recipe => recipe.id)}
+      onPick={recipe => saveFridge([...fridge.map(recipe => recipe.id), recipe.id], foodItems)} onSave={title => saveFridge(fridge.map(recipe => recipe.id),
       [...foodItems, { id: crypto.randomUUID(), title }])} onClose={() => setFridgeMode('')} />}
   </>
 }
@@ -191,7 +193,20 @@ function DinnerPicker({ entries, recipeCount, onChoose, onAdd, onClose, title, r
   </dialog>
 }
 
-function FridgePicker({ recipes, selected, foods, onSave, onClose, editing }) {
+function FridgeSuggestions({ matches, query, onPick }) {
+  const { t } = useT()
+  if (!matches.length) return null
+  const typed = query.trim()
+  return <div className="notebook-suggest" role="group" aria-label={t('inline.from_your_recipes')}>
+    <small>{t('inline.from_your_recipes')}</small>
+    {matches.map(recipe => <button type="button" key={recipe.id} onClick={() => onPick(recipe)}>
+      <span>{recipe.title.toLowerCase().startsWith(typed.toLowerCase()) ? <><b>{recipe.title.slice(0, typed.length)}</b>{recipe.title.slice(typed.length)}</> : recipe.title}</span>
+      <span aria-hidden="true">+</span>
+    </button>)}
+  </div>
+}
+
+function FridgePicker({ recipes, allRecipes = recipes, selected, foods, onSave, onClose, editing }) {
   const { t } = useT()
   const dialog = useRef(null)
   const [ids, setIds] = useState(selected)
@@ -200,6 +215,8 @@ function FridgePicker({ recipes, selected, foods, onSave, onClose, editing }) {
   const [query, setQuery] = useState('')
   const [newItem, setNewItem] = useState('')
   const [added, setAdded] = useState([])
+  // Recipes picked from the suggestions while editing: they join the list shown below.
+  const [picked, setPicked] = useState([])
   const [saveError, setSaveError] = useState(false)
   useEffect(() => { dialog.current.showModal() }, [])
   // Anything can go on the list ("pizza"), not only linked recipes.
@@ -212,7 +229,15 @@ function FridgePicker({ recipes, selected, foods, onSave, onClose, editing }) {
     setNewItem('')
   }
 
-  const visibleRecipes = recipes.filter(recipe => recipe.title.toLowerCase().includes(query.trim().toLowerCase()))
+  const listed = [...recipes, ...picked.filter(item => !recipes.some(recipe => recipe.id === item.id))]
+  const visibleRecipes = listed.filter(recipe => recipe.title.toLowerCase().includes(query.trim().toLowerCase()))
+  const suggestions = editing ? matchRecipes(allRecipes, newItem, ids) : []
+  const pickSuggestion = recipe => {
+    if (count >= MAX_FRIDGE_RECIPES) return
+    setPicked(current => [...current, recipe])
+    setIds(current => current.includes(recipe.id) ? current : [...current, recipe.id])
+    setNewItem('')
+  }
   function toggle(id) {
     setIds(current => {
       if (current.includes(id)) return current.filter(value => value !== id)
@@ -231,6 +256,7 @@ function FridgePicker({ recipes, selected, foods, onSave, onClose, editing }) {
           aria-label={t('inline.add_a_food_item')} placeholder={t('inline.for_example_noodles')} />
         <button type="button" onClick={addItem} disabled={!newItem.trim() || count >= MAX_FRIDGE_RECIPES}>{t('inline.add')}</button>
       </div>}
+      {editing && <FridgeSuggestions matches={suggestions} query={newItem} onPick={pickSuggestion} />}
       <input type="search" value={query} onChange={event => setQuery(event.target.value)}
         onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} enterKeyHint="search" aria-label={t('inline.search_recipes')} placeholder={t('inline.search_recipes')} />
       <div className="notebook-picker-list">
@@ -269,7 +295,7 @@ function FridgeAddMenu({ full, onChoose, onCreateRecipe, onClose, }) {
   </dialog>
 }
 
-function FridgeFoodForm({ onSave, onClose, }) {
+function FridgeFoodForm({ onSave, onPick, recipes = [], linkedIds = [], onClose, }) {
   const { t } = useT()
   const dialog = useRef(null)
   const [title, setTitle] = useState('')
@@ -285,6 +311,7 @@ function FridgeFoodForm({ onSave, onClose, }) {
         <input type="text" maxLength={120} required value={title} onChange={event => setTitle(event.target.value)}
           placeholder={t('inline.for_example_noodles')} />
       </label>
+      <FridgeSuggestions matches={matchRecipes(recipes, title, linkedIds)} query={title} onPick={recipe => setError(!onPick(recipe))} />
       {error && <p role="alert">{t('inline.the_item_could_not_be')}</p>}
       <div className="notebook-dialog-actions">
         <button type="button" onClick={onClose}>{t('inline.cancel')}</button>
