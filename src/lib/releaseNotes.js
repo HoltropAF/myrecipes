@@ -8,6 +8,7 @@ const RELEASE_NOTES = [
     date: '2026-12-21',
     items: {
       recipeSource: { en: 'A recipe now shows where it came from: the website name on the Info tab, tap to open the page. You can add or change it when you edit a recipe.', nl: 'Een recept laat nu zien waar het vandaan komt: de naam van de website op het tabblad Info, tik om de pagina te openen. Je kunt het toevoegen of aanpassen als je een recept bewerkt.' },
+      fridgeSearch: { en: 'Searching for a recipe to add to "In the fridge" no longer closes the list when you press Enter.', nl: 'Zoeken naar een recept om aan "In de koelkast" toe te voegen sluit de lijst niet meer als je op Enter drukt.' },
     },
   },
   {

@@ -231,7 +231,8 @@ function FridgePicker({ recipes, selected, foods, onSave, onClose, editing }) {
           aria-label={t('inline.add_a_food_item')} placeholder={t('inline.for_example_noodles')} />
         <button type="button" onClick={addItem} disabled={!newItem.trim() || count >= MAX_FRIDGE_RECIPES}>{t('inline.add')}</button>
       </div>}
-      <input type="search" value={query} onChange={event => setQuery(event.target.value)} aria-label={t('inline.search_recipes')} placeholder={t('inline.search_recipes')} />
+      <input type="search" value={query} onChange={event => setQuery(event.target.value)}
+        onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} enterKeyHint="search" aria-label={t('inline.search_recipes')} placeholder={t('inline.search_recipes')} />
       <div className="notebook-picker-list">
         {[...foods, ...added].map(food => {
           const chosen = keptFoods.some(item => item.id === food.id)

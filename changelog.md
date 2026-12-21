@@ -11,6 +11,8 @@ Releases before 1.0.44 were not written down, so the history starts here.
   "Oma" show as plain text. It never takes more than half the screen width.
 - You can add or change the source when you edit a recipe, or in the new-recipe form. A source is
   saved up to 300 characters, also when it comes in through an import.
+- **Fix:** on Home, typing in the search box when you add a recipe to "In the fridge" no longer
+  closes the list when you press Enter (or the search key on your phone).
 
 ## 1.0.50 — 21 December 2026
 
