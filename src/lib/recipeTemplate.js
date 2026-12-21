@@ -1,6 +1,8 @@
 // Reads and writes the plain-text recipe template (docs/recipe-template.txt):
 // parses filled-in templates into recipe rows, flags duplicates and saves them.
 
+import { cleanSource } from './recipeSource.js'
+
 const fields = {
   Name: 'title', 'Short description': 'tagline', Servings: 'servings',
   'Total time (minutes)': 'total_minutes', Category: 'category', Subcategory: 'subcategory',
@@ -83,7 +85,7 @@ export function parseRecipeTemplate(text, { files } = {}) {
         if (value && isPhotoLink(value)) recipe[key] = value
         else if (value && isPhotoFile(value)) { if (checkFile(n, value)) recipe.photo_file = normalizePhotoPath(value) }
         else if (value) fail(n, `${label} must be ${PHOTO_HELP}, or blank.`)
-      } else recipe[key] = key === 'tags' ? [...new Set(value.split(',').map(s => s.trim()).filter(Boolean))] : value || null
+      } else recipe[key] = key === 'tags' ? [...new Set(value.split(',').map(s => s.trim()).filter(Boolean))] : key === 'source' ? cleanSource(value) : value || null
       return
     }
     if (section === 'NOTES' || section === 'VARIATIONS (optional)') {

@@ -4,10 +4,11 @@ import { useState } from 'react'
 import TagPicker from '../TagPicker'
 import { titleStyle, labelStyle, labelTextStyle, inputStyle } from '../../lib/formStyles'
 import { useT } from '../../lib/i18n'
+import { SOURCE_MAX } from '../../lib/recipeSource'
 
 export default function ExtrasStep({
   section = 'all', title, servings, setServings, totalMinutes, setTotalMinutes,
-  category, setCategory, subcategory, setSubcategory,
+  category, setCategory, subcategory, setSubcategory, source = '', setSource = () => {},
   existingCategories, existingSubcategories = {},
   photoPreview, onPhotoChange, onPhotoUrlPaste,
   notes, setNotes, tags, setTags, existingTags,
@@ -77,6 +78,15 @@ export default function ExtrasStep({
           disabledHint={t('extrasStep.subcategoryHint', 'Pick a category first')}
         />
       </div>
+
+      <label style={{ ...labelStyle, marginBottom: 18 }}>
+        <span style={labelTextStyle}>{t('extrasStep.sourceLabel')}</span>
+        <input
+          type="text" value={source} onChange={e => setSource(e.target.value)}
+          maxLength={SOURCE_MAX} placeholder={t('extrasStep.sourcePlaceholder')}
+          style={inputStyle}
+        />
+      </label>
 
       </>}
       {section !== 'details' && <>

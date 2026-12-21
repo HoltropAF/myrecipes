@@ -12,6 +12,7 @@ import TitleStep from './wizard/TitleStep'
 import IngredientsStep from './wizard/IngredientsStep'
 import StepsStep from './wizard/StepsStep'
 import ExtrasStep, { PickOrNew } from './wizard/ExtrasStep'
+import { cleanSource, SOURCE_MAX } from '../lib/recipeSource'
 import RecipeEditorPhoto from './wizard/RecipeEditorPhoto'
 import { cropRecipePhoto } from './wizard/cropRecipePhoto'
 import VariantStep from './wizard/VariantStep'
@@ -117,6 +118,7 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
   const [freezerFriendly, setFreezerFriendly] = useState(seed?.freezer_friendly ?? null)
   const [reheatInstructions, setReheatInstructions] = useState(seed?.reheat_instructions || '')
   const [prepAhead, setPrepAhead] = useState(seed?.prep_ahead || '')
+  const [source, setSource] = useState(seed?.source || '')
 
   // Variants — support multiple (existing recipes like Gyoza/Tiramisu have several)
   const [variants, setVariants] = useState(seed?.variants || [])
@@ -279,7 +281,7 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
           .filter(g => g.items.length > 0),
         variants: finalVariants,
         notes: notes.trim() || null,
-        ...(initialRecipe?.source ? { source: initialRecipe.source } : {}),
+        source: cleanSource(source),
         tags,
         photo_url,
         fridge_storage: fridgeStorage.trim() || null,
@@ -372,6 +374,8 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
               onChange={event => setTotalMinutes(event.target.value)} /><small>min</small></span></label>
             <label>{t('inline.servings')}<span><input type="number" min="1" value={servings}
               onChange={event => setServings(event.target.value)} /><small>{nl ? 'porties' : Number(servings) === 1 ? 'serving' : 'servings'}</small></span></label>
+            <label>{t('inline.source')}<input value={source} maxLength={SOURCE_MAX} onChange={event => setSource(event.target.value)}
+              placeholder={t('extrasStep.sourcePlaceholder')} /></label>
           </div>
           </section>
           <section id="editor-panel-1" role="tabpanel" aria-labelledby="editor-tab-1" hidden={activeTab !== 1}>
@@ -418,6 +422,7 @@ export default function AddRecipeWizard({ onClose, onSaved, existingCategories =
             servings={servings} setServings={setServings}
             totalMinutes={totalMinutes} setTotalMinutes={setTotalMinutes}
             category={category} setCategory={cat => { setCategory(cat); setSubcategory('') }}
+            source={source} setSource={setSource}
             subcategory={subcategory} setSubcategory={setSubcategory}
             existingCategories={existingCategories}
             existingSubcategories={existingSubcategories}
