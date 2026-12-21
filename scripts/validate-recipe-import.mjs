@@ -5,6 +5,7 @@
 import { readFile } from 'node:fs/promises'
 import { parseRecipeTemplate } from '../src/lib/recipeTemplate.js'
 import { readRecipeZip, ZIP_MAX_BYTES } from '../src/lib/recipeZip.js'
+import { completenessWarnings } from '../src/lib/recipeChecks.js'
 
 try {
   const file = process.argv[2]
@@ -22,6 +23,8 @@ try {
     result = parseRecipeTemplate(buffer.toString('utf8'))
   }
   if (result.errors.length) throw new Error(result.errors.join('\n'))
+  const gaps = completenessWarnings(result.recipes)
+  if (gaps.length) console.warn(`Not complete yet (the app would still import it):\n- ${gaps.join('\n- ')}`)
   console.log(`Valid: ${result.recipes.length} recipe(s)${photoCount ? `, ${photoCount} photo(s) in the zip` : ''}.`)
 } catch (error) {
   console.error(error.message)

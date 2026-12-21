@@ -394,3 +394,10 @@ button.notebook-art:focus-visible { outline: 2px solid var(--notebook-ink, var(-
   .recipe-home__notebook.recipe-home__index { padding-top: var(--notebook-top); }
   .notebook-title { margin-bottom: var(--notebook-rule); }
 }
+
+.notebook-suggest { margin: 8px 0 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); overflow: hidden; }
+.notebook-suggest small { display: block; padding: 6px 12px 2px; font: 600 10px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--charcoal-soft); }
+.notebook-suggest button { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--charcoal); font: 600 15px var(--font-body); text-align: start; cursor: pointer; }
+.notebook-suggest small + button { border-top: 0; }
+.notebook-suggest button b { color: var(--tomato-deep); font-weight: 700; }
+.notebook-suggest button > span:last-child { color: var(--tomato-deep); }

@@ -42,3 +42,11 @@ STEPS
   const { recipes } = parseRecipeTemplate(text)
   assert.equal(recipes[0].source.length, SOURCE_MAX)
 })
+
+test('words after a link do not break it', () => {
+  const shown = describeSource('https://www.cafemaddy.com/blog/r0iv3pxd8hn3zt09a2px1vl0w36cax (Cafe Maddy)')
+  assert.equal(shown.label, 'cafemaddy.com')
+  assert.equal(shown.href, 'https://www.cafemaddy.com/blog/r0iv3pxd8hn3zt09a2px1vl0w36cax')
+  assert.equal(describeSource('https://www.instagram.com/reel/DhIxSoYT0is/ (@foodeanie, 19 December 2026)').href, 'https://www.instagram.com/reel/DhIxSoYT0is/')
+  assert.equal(describeSource('Saved from https://example.com/pasta.').href, 'https://example.com/pasta')
+})

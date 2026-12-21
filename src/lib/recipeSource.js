@@ -14,9 +14,12 @@ export function cleanSource(value) {
 export function describeSource(value) {
   const text = cleanSource(value)
   if (!text) return null
-  if (/^https?:\/\//i.test(text)) {
+  // The first web address in the text is the link, even when words follow it,
+  // like "https://example.com/pasta (Example Kitchen)".
+  const found = text.match(/https?:\/\/[^\s]+/i)
+  if (found) {
     try {
-      const url = new URL(text)
+      const url = new URL(found[0].replace(/[)\].,;]+$/, ''))
       const label = url.hostname.replace(/^www\./i, '')
       if (label) return { label, href: url.href }
     } catch { /* not a real link: fall through and show the text */ }
