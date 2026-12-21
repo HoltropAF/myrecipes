@@ -4,6 +4,15 @@ What changed in each release, in plain words. The newest release is first. The s
 lines appear inside the app under Settings → What's new (from `src/lib/releaseNotes.js`).
 Releases before 1.0.44 were not written down, so the history starts here.
 
+## 1.0.50 — 21 December 2026
+
+- **Import with pictures:** Import recipe now takes a `.zip` with a `recipes.txt` and a `photos`
+  folder, so several recipes and their pictures come in at once. The preview shows each picture,
+  and the pictures are saved to your own storage when you import. Plain `.txt` files and web
+  links work as before.
+- The `import-recipe` skill now turns a list of links (websites, Instagram, TikTok) into one such
+  zip, and `scripts/pack-recipe-zip.mjs` packs and checks it.
+
 ## 1.0.49 — 17 December 2026
 
 - **Dark mode:** Cooking mode and its end screen stay dark and readable, instead of turning

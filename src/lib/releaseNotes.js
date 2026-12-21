@@ -4,6 +4,13 @@
 
 const RELEASE_NOTES = [
   {
+    version: '1.0.50',
+    date: '2026-12-21',
+    items: {
+      zipImport: { en: 'Import recipe takes a .zip with recipes.txt and a photos folder: several recipes and their pictures in one go. Plain .txt files and links work as before.', nl: 'Recept importeren neemt een .zip met recipes.txt en een map photos: meerdere recepten en hun foto\'s in één keer. Gewone .txt-bestanden en links werken zoals voorheen.' },
+    },
+  },
+  {
     version: '1.0.49',
     date: '2026-12-17',
     items: {
