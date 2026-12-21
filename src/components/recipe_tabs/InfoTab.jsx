@@ -6,6 +6,7 @@ import { useT } from '../../lib/i18n'
 import { supabase } from '../../lib/supabase'
 import { DEMO_COOK_LOG } from '../../lib/demoData'
 import { useBackLayer } from '../../lib/useBackLayer'
+import { describeSource } from '../../lib/recipeSource'
 
 export default function InfoTab({ recipe, variants, activeVariant, onVariantChange, isGuest = false, collectionNames = [] }) {
   const { t, lang } = useT()
@@ -15,6 +16,7 @@ export default function InfoTab({ recipe, variants, activeVariant, onVariantChan
   const isLogged = logCount > 0
   const allergens = Array.isArray(recipe.allergen_tags) ? recipe.allergen_tags : []
   const allergenNames = allergens.map(tag => t('allergens.' + tag, ALLERGEN_LABELS[tag] || tag))
+  const source = describeSource(recipe.source)
   const diets = DIET_TAGS.filter(diet => recipe[diet.field] === true)
   const halloumiSwap = /halloumi/i.test(recipe.notes || '') && Array.isArray(recipe.ingredients)
     && recipe.ingredients.some(group => group?.items?.some(item => /serrano/i.test(item?.name || '')))
@@ -48,9 +50,12 @@ export default function InfoTab({ recipe, variants, activeVariant, onVariantChan
           <Fact value={recipe.servings || '—'} label="servings" />
           <Fact value={logCount} label={logCount === 1 ? 'time logged' : 'times logged'} />
         </div>
-        {(recipe.category || collectionNames.length > 0) && <dl className="recipe-detail__meta">
+        {(recipe.category || collectionNames.length > 0 || source) && <dl className="recipe-detail__meta">
           {collectionNames.length > 0 && <div><dt>{t('inline.collection')}</dt><dd>{collectionNames.join(', ')}</dd></div>}
           {recipe.category && <div><dt>{t('inline.category')}</dt><dd>{recipe.category}</dd></div>}
+          {source && <div><dt>{t('inline.source')}</dt><dd>{source.href
+            ? <a className="recipe-detail__source" href={source.href} target="_blank" rel="noopener noreferrer" title={source.href}>{source.label} ↗</a>
+            : <span className="recipe-detail__source" title={source.label}>{source.label}</span>}</dd></div>}
         </dl>}
         <details style={dietDetailsStyle}>
           <summary className="cookbook-disclosure">

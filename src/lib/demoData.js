@@ -952,6 +952,7 @@ export const DEMO_RECIPES = [
     ] }],
     variants: [], notes: 'Extra lekker met wat crispy chili-olie.\n\nMake-ahead/freeze: The broth (without noodles or eggs) freezes well up to 3 months.',
     photo_url: '/demo/demo-ramenbowl.jpg',
+    source: 'https://www.example-kitchen.com/recipes/quick-ramen-bowl?utm_source=share&ref=a-very-long-tracking-code-that-goes-on-and-on',
     calories: 799, protein_g: 14.6, carbs_g: 76.2, fat_g: 49.7, nutrition_is_estimate: true,
     wishlist: false, freezer_friendly: true, tags: [], created_at: day(5),
   },
