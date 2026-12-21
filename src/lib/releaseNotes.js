@@ -7,6 +7,7 @@ const RELEASE_NOTES = [
     version: '1.0.52',
     date: '2026-12-21',
     items: {
+      sourceLink: { en: 'A source link with extra words after it no longer breaks: the link opens the page again.', nl: 'Een bronlink met extra woorden erachter werkt weer: de link opent de pagina.' },
       fridgeSuggest: { en: 'Adding to "In the fridge": typing now shows matching recipes from your cookbook. Tap one to put it on the list, or press Add for plain words.', nl: 'Toevoegen aan "In de koelkast": als je typt zie je passende recepten uit je kookboek. Tik er een aan om hem op de lijst te zetten, of druk op Toevoegen voor gewone woorden.' },
     },
   },

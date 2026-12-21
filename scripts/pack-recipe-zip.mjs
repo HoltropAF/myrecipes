@@ -8,6 +8,7 @@ import { basename, join, resolve } from 'node:path'
 import { parseRecipeTemplate, normalizePhotoPath } from '../src/lib/recipeTemplate.js'
 import { sniffImageType } from '../src/lib/recipeZip.js'
 import { buildZip } from './zipWrite.mjs'
+import { completenessWarnings } from '../src/lib/recipeChecks.js'
 
 try {
   const folder = process.argv[2]
@@ -27,6 +28,8 @@ try {
   }
   const { recipes, errors } = parseRecipeTemplate(text, { files: known })
   if (errors.length) throw new Error(errors.join('\n'))
+  const gaps = completenessWarnings(recipes)
+  if (gaps.length) console.warn(`Not complete yet (it still imports, but fix these first):\n- ${gaps.join('\n- ')}`)
   await writeFile(out, buildZip(files))
   console.log(`Packed ${recipes.length} recipe(s) and ${files.length - 1} photo(s) into ${basename(out)}.`)
 } catch (error) {

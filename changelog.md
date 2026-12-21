@@ -10,6 +10,12 @@ Releases before 1.0.44 were not written down, so the history starts here.
   now shows matching recipes from your cookbook under it. Tap one to put that recipe on the list.
   This works in "Add a food item" and in the pencil "Edit list". What you typed can still be added
   as plain words with Add. Recipes already on the list are not suggested again.
+- **Fix:** a source link followed by extra words (for example `https://example.com/pasta (Example
+  Kitchen)`) no longer gives a broken link. The first web address in the text is used.
+- **Import checks:** `pack-recipe-zip.mjs` and `validate-recipe-import.mjs` now list what is still
+  empty in a recipe (servings, total time, category, a category the app does not use, amounts
+  without a number, no picture, words after the source link). The `import-recipe` skill must fill
+  these in, with estimates marked as such when the source has none.
 
 ## 1.0.51 — 21 December 2026
 
