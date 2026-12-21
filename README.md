@@ -28,7 +28,7 @@
 
 ## What it does
 
-- **Keep your cookbook**: link versions of a dish with a short note, import a recipe from a website link in one tap, from a video with your own AI chatbot, or type or paste it yourself
+- **Keep your cookbook**: link versions of a dish with a short note, import a recipe from a website link in one tap, from a video with your own AI chatbot, drop in a zip of several recipes with their pictures, or type or paste it yourself
 - **Cook without the mess**: big-letter cooking mode, timers found in the steps, scaling and metric or US units
 - **Shop smarter**: add a recipe's ingredients to one list, merged and sorted by supermarket aisle
 - **Plan the week**: a calm week planner, with room for "eating out" and leftovers too

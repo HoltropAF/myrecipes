@@ -1,10 +1,11 @@
 // Reads one or more filled-in recipe templates, previews them, skips duplicates
 // and saves the rest.
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useT } from '../lib/i18n'
-import { markTemplateDuplicates, parseRecipeTemplate, saveTemplateRecipes } from '../lib/recipeTemplate'
+import { hasLocalPhotos, markTemplateDuplicates, parseRecipeTemplate, saveTemplateRecipes } from '../lib/recipeTemplate'
+import { readRecipeZip, ZIP_MAX_BYTES } from '../lib/recipeZip'
 import template from '../../docs/recipe-template.txt?raw'
 
 // `initialText` arrives filled in (from the website import) and is previewed
@@ -24,6 +25,17 @@ export default function TemplateImportCard({ existingRecipes, onImported, onRevi
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [pasted, setPasted] = useState(initialText)
+  // Pictures that came inside a .zip: their paths, and temporary links for the preview.
+  const [photoFiles, setPhotoFiles] = useState(null)
+  const [zipName, setZipName] = useState('')
+  const [previews, setPreviews] = useState(() => new Map())
+  const previewsRef = useRef(previews)
+  useEffect(() => () => previewsRef.current.forEach(url => URL.revokeObjectURL(url)), [])
+  const applyPhotoFiles = files => {
+    previewsRef.current.forEach(url => URL.revokeObjectURL(url))
+    previewsRef.current = new Map([...(files || [])].map(([path, file]) => [path, URL.createObjectURL(file)]))
+    setPreviews(previewsRef.current); setPhotoFiles(files)
+  }
   const input = useRef(null)
   const lock = useRef(false)
   const entries = parsed ? markTemplateDuplicates(parsed.recipes, existingRecipes) : []
@@ -37,8 +49,18 @@ export default function TemplateImportCard({ existingRecipes, onImported, onRevi
     if (!file || lock.current) return
     lock.current = true; setBusy(true); setParsed(null); setError(''); setMessage('')
     try {
-      if (file.size > 500000) throw new Error(t('inline.use_a_file_smaller_than'))
-      const result = parseRecipeTemplate(await file.text())
+      const isZip = /\.zip$/i.test(file.name || '')
+      let text, files = null
+      if (isZip) {
+        if (file.size > ZIP_MAX_BYTES) throw new Error(nl ? 'Gebruik een zip kleiner dan 40 MB.' : 'Use a zip smaller than 40 MB.')
+        const zip = await readRecipeZip(file)
+        text = zip.text; files = zip.files
+      } else {
+        if (file.size > 500000) throw new Error(t('inline.use_a_file_smaller_than'))
+        text = await file.text()
+      }
+      applyPhotoFiles(files); setZipName(isZip ? file.name : '')
+      const result = parseRecipeTemplate(text, { files })
       setParsed(result)
       setSelected(new Set(markTemplateDuplicates(result.recipes, existingRecipes).filter(e => !e.duplicate).map(e => e.recipe.id)))
     } catch (err) { setError(err.message) }
@@ -48,8 +70,8 @@ export default function TemplateImportCard({ existingRecipes, onImported, onRevi
     if (lock.current || !parsed || parsed.errors.length || !selected.size) return
     lock.current = true; setBusy(true); setError('')
     try {
-      const count = await saveTemplateRecipes(supabase, parsed.recipes.filter(r => selected.has(r.id)))
-      setParsed(null); setSelected(new Set())
+      const count = await saveTemplateRecipes(supabase, parsed.recipes.filter(r => selected.has(r.id)), photoFiles)
+      setParsed(null); setSelected(new Set()); applyPhotoFiles(null); setZipName('')
       setMessage(nl ? `${count} recepten toegevoegd.` : `${count} recipes added.`)
       try { await onImported?.() } catch { setMessage(t('inline.saved_refresh_the_page_to')) }
     } catch (err) { setError(err.message) }
@@ -61,20 +83,27 @@ export default function TemplateImportCard({ existingRecipes, onImported, onRevi
       <div id="template-import-title" style={rowLabelStyle}>{t('inline.import_recipes_from_a_template')}</div>
       <div style={hintStyle}>{t('inline.download_the_template_fill_it')}</div>
       <div style={hintStyle}>{t('inline.keep_the_english_field_labels')}</div>
+      <div style={hintStyle}>{t('inline.zip_import_hint')}</div>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
         <button type="button" onClick={download} style={{ ...secondaryBtnStyle, flex: 1 }}>
           {t('inline.download_template')}
         </button>
         <label style={{ ...secondaryBtnStyle, flex: 1, display: 'grid', placeItems: 'center', position: 'relative', overflow: 'hidden' }}>
-          {t('inline.choose_file_txt')}
+          {t('inline.choose_file_zip_txt')}
           <input
-            ref={input} type="file" accept=".txt,text/plain" disabled={busy}
+            ref={input} type="file" accept=".zip,application/zip,.txt,text/plain" disabled={busy}
             onChange={e => readFile(e.target.files[0])}
             style={{ position: 'absolute', inset: 0, opacity: 0, cursor: busy ? 'default' : 'pointer' }}
           />
         </label>
       </div>
+
+      {zipName && parsed && (
+        <div style={{ ...hintStyle, marginTop: 8 }}>
+          {zipName} · {nl ? `${parsed.recipes.length} recepten · ${photoFiles?.size || 0} foto's` : `${parsed.recipes.length} recipes · ${photoFiles?.size || 0} photos`}
+        </div>
+      )}
 
       <label style={{ ...hintStyle, display: 'block', marginTop: 12 }}>
         {t('inline.or_paste_the_completed_recipe')}
@@ -105,7 +134,7 @@ export default function TemplateImportCard({ existingRecipes, onImported, onRevi
             {t('inline.possible_duplicates_are_unchecked_select')}
           </div>
 
-          {onReview && entries.length === 1 && <button type="button" disabled={busy || !selected.has(entries[0].recipe.id)}
+          {onReview && entries.length === 1 && !hasLocalPhotos(entries[0].recipe) && <button type="button" disabled={busy || !selected.has(entries[0].recipe.id)}
             onClick={() => onReview(entries[0].recipe)} style={secondaryBtnStyle}>
             {t('inline.review_in_recipe_editor')}
           </button>}
@@ -124,8 +153,8 @@ export default function TemplateImportCard({ existingRecipes, onImported, onRevi
               <details style={{ marginTop: 4 }}>
                 <summary style={summaryStyle}>{t('inline.preview_recipe')}</summary>
                 <div style={{ marginTop: 8, paddingLeft: 4 }}>
-                  {r.photo_url && (
-                    <img src={r.photo_url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={e => { e.currentTarget.style.display = 'none' }}
+                  {(r.photo_url || previews.get(r.photo_file)) && (
+                    <img src={r.photo_url || previews.get(r.photo_file)} alt="" loading="lazy" referrerPolicy="no-referrer" onError={e => { e.currentTarget.style.display = 'none' }}
                       style={{ display: 'block', width: '100%', maxWidth: 260, maxHeight: 160, objectFit: 'cover', borderRadius: 9, marginBottom: 8 }} />
                   )}
                   <div style={hintStyle0}>
@@ -140,7 +169,7 @@ export default function TemplateImportCard({ existingRecipes, onImported, onRevi
                   {r.steps.map((g, i) => (
                     <div key={i} style={{ marginTop: 8 }}>
                       {g.group && <div style={groupTitleStyle}>{g.group}</div>}
-                      <ol style={listStyle}>{g.items.map(item => <li key={item.id}>{item.content}{item.image_url ? ' 📷' : ''}</li>)}</ol>
+                      <ol style={listStyle}>{g.items.map(item => <li key={item.id}>{item.content}{item.image_url || item.image_file ? ' 📷' : ''}</li>)}</ol>
                     </div>
                   ))}
                   {r.notes && <div style={{ ...noteStyle, whiteSpace: 'pre-wrap' }}>{r.notes}</div>}
