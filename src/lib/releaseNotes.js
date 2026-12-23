@@ -4,6 +4,13 @@
 
 const RELEASE_NOTES = [
   {
+    version: '1.0.53',
+    date: '2026-12-23',
+    items: {
+      copyPrompt: { en: 'Import recipe: copy one prompt for your own AI chat, with several links at once. It now asks for servings, time, category and amounts, so imports are not half empty.', nl: 'Recept importeren: kopieer één prompt voor je eigen AI-chat, met meerdere links tegelijk. Hij vraagt nu om porties, tijd, categorie en hoeveelheden, zodat een import niet half leeg is.' },
+    },
+  },
+  {
     version: '1.0.52',
     date: '2026-12-21',
     items: {

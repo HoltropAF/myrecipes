@@ -21,9 +21,11 @@ export default function RecipeImportScreen({ recipes, onImported, onReview, onCl
   const [fetchNote, setFetchNote] = useState(null) // { ok, text }
   const [fetched, setFetched] = useState(null) // { template, key }
   const [prompt, setPrompt] = useState('')
+  const [links, setLinks] = useState('')
   const [status, setStatus] = useState('')
 
-  const resetFor = value => { setSource(value); setPrompt(''); setStatus(''); setFetchNote(null) }
+  const resetPrompt = () => { setPrompt(''); setStatus('') }
+  const resetFor = value => { setSource(value); resetPrompt(); setFetchNote(null) }
 
   const fetchMessages = {
     'bad-url': t('inline.that_doesn_t_look_like'),
@@ -48,7 +50,8 @@ export default function RecipeImportScreen({ recipes, onImported, onReview, onCl
 
   const preparePrompt = async () => {
     try {
-      const text = recipeImportPrompt(source, template)
+      // The link at the top counts when no list of links was typed here.
+      const text = recipeImportPrompt(links.trim() || source, template)
       setPrompt(text)
       try {
         await navigator.clipboard.writeText(text)
@@ -78,14 +81,18 @@ export default function RecipeImportScreen({ recipes, onImported, onReview, onCl
     <section style={cardStyle}>
       <h2 style={h2Style}>{t('inline._2_from_a_video_instagram')}</h2>
       <p style={hintStyle}>{t('inline.let_your_own_ai_chatbot')}</p>
-      <button type="button" onClick={preparePrompt} disabled={!source.trim()} style={secondaryBtnStyle}>{t('inline.create_prompt')}</button>
+      <label style={labelStyle}>{t('inline.links_one_per_line')}
+        <textarea rows={4} value={links} onChange={e => { setLinks(e.target.value); resetPrompt() }} placeholder={'https://…\nhttps://…'} style={{ ...inputStyle, fontSize: 13, resize: 'vertical' }} />
+      </label>
+      <button type="button" onClick={preparePrompt} style={secondaryBtnStyle}>{t('inline.create_prompt')}</button>
+      {!prompt && status && <p role="status" style={{ ...hintStyle, color: 'var(--tomato-deep)' }}>{status}</p>}
       {prompt && <>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
           <a href={`https://chatgpt.com/?q=${encodeURIComponent(prompt)}`} target="_blank" rel="noopener noreferrer" style={secondaryBtnStyle}>{t('inline.open_in_chatgpt')}</a>
           <a href={`https://claude.ai/new?q=${encodeURIComponent(prompt)}`} target="_blank" rel="noopener noreferrer" style={secondaryBtnStyle}>{t('inline.open_in_claude')}</a>
         </div>
         <p role="status" style={hintStyle}>{status ? `${status} ` : ''}{t('inline.if_the_prompt_isn_t')}</p>
-        <details><summary style={summaryStyle}>{t('inline.show_prompt')}</summary>
+        <details open={!status}><summary style={summaryStyle}>{t('inline.show_prompt')}</summary>
           <textarea readOnly value={prompt} rows={7} style={{ ...inputStyle, marginTop: 6 }} />
         </details>
       </>}

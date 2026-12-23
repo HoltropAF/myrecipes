@@ -80,3 +80,12 @@ test('prompt accepts social URLs and rejects non-web schemes and embedded creden
     assert.throws(() => recipeImportPrompt(url, fixture))
   }
 })
+
+test('prompt takes several links or none, and asks for complete recipes', () => {
+  const several = recipeImportPrompt('https://example.com/a\n\n https://pin.it/b \n', fixture)
+  assert.ok(several.includes('https://example.com/a\nhttps://pin.it/b\n'))
+  assert.match(recipeImportPrompt('  ', fixture), /I will send you the links/)
+  assert.match(several, /Main dishes/)
+  assert.match(several, /estimate/)
+  assert.throws(() => recipeImportPrompt('https://example.com/a\nnonsense', fixture))
+})
