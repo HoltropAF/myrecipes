@@ -4,6 +4,12 @@ What changed in each release, in plain words. The newest release is first. The s
 lines appear inside the app under Settings → What's new (from `src/lib/releaseNotes.js`).
 Releases before 1.0.44 were not written down, so the history starts here.
 
+## 1.0.53 — 23 December 2026
+
+- **Copy prompt for your own AI chat:** Import recipe now takes several links, one per line, or
+  none (you can add them in the chat). The prompt now asks for complete recipes: servings, time,
+  category and amounts, with guesses marked as estimated, and only the link as the source.
+
 ## 1.0.52 — 21 December 2026
 
 - **Find your own recipes on Home:** when you add something to "In the fridge", typing in the box
