@@ -1026,7 +1026,7 @@ export const DEMO_RECIPES = [
     notes: null,
     photo_url: '/demo/demo-springrolls.jpg',
     calories: 265, protein_g: 15.3, carbs_g: 31.3, fat_g: 8.1, nutrition_is_estimate: true,
-    wishlist: false, freezer_friendly: null, tags: [], created_at: day(40),
+    wishlist: false, freezer_friendly: null, tags: ['Vietnamese'], created_at: day(40),
   },
   {
     id: 'demo-sundried', title: 'Sun dried tomato pasta', tagline: 'Very nice to freeze too!',

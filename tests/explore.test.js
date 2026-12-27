@@ -3,6 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { CUISINES, HERBS, PRODUCE, herbTip, indexRecipes, inSeason, produceFor, produceInSeason, recipeKeys, seasonGroups } from '../src/lib/explore.js'
+import content from '../src/lib/exploreContent.js'
 import texts from '../src/lib/i18nFun/explore.js'
 
 const recipe = (title, names, extra = {}) => ({ id: title, title, ingredients: [{ group: null, items: names.map(name => ({ name })) }], ...extra })
@@ -40,13 +41,26 @@ test('lookalikes and preserved vegetables do not count', () => {
   assert.deepEqual([...recipeKeys(recipe('Cleaner', ['Fresh rosemary sprigs'], { category: 'Household' })).ingredients], [])
 })
 
+test('the unit tells a vegetable from its powder or tin', () => {
+  const one = (name, unit) => [...recipeKeys({ ingredients: [{ items: [{ name, unit }] }] }).ingredients]
+  assert.deepEqual(one('rode paprika', null), ['pepper'])
+  assert.deepEqual(one('paprika', 'tsp'), ['paprika'])
+  assert.deepEqual(one('gerookt paprikapoeder', 'tl'), ['paprika'])
+  assert.deepEqual(one('maïs', 'blik'), [])
+  assert.deepEqual(one('garlic cloves', null), [])
+  assert.deepEqual(one('aardappelen', 'g'), [])
+  assert.deepEqual(one('kikkererwten', 'blik'), [])
+  assert.deepEqual(one('cherrytomaten', 'g'), ['tomato'])
+})
+
 test('a tag decides the cuisine, otherwise the dish name does', () => {
   assert.deepEqual(recipeKeys(recipe('Gyoza', [])).cuisines, ['japanese'])
   assert.deepEqual(recipeKeys(recipe('Gyoza', [], { tags: ['Koreaans'] })).cuisines, ['korean'])
   assert.deepEqual(recipeKeys(recipe('Okonomiyaki', [], { tagline: 'Japanse pannenkoek' })).cuisines, ['japanese'])
   assert.deepEqual(recipeKeys(recipe('Borrelhap', [], { tagline: 'Italiaans recept' })).cuisines, ['italian'])
   assert.deepEqual(recipeKeys(recipe('Kip saté', [])).cuisines, ['indonesian'])
-  assert.deepEqual(recipeKeys(recipe('Quiche lorraine', [], { tags: ['freezes well'] })).cuisines, [])
+  assert.deepEqual(recipeKeys(recipe('Quiche lorraine', [], { tags: ['freezes well'] })).cuisines, ['french'])
+  assert.deepEqual(recipeKeys(recipe('Parelcouscoussalade', [])).cuisines, [])
 })
 
 test('recipes are indexed by vegetable, herb and cuisine', () => {
@@ -66,16 +80,25 @@ test('the herb tip leaves out what is in the recipe and what does not fit its cu
 
 test('both languages have a text for every key, and all links between lists exist', () => {
   const herbs = new Set(HERBS.map(herb => herb.key))
+  const sameKeys = (list, texts) => assert.deepEqual(Object.keys(texts).sort(), list.map(item => item.key).sort())
+  const full = (parts, size, key) => assert.ok(parts.length === size && parts.every(part => part.trim()), key)
   for (const lang of ['en', 'nl']) {
-    for (const { key } of PRODUCE) assert.equal(texts[lang].produce[key]?.length, 3, `${lang} ${key}`)
-    for (const { key } of HERBS) assert.ok(texts[lang].herb[key], `${lang} ${key}`)
-    for (const { key } of CUISINES) assert.deepEqual(Object.keys(texts[lang].cuisine[key]).sort(), ['flavours', 'fun', 'history', 'name', 'teaser'])
+    sameKeys(PRODUCE, content[lang].produce)
+    sameKeys(HERBS, content[lang].herbs)
+    sameKeys(CUISINES, content[lang].cuisine)
+    for (const [key, parts] of Object.entries(content[lang].produce)) full(parts, 5, `${lang} ${key}`)
+    for (const [key, parts] of Object.entries(content[lang].herbs)) full(parts, 4, `${lang} ${key}`)
+    for (const [key, { dishes, ...rest }] of Object.entries(content[lang].cuisine)) {
+      assert.deepEqual(Object.keys(rest).sort(), ['flavours', 'fun', 'history', 'name', 'table', 'teaser'])
+      full(Object.values(rest), 6, `${lang} ${key}`)
+      for (const dish of dishes) full(dish, 2, `${lang} ${key}`)
+    }
   }
   assert.deepEqual(Object.keys(texts.en), Object.keys(texts.nl))
   for (const entry of [...PRODUCE, ...CUISINES]) for (const herb of entry.herbs) assert.ok(herbs.has(herb), herb)
   for (const cuisine of CUISINES) {
     for (const key of cuisine.produce) assert.ok(produceFor(key), key)
     // The hint tells people which tag to use, so that tag has to work.
-    for (const lang of ['en', 'nl']) assert.match(texts[lang].cuisine[cuisine.key].name.toLowerCase(), cuisine.tag)
+    for (const lang of ['en', 'nl']) assert.match(content[lang].cuisine[cuisine.key].name.toLowerCase(), cuisine.tag)
   }
 })

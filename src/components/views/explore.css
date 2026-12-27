@@ -27,7 +27,6 @@
 .explore__row img{flex:none;width:96px;height:76px;border-radius:6px;object-fit:cover}
 .explore__chips{display:flex;flex-wrap:wrap;gap:7px}
 .explore__chip{min-height:44px;padding:4px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--charcoal);font:500 14px var(--font-body);cursor:pointer}
-.explore__chip[aria-pressed=true]{background:var(--charcoal);border-color:var(--charcoal);color:var(--parchment)}
 .explore__recipe{display:flex;align-items:center;gap:12px;padding:10px 0}
 .explore__recipe+.explore__recipe{border-top:1px solid var(--line)}
 .explore__recipe-open{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;color:var(--charcoal);text-align:start;cursor:pointer}
@@ -57,6 +56,10 @@
 .explore-sheet__body>h3:first-child{margin-top:0}
 .explore-sheet__body p{margin:0;font:15px/1.6 var(--font-body)}
 .explore-sheet__body .explore__none{padding:0;font-size:14px}
+.explore-sheet__dishes{margin:0;font:15px/1.5 var(--font-body)}
+.explore-sheet__dishes div+div{margin-top:8px}
+.explore-sheet__dishes dt{font-weight:600}
+.explore-sheet__dishes dd{margin:0;color:var(--charcoal-soft)}
 .explore-sheet__year{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;color:var(--charcoal-soft);font:12px var(--font-body);text-align:center;text-transform:uppercase}
 .explore-sheet__year i{display:block;height:5px;margin-bottom:7px;background:var(--line)}
 .explore-sheet__year .is-season i{background:var(--sage)}
