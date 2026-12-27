@@ -5,22 +5,22 @@
 // `from` and `to` are months (1-12, may wrap past December) for vegetables grown
 // in the Netherlands, stored ones included. Calendars differ by a month or so.
 export const PRODUCE = [
-  { key: 'pumpkin', colour: '#f6dcae', from: 9, to: 12, herbs: ['sage', 'nutmeg', 'thyme', 'ginger', 'coriander'], match: /pompoen|pumpkin|butternut|hokkaido/, not: /pompoenpit|pumpkin (seed|spice)|zaad/ },
-  { key: 'beet', colour: '#efc9cf', from: 7, to: 3, herbs: ['dill', 'thyme', 'sage'], match: /\b(rode |gele )?biet(en|jes?)?\b|beetroot|\bbeets?\b/, not: /suikerbiet|sugar beet/ },
-  { key: 'celeriac', colour: '#ece0c2', from: 9, to: 4, herbs: ['thyme', 'parsley', 'nutmeg'], match: /knolselderij|celeriac/ },
-  { key: 'kale', colour: '#d3dfbd', from: 10, to: 3, herbs: ['nutmeg', 'chilli'], match: /boerenkool|palmkool|\bkale\b|cavolo nero/ },
-  { key: 'carrot', colour: '#f8d5b3', from: 9, to: 3, herbs: ['ginger', 'coriander', 'dill', 'thyme'], match: /wortel|peen\b|carrot/, not: /peterseliewortel|wortelpeterselie/ },
-  { key: 'sprout', colour: '#dde6bd', from: 10, to: 3, herbs: ['nutmeg', 'thyme'], match: /\bspruit(en|jes)\b|brussels? sprout/ },
-  { key: 'leek', colour: '#d9e3c8', from: 8, to: 4, herbs: ['thyme', 'nutmeg', 'parsley', 'dill'], match: /\bprei(?!sel)|\bleeks?\b/ },
-  { key: 'parsnip', colour: '#f3e5bd', from: 10, to: 3, herbs: ['thyme', 'rosemary', 'nutmeg'], match: /pastinaa?k|parsnip/ },
-  { key: 'chicory', colour: '#f3efc6', from: 10, to: 4, herbs: ['nutmeg', 'thyme'], match: /witlof|witloof|chicory|belgian endive/ },
-  { key: 'lambs', colour: '#cfe0bf', from: 10, to: 3, herbs: ['parsley', 'dill'], match: /veldsla|lamb.?s lettuce|corn salad/ },
-  { key: 'asparagus', colour: '#ecdfe6', from: 4, to: 6, herbs: ['parsley', 'nutmeg', 'dill'], match: /asperge|asparagus/ },
-  { key: 'spinach', colour: '#cfe0bf', from: 4, to: 10, herbs: ['nutmeg', 'dill', 'basil'], match: /spinazie|spinach/ },
-  { key: 'cauliflower', colour: '#dfe6c8', from: 6, to: 11, herbs: ['nutmeg', 'coriander', 'chilli'], match: /bloemkool|cauliflower/ },
-  { key: 'tomato', colour: '#f5c9bd', from: 7, to: 10, herbs: ['basil', 'thyme', 'bay'], match: /tomaa?t|tomato/, not: /puree|paste|ketchup|passata|blokjes|blik|canned|tinned|zongedroogd|zontomaa?t|sun.?dried/ },
-  { key: 'courgette', colour: '#d6e2b8', from: 6, to: 10, herbs: ['basil', 'mint', 'thyme'], match: /courgette|zucchini/ },
-  { key: 'broccoli', colour: '#cbdcb8', from: 6, to: 11, herbs: ['chilli', 'nutmeg'], match: /broccoli/ },
+  { key: 'pumpkin', from: 9, to: 12, herbs: ['sage', 'nutmeg', 'thyme', 'ginger', 'coriander'], match: /pompoen|pumpkin|butternut|hokkaido/, not: /pompoenpit|pumpkin (seed|spice)|zaad/ },
+  { key: 'beet', from: 7, to: 3, herbs: ['dill', 'thyme', 'sage'], match: /\b(rode |gele )?biet(en|jes?)?\b|beetroot|\bbeets?\b/, not: /suikerbiet|sugar beet/ },
+  { key: 'celeriac', from: 9, to: 4, herbs: ['thyme', 'parsley', 'nutmeg'], match: /knolselderij|celeriac/ },
+  { key: 'kale', from: 10, to: 3, herbs: ['nutmeg', 'chilli'], match: /boerenkool|palmkool|\bkale\b|cavolo nero/ },
+  { key: 'carrot', from: 9, to: 3, herbs: ['ginger', 'coriander', 'dill', 'thyme'], match: /wortel|peen\b|carrot/, not: /peterseliewortel|wortelpeterselie/ },
+  { key: 'sprout', from: 10, to: 3, herbs: ['nutmeg', 'thyme'], match: /\bspruit(en|jes)\b|brussels? sprout/ },
+  { key: 'leek', from: 8, to: 4, herbs: ['thyme', 'nutmeg', 'parsley', 'dill'], match: /\bprei(?!sel)|\bleeks?\b/ },
+  { key: 'parsnip', from: 10, to: 3, herbs: ['thyme', 'rosemary', 'nutmeg'], match: /pastinaa?k|parsnip/ },
+  { key: 'chicory', from: 10, to: 4, herbs: ['nutmeg', 'thyme'], match: /witlof|witloof|chicory|belgian endive/ },
+  { key: 'lambs', from: 10, to: 3, herbs: ['parsley', 'dill'], match: /veldsla|lamb.?s lettuce|corn salad/ },
+  { key: 'asparagus', from: 4, to: 6, herbs: ['parsley', 'nutmeg', 'dill'], match: /asperge|asparagus/ },
+  { key: 'spinach', from: 4, to: 10, herbs: ['nutmeg', 'dill', 'basil'], match: /spinazie|spinach/ },
+  { key: 'cauliflower', from: 6, to: 11, herbs: ['nutmeg', 'coriander', 'chilli'], match: /bloemkool|cauliflower/ },
+  { key: 'tomato', from: 7, to: 10, herbs: ['basil', 'thyme', 'bay'], match: /tomaa?t|tomato/, not: /puree|paste|ketchup|passata|blokjes|blik|canned|tinned|zongedroogd|zontomaa?t|sun.?dried/ },
+  { key: 'courgette', from: 6, to: 10, herbs: ['basil', 'mint', 'thyme'], match: /courgette|zucchini/ },
+  { key: 'broccoli', from: 6, to: 11, herbs: ['chilli', 'nutmeg'], match: /broccoli/ },
 ]
 
 export const HERBS = [
@@ -65,6 +65,15 @@ export function inSeason(item, month) {
 }
 
 export const produceInSeason = month => PRODUCE.filter(item => inSeason(item, month))
+/** A month's vegetables, split into just started, in full season and nearly over. */
+export function seasonGroups(month) {
+  const items = produceInSeason(month)
+  return [
+    { key: 'ending', items: items.filter(item => item.to === month) },
+    { key: 'starting', items: items.filter(item => item.from === month) },
+    { key: 'full', items: items.filter(item => item.from !== month && item.to !== month) },
+  ].filter(group => group.items.length)
+}
 export const produceWithHerb = herb => PRODUCE.filter(item => item.herbs.includes(herb))
 
 function cuisineOf(recipe) {

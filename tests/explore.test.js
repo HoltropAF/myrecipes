@@ -2,7 +2,7 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { CUISINES, HERBS, PRODUCE, herbTip, indexRecipes, inSeason, produceFor, recipeKeys } from '../src/lib/explore.js'
+import { CUISINES, HERBS, PRODUCE, herbTip, indexRecipes, inSeason, produceFor, produceInSeason, recipeKeys, seasonGroups } from '../src/lib/explore.js'
 import texts from '../src/lib/i18nFun/explore.js'
 
 const recipe = (title, names, extra = {}) => ({ id: title, title, ingredients: [{ group: null, items: names.map(name => ({ name })) }], ...extra })
@@ -17,6 +17,14 @@ test('a season can run past New Year', () => {
 
 test('every month has something in season', () => {
   for (let month = 1; month <= 12; month++) assert.ok(PRODUCE.some(item => inSeason(item, month)), `month ${month}`)
+})
+
+test('season groups hold every vegetable of the month exactly once', () => {
+  for (let month = 1; month <= 12; month++) {
+    const keys = seasonGroups(month).flatMap(group => group.items.map(item => item.key))
+    assert.deepEqual(keys.sort(), produceInSeason(month).map(item => item.key).sort())
+  }
+  assert.deepEqual(seasonGroups(12)[0], { key: 'ending', items: [produceFor('pumpkin')] })
 })
 
 test('ingredients are recognised in Dutch and English', () => {
