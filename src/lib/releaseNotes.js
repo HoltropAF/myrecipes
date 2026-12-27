@@ -4,6 +4,14 @@
 
 const RELEASE_NOTES = [
   {
+    version: '1.0.54',
+    date: '2026-12-27',
+    items: {
+      explore: { en: 'Meal Prep has a new Explore side: vegetables by season, which herbs go with what, and cuisines with some history and a fun fact, all linked to your own recipes.', nl: 'Weekmenu heeft een nieuwe kant, Ontdek: groente per seizoen, welke kruiden waarbij passen, en keukens met wat geschiedenis en een leuk weetje, allemaal gekoppeld aan je eigen recepten.' },
+      herbTip: { en: 'A planned dish now suggests herbs that suit its vegetables and are not in the recipe yet.', nl: 'Een gepland gerecht geeft nu tips voor kruiden die bij de groente passen en nog niet in het recept staan.' },
+    },
+  },
+  {
     version: '1.0.53',
     date: '2026-12-23',
     items: {

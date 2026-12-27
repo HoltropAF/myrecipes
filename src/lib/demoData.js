@@ -415,7 +415,7 @@ export const DEMO_RECIPES = [
     variants: [], notes: 'Make-ahead/freeze: Freezes excellently for up to 3 months. Freeze before the final frying step, then fry fresh portions as needed.',
     photo_url: '/demo/demo-rundvlees.jpg',
     calories: 3343, protein_g: 210.1, carbs_g: 57.6, fat_g: 271.5, nutrition_is_estimate: true,
-    wishlist: false, freezer_friendly: true, tags: ['freezes well'], created_at: day(92),
+    wishlist: false, freezer_friendly: true, tags: ['freezes well', 'Indonesian'], created_at: day(92),
   },
   {
     id: 'demo-hasselback', title: 'Gochujang hasselback potatos', tagline: 'Cheeeeeeeeeeeeese',
@@ -810,7 +810,7 @@ export const DEMO_RECIPES = [
     variants: [], notes: 'Make-ahead/freeze: Freezes well for up to 1 month. Reheat with a splash of water or extra coconut milk.',
     photo_url: '/demo/demo-kokosrijst.jpg',
     calories: 2094, protein_g: 24.6, carbs_g: 198.0, fat_g: 145.2, nutrition_is_estimate: true,
-    wishlist: false, freezer_friendly: true, tags: [], created_at: day(32),
+    wishlist: false, freezer_friendly: true, tags: ['Indonesian'], created_at: day(32),
   },
   {
     id: 'demo-tagliatellezalm', title: 'Romige tagliatelle met zalm', tagline: 'Gewoon omdat het kan',

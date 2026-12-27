@@ -4,6 +4,17 @@ What changed in each release, in plain words. The newest release is first. The s
 lines appear inside the app under Settings → What's new (from `src/lib/releaseNotes.js`).
 Releases before 1.0.44 were not written down, so the history starts here.
 
+## 1.0.54 — 27 December 2026
+
+- **Explore in Meal Prep:** a Week / Explore switch at the top of the page. Explore has three parts.
+  Season shows vegetables per month, Herbs shows what each herb goes with, and Cuisines has a bit
+  of history and a fun fact for six cuisines. Everything links to your own recipes, and you can
+  plan a recipe from there.
+- **Herb tips:** a planned dish suggests herbs that suit its vegetables and are not in the recipe.
+- A recipe is matched to a cuisine by its name (for example "gyoza"). Give it a tag such as
+  "Korean" or "Koreaans" to choose the cuisine yourself.
+- Season months are approximate and for vegetables grown in the Netherlands, stored ones included.
+
 ## 1.0.53 — 23 December 2026
 
 - **Copy prompt for your own AI chat:** Import recipe now takes several links, one per line, or
