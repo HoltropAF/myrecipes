@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/headers/flip-it.svg" alt="A smiling dumpling flips out of a frying pan. myrecipes: your cookbook, shopping list and week of dinners, all in your pocket" width="760">
+  <img src="docs/headers/notepaper.svg" alt="A page from a recipe notebook: a pencil ticks off the cooking list, next to a dumpling chef. myrecipes: your cookbook, shopping list and week of dinners, all in your pocket" width="760">
 </p>
 
 <p align="center">

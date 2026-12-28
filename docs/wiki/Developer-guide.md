@@ -115,7 +115,8 @@ The drawings of myrecipes are in `docs/headers`. They are SVG files that move by
 
 | File | What it shows | Where it is used |
 |---|---|---|
-| `flip-it.svg` | The dumpling flips out of the pan | The README |
+| `notepaper.svg` | A page from the notebook, with a list that ticks itself off | The README |
+| `flip-it.svg` | The dumpling flips out of the pan | [Cook it](Using-the-app.md#cook-it) |
 | `food-truck.svg` | A food truck with the dumpling chef | The front page of this wiki, and the sign-in screen |
 | `steamer.svg` | Three dumplings in a steamer | [Cooking mode](Features.md#cooking-mode), and its last screen in the app |
 | `recipe-tin.svg` | A tin with recipe cards | [Save your first recipe](Using-the-app.md#save-your-first-recipe), and an empty cookbook |

@@ -52,6 +52,8 @@ Found it on a website instead? Choose **Import recipe**, paste the link and tap 
 
 ## Cook it
 
+<p align="center"><img src="images/scene-flip-it.svg" width="100%" alt="Cook it: a smiling dumpling flips out of a frying pan"></p>
+
 <p align="center">
   <img src="images/info.png" align="top" width="32%" alt="The Info tab of the shakshuka, with a Logged stamp">
   <img src="images/cooking.png" align="top" width="32%" alt="Cooking mode: 1 Exit, 2 Ingredients, 3 Keep the screen on, 4 Next">
