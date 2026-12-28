@@ -52,17 +52,3 @@ export function formatFractional(amount) {
   if (match) return (whole > 0 ? String(whole) : '') + match[1]
   return String(Math.round(amount * 100) / 100)
 }
-
-/**
- * Scaled display for one ingredient.
- * @returns {{ amount: number|null, text: string, scaled: boolean }}
- *   Non-numeric amounts come back untouched (scaled: false).
- */
-export function scaleForDisplay(amount, unit, fromServings, toServings) {
-  if (!isScalable(amount) || !fromServings || !toServings || fromServings === toServings) {
-    return { amount: isScalable(amount) ? Number(amount) : null, text: isScalable(amount) ? formatFractional(Number(amount)) : '', scaled: false }
-  }
-  const raw = Number(amount) * (toServings / fromServings)
-  const rounded = roundForUnit(raw, unit)
-  return { amount: rounded, text: formatFractional(rounded), scaled: true }
-}

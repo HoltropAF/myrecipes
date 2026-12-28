@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { startTimer, toggleTimer, addTimeTo, dismissTimer, dueIds, markRang, sortedBySoonest, runningCount, remainingOf, restoreTimers, TIMER_KEEP_MS } from '../src/lib/timerLogic.js'
+import { startTimer, toggleTimer, addTimeTo, dismissTimer, dueIds, markRang, sortedBySoonest, remainingOf, restoreTimers, TIMER_KEEP_MS } from '../src/lib/timerLogic.js'
 
 const T0 = 1_000_000
 
@@ -48,7 +48,6 @@ test('the tray order: soonest running first, then finished, then paused', () => 
   s = startTimer(s, 'paused', 'Dough', 900, T0)
   s = toggleTimer(s, 'paused', T0 + 1000)
   assert.deepEqual(sortedBySoonest(s, T0 + 2000).map(t => t.id), ['fast', 'slow', 'done', 'paused'])
-  assert.equal(runningCount(s, T0 + 2000), 2)
 })
 
 test('restoring after the app was closed keeps live timers and drops old finished ones', () => {

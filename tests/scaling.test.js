@@ -2,7 +2,7 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { isScalable, roundForUnit, snapToFraction, formatFractional, scaleForDisplay } from '../src/lib/scaling.js'
+import { isScalable, roundForUnit, snapToFraction, formatFractional } from '../src/lib/scaling.js'
 
 test('only finite numbers are scalable', () => {
   assert.equal(isScalable(2), true)
@@ -37,12 +37,11 @@ test('spoons round to quarters, pieces to friendly fractions', () => {
 })
 
 test('scaling doubles, halves and leaves non-numeric amounts alone', () => {
-  assert.deepEqual(scaleForDisplay(200, 'g', 4, 8), { amount: 400, text: '400', scaled: true })
-  assert.equal(scaleForDisplay(1, 'tbsp', 4, 2).text, '½')
-  assert.equal(scaleForDisplay(3, '', 4, 2).text, '1½')
-  assert.equal(scaleForDisplay(1, '', 3, 1).text, '⅓')
-  assert.deepEqual(scaleForDisplay(null, 'pinch', 4, 8), { amount: null, text: '', scaled: false })
-  assert.equal(scaleForDisplay('to taste', '', 4, 8).scaled, false)
-  assert.equal(scaleForDisplay(200, 'g', 4, 4).scaled, false)
-  assert.equal(scaleForDisplay(200, 'g', 0, 4).scaled, false)
+  const scaled = (amount, unit, from, to) => formatFractional(roundForUnit(amount * (to / from), unit))
+  assert.equal(scaled(200, 'g', 4, 8), '400')
+  assert.equal(scaled(1, 'tbsp', 4, 2), '½')
+  assert.equal(scaled(3, '', 4, 2), '1½')
+  assert.equal(scaled(1, '', 3, 1), '⅓')
+  assert.equal(isScalable(null), false)
+  assert.equal(isScalable('to taste'), false)
 })

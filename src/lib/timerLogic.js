@@ -57,10 +57,6 @@ export function sortedBySoonest(state, now = Date.now()) {
   return Object.values(state).sort((a, b) => rank(a) - rank(b) || remainingOf(a, now) - remainingOf(b, now) || a.label.localeCompare(b.label))
 }
 
-export function runningCount(state, now = Date.now()) {
-  return Object.values(state).filter(timer => timer.running && remainingOf(timer, now) > 0).length
-}
-
 /** Drop finished timers that are older than TIMER_KEEP_MS; ignore anything malformed. */
 export function restoreTimers(saved, now = Date.now()) {
   if (!saved || typeof saved !== 'object') return {}
