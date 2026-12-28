@@ -6,7 +6,7 @@
 -- It is safe to run again: existing tables and rows are left alone.
 --
 -- Rebuilt 2026-11-18 from the live database. It folds in everything that used
--- to need separate steps: the files in supabase/migrations/ (feedback, storage
+-- to need separate steps: earlier separate files (feedback, storage
 -- notes, precomputed tags, recipe groups), the photo bucket and its policies,
 -- and the ingredient dictionary. If you change the live schema, update this file
 -- too; the setup wizard (public/setup.html) and the wiki's Setup guide use it.

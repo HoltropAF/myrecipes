@@ -26,7 +26,7 @@ The app keeps a copy of your last recipe list in the browser's storage, per acco
 
 A Supabase project can host more than one personal app, and myrecipes is written to be a polite guest. It only touches its own tables (`recipes`, `recipe_groups`, `cook_log`, `shopping_list`, `meal_groups`, `collections`, `collection_recipes`, `user_preferences`, `app_feedback`, `ingredient_tags`, `my_ingredient_tags`, `recipe_computed_tags`, `dictionary_editors`), its own functions and the `recipe-photos` storage bucket. A newer database also has a small `myrecipes_private` schema for one function.
 
-**What is safe.** The app has no "delete my account" or "wipe everything" button and never removes users. A backup reads a fixed list of tables, only your own rows. A restore only adds or updates rows in that same list; it never deletes, and it never goes near other tables or buckets. `supabase-schema.sql` and the files in `supabase/migrations/` only create or change myrecipes' own tables, policies and bucket, and are safe to run again.
+**What is safe.** The app has no "delete my account" or "wipe everything" button and never removes users. A backup reads a fixed list of tables, only your own rows. A restore only adds or updates rows in that same list; it never deletes, and it never goes near other tables or buckets. `supabase-schema.sql` only creates or changes myrecipes' own tables, policies and bucket, and is safe to run again.
 
 **What to be careful with.**
 - **Sign-in is shared.** One login works in every app on the project. Signing out in myrecipes ends that login's sessions everywhere, so the other apps ask you to sign in again too.
@@ -43,7 +43,7 @@ Logic without a screen of its own lives in `src/lib/`: parsing pasted ingredient
 
 The playful parts live in their own small files so they are easy to find, change or switch off. `src/motion.css` holds the motion tokens and the micro-animations, all driven by one attribute on `<html>`: `data-motion` is `full`, `fade` (Reduce motion) or `off`, set by `src/lib/funPrefs.js` from the Settings switches and the system setting. `src/lib/funRules.js` decides what may play (Reduce motion silences confetti, snow and haptics), `src/lib/seasons.js` holds the date windows (Easter and Pancake Day are computed from the year), and `SeasonLayer.jsx` shows the seasonal touches. To try a season out of season, add `?season=halloween` (or `newyear`, `valentine`, `easter`, `pancake`, `kingsday`, `sinterklaas`, `birthday`) to the address, or `?season=off` to stop. Texts for these features live in `src/lib/i18nFun/<feature>.js`, one file per feature with English and Dutch side by side; `i18n.js` merges them under `t('fun.<feature>.…')`. The optional birthday is kept on the device only (`src/lib/birthday.js`) and travels in the backup file as `local_preferences`.
 
-The whole database setup is one file, `supabase-schema.sql`: tables, row-level security, the tag triggers, the photo bucket and a starter dictionary. It is safe to run again on an existing database. `supabase/migrations/` keeps the history of individual changes, all of which are already folded into that file; when you change the database, add a migration and update the schema file too. Tests are in `tests/` and use Node's built-in test runner. `public/setup.html` is the stand-alone setup wizard, and `docs/recipe-template.txt` is the template the AI import fills in.
+The whole database setup is one file, `supabase-schema.sql`: tables, row-level security, the tag triggers, the photo bucket and a starter dictionary. It is safe to run again on an existing database. When you change the database, update that file too. Tests are in `tests/` and use Node's built-in test runner. `public/setup.html` is the stand-alone setup wizard, and `docs/recipe-template.txt` is the template the AI import fills in.
 
 The only configuration the app needs is `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Both end up inside the published app and are visible to anyone, which is fine: the anon key can only do what row-level security allows.
 
@@ -91,6 +91,20 @@ If you work on the main repository, changes flow feature branch → `dev` → `m
 
 Careful: the app on your computer talks to the same database as your live app. That's fine for layout work, but anything you delete is really deleted. For a safe playground, make a second free Supabase project, set it up the same way, and put its values in your `.env`.
 
+<details>
+<summary><b>What to try before a release</b></summary>
+<br>
+
+The automatic tests use a stand-in for Supabase, so try the real thing now and then, with a spare account.
+
+- **In the demo:** recipes, cooking mode, the week plan and the shopping list.
+- **Signed in:** the first steps, adding and deleting a recipe, logging a cook, and reloading.
+- **A backup, between two spare Supabase projects:** export it from one, restore it in the other, and do that twice. Nothing should double, and what was already there should still be there.
+
+A JSON backup holds the photo links and not the photos themselves, so keep the original pictures.
+
+</details>
+
 ## Contributing
 
 Bug fixes, clearer wording, better Dutch, more supermarket words for the aisle sorter and more entries for the ingredient dictionary are always welcome. Open a pull request from your fork, or start with an [issue](https://github.com/HoltropAF/myrecipes/issues) to talk an idea through; for anything big, an issue first saves you building something that doesn't fit. Keep changes small and focused, and keep text in both languages in `i18n.js`.
@@ -99,7 +113,7 @@ Bug fixes, clearer wording, better Dutch, more supermarket words for the aisle s
 
 The pages are written in `docs/wiki`, and the wiki on GitHub is a copy. When they change on `main`, `.github/workflows/wiki.yml` copies them over with `scripts/wiki.mjs`, so don't edit the wiki itself: the next copy overwrites it. Every picture is linked by the commit that last changed it, so that nobody keeps seeing an old one.
 
-`scripts/wiki-pictures.mjs` takes all the screenshots, from the demo cookbook and at one size, and `scripts/wiki-headers.mjs` draws the page headers. The top of each says how to run it.
+`scripts/wiki-pictures.mjs` takes all the screenshots, from the demo cookbook and at one size. Its first lines say how to run it.
 
 myrecipes is released under the MIT licence, so you're also free to take your copy in your own direction. If something breaks along the way, [Troubleshooting](Troubleshooting.md) covers failed deploys and the most common database hiccups.
 
