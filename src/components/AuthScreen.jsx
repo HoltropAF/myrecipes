@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useT } from '../lib/i18n'
+import Scene from './Scene'
 
 export default function AuthScreen({ onGuest }) {
   const { t } = useT()
@@ -42,8 +43,10 @@ export default function AuthScreen({ onGuest }) {
           backgroundSize: '16px 14px', backgroundPosition: '0 0',
         }} />
 
-        <div style={{ padding: '4px 28px 32px' }}>
-          <div style={{ textAlign: 'center', marginBottom: 28 }}>
+        <Scene name="truck" style={{ borderRadius: 10, maxWidth: 'calc(100% - 28px)' }} />
+
+        <div style={{ padding: '16px 28px 32px' }}>
+          <div style={{ textAlign: 'center', marginBottom: 22 }}>
             <div style={{
               fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 30,
               color: 'var(--tomato-deep)', letterSpacing: '-0.01em',

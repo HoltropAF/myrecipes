@@ -23,6 +23,8 @@ Behind the **⋯** **(4)** are the **Kitchen tools**: the tools below, the week 
 
 ### When you can't decide
 
+<p align="center"><img src="images/scene-sushi-belt.svg" width="100%" alt="Can't decide? Dishes gliding past on a sushi belt"></p>
+
 <p align="center">
   <img src="images/decide-pick.png" align="top" width="32%" alt="A suggestion with Another one and Yes, this one">
   <img src="images/surprise.png" align="top" width="32%" alt="Surprise me with a rolled recipe">
@@ -112,6 +114,8 @@ Tap a linked card to open the set. The pencil lets you change the name and the d
 The heart at the top makes it a favourite.
 
 ## Cooking mode
+
+<p align="center"><img src="images/scene-steamer.svg" width="100%" alt="Cook along: three smiling dumplings in a bamboo steamer"></p>
 
 <p align="center">
   <img src="images/cooking-timer.png" align="top" width="32%" alt="Cooking mode with a timer running">
@@ -231,7 +235,9 @@ The shared dictionary is kept by its editors. Everyone else can add words, or gi
 
 ### Fun and motion
 
-myrecipes keeps an eye on the calendar. It snows from December until the end of January, there are fireworks on New Year's Day and hearts in Valentine's week, and a bat turns up around Halloween. Somewhere around Easter an egg is hidden. The food has seasons too: pancakes, asparagus, BBQ, pumpkin, pepernoten and oliebollen.
+<p align="center"><img src="images/scene-parade.svg" width="100%" alt="In season: an egg, a carrot, a mushroom, a tomato and a dumpling chef hop to a red pot"></p>
+
+myrecipes keeps an eye on the calendar. It snows from December until the end of January, there are fireworks on New Year's Day and hearts in Valentine's week, and a bat turns up around Halloween. Somewhere around Easter an egg is hidden. The food has seasons too: pancakes, asparagus, BBQ, pumpkin, pepernoten and oliebollen. While one of those is on, a row of ingredients hops along on Home.
 
 Fill in your birthday under **General** and the dumpling wears a party hat that day. There's confetti for milestones, such as your tenth recipe.
 

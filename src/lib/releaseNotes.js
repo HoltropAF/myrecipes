@@ -4,6 +4,13 @@
 
 const RELEASE_NOTES = [
   {
+    version: '1.0.54',
+    date: '2026-12-28',
+    items: {
+      scenes: { en: 'New moving drawings: a food truck when you sign in, dumplings in a steamer when dinner is ready, a recipe tin in an empty cookbook, and hopping ingredients on Home during the food seasons, such as asparagus and pumpkin.', nl: 'Nieuwe bewegende tekeningen: een foodtruck als je inlogt, dumplings in een stoommandje als het eten klaar is, een receptenblik in een leeg kookboek, en huppelende ingrediënten op Home in de eetseizoenen, zoals asperges en pompoen.' },
+    },
+  },
+  {
     version: '1.0.53',
     date: '2026-12-23',
     items: {

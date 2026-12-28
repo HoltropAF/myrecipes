@@ -8,6 +8,7 @@ import { readPosition, writePosition } from '../lib/cookingPosition'
 import { formatIngredientRow } from '../lib/ingredientParser'
 import '../fun/cooking.css'
 import { convertStepTemperatures } from '../lib/unitConverter'
+import Scene from './Scene'
 import { useT } from '../lib/i18n'
 import { useThiefTaps } from '../lib/useThiefTaps'
 import { playEgg } from '../lib/eggs'
@@ -184,7 +185,7 @@ export default function CookingMode({ recipe, steps, ingredients = [], unitSyste
         minHeight: '100dvh', background: 'var(--cook-bg)', colorScheme: 'dark', display: 'flex', flexDirection: 'column',
         alignItems: 'center', justifyContent: 'center', padding: '32px 24px', gap: 20,
       }}>
-        <div style={{ fontSize: 52, lineHeight: 1 }}>🍽</div>
+        <Scene name="steamer" size={230} />
         <div style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 700, color: 'var(--cook-ink)', textAlign: 'center' }}>
           {t('cookingMode.endTitle')}
         </div>

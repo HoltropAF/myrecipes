@@ -109,6 +109,21 @@ A JSON backup holds the photo links and not the photos themselves, so keep the o
 
 Bug fixes, clearer wording, better Dutch, more supermarket words for the aisle sorter and more entries for the ingredient dictionary are always welcome. Open a pull request from your fork, or start with an [issue](https://github.com/HoltropAF/myrecipes/issues) to talk an idea through; for anything big, an issue first saves you building something that doesn't fit. Keep changes small and focused, and keep text in both languages in `i18n.js`.
 
+## The headers
+
+The drawings of myrecipes are in `docs/headers`. They are SVG files that move by themselves, with their fonts inside, and they stand still for people who have motion turned off.
+
+| File | What it shows | Where it is used |
+|---|---|---|
+| `flip-it.svg` | The dumpling flips out of the pan | The README |
+| `food-truck.svg` | A food truck with the dumpling chef | The front page of this wiki, and the sign-in screen |
+| `steamer.svg` | Three dumplings in a steamer | [Cooking mode](Features.md#cooking-mode), and its last screen in the app |
+| `recipe-tin.svg` | A tin with recipe cards | [Save your first recipe](Using-the-app.md#save-your-first-recipe), and an empty cookbook |
+| `parade.svg` | Ingredients on their way to the pot | [Fun and motion](Features.md#fun-and-motion), and Home during the food seasons |
+| `sushi-belt.svg` | The eight dishes on a belt | [When you can't decide](Features.md#when-you-cant-decide) |
+
+The app has smaller versions without words, in `src/assets/scenes`, shown by `src/components/Scene.jsx`. The wiki has versions with their own words, in `docs/wiki/images` (`scene-*.svg`).
+
 ## The wiki
 
 The pages are written in `docs/wiki`, and the wiki on GitHub is a copy. When they change on `main`, `.github/workflows/wiki.yml` copies them over with `scripts/wiki.mjs`, so don't edit the wiki itself: the next copy overwrites it. Every picture is linked by the commit that last changed it, so that nobody keeps seeing an old one.

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/readme/banner.png" alt="myrecipes: your cookbook, shopping list and week of dinners, all in your pocket" width="760">
+  <img src="docs/headers/flip-it.svg" alt="A smiling dumpling flips out of a frying pan. myrecipes: your cookbook, shopping list and week of dinners, all in your pocket" width="760">
 </p>
 
 <p align="center">

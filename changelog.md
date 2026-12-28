@@ -4,6 +4,12 @@ What changed in each release, in plain words. The newest release is first. The s
 lines appear inside the app under Settings → What's new (from `src/lib/releaseNotes.js`).
 Releases before 1.0.44 were not written down, so the history starts here.
 
+## 1.0.54 — 28 December 2026
+
+- **New moving drawings:** a food truck when you sign in, dumplings in a steamer when dinner is
+  ready, a recipe tin in an empty cookbook, and hopping ingredients on Home during the food
+  seasons, such as asparagus and pumpkin. They stand still with Reduce motion on.
+
 ## 1.0.53 — 23 December 2026
 
 - **Copy prompt for your own AI chat:** Import recipe now takes several links, one per line, or

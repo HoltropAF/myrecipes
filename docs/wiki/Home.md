@@ -1,6 +1,6 @@
 # myrecipes
 
-<p align="center"><img src="../readme/banner.png" width="100%" alt="myrecipes: your cookbook, shopping list and week of dinners, all in your pocket"></p>
+<p align="center"><img src="../headers/food-truck.svg" width="100%" alt="A red food truck with a dumpling chef at the window. myrecipes: your cookbook, shopping list and week of dinners, all in your pocket"></p>
 
 Six o'clock. Everyone's hungry, and nobody knows what we're eating.
 

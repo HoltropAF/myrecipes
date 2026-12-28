@@ -35,6 +35,8 @@ On Recipes, List and Meal Prep a round **+** floats above the bar. That's the qu
 
 ## Save your first recipe
 
+<p align="center"><img src="images/scene-recipe-tin.svg" width="100%" alt="Save it: a little recipe tin with a favourite card popping up"></p>
+
 <p align="center">
   <img src="images/add-menu.png" align="top" width="32%" alt="The + menu: Log a cook, Add recipe, Import recipe, Group or merge recipes">
   <img src="images/wizard.png" align="top" width="32%" alt="The Add recipe screen with the tabs Recipe, Ingredients, Method and Other">

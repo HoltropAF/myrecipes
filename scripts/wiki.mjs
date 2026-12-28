@@ -26,8 +26,8 @@ for (const name of pages) {
     .replace(/\]\(\.\.\/\.\.\//g, `](${REPO}`)
     .replace(/(\]\(|href=")([A-Z][A-Za-z-]+)\.md(#[\w-]+)?(?=[)"])/g, (_, start, page, part = '') => `${start}${SITE}/wiki/${page}${part}`)
     .replace(/src="\.\.\/([^"]+)/g, (_, file) => `src="${picture(`docs/${file}`)}`)
-  const online = text.replace(/images\/([\w-]+\.png)/g, (_, file) => picture(`docs/wiki/images/${file}`))
-  const missing = [...text.matchAll(/images\/([\w-]+\.png)/g)].map((found) => found[1]).filter((image) => !fs.existsSync(path.join(from, 'images', image)))
+  const online = text.replace(/images\/([\w-]+\.(?:png|svg))/g, (_, file) => picture(`docs/wiki/images/${file}`))
+  const missing = [...text.matchAll(/images\/([\w-]+\.(?:png|svg))/g)].map((found) => found[1]).filter((image) => !fs.existsSync(path.join(from, 'images', image)))
   if (missing.length) { console.error(`${name} shows pictures that are not there: ${missing.join(', ')}`); process.exit(1) }
   fs.writeFileSync(path.join(to, name.startsWith('_') ? name : name.replace(/-/g, ' ')), online)
 }
