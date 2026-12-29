@@ -7,13 +7,13 @@ This page follows one recipe, a shakshuka, from the moment you save it to the ev
 ## Getting in
 
 <p align="center">
-  <img src="images/start.png" align="top" width="32%" alt="The sign-in card: 1 your email address, 2 Send magic link, 3 Continue as guest">
+  <img src="images/start.png" align="top" width="32%" alt="The sign-in card: 1 your email address, 2 Email me a link instead, 3 Continue as guest">
   <img src="images/welcome.png" align="top" width="32%" alt="The welcome screen, asking for a language">
   <img src="images/tab-bar.png" align="top" width="32%" alt="The bottom bar: 1 Recipes, 2 List, 3 Home, 4 Meal Prep, 5 Settings">
   <br><i>Sign in, choose your language, and find your way with the bar at the bottom</i>
 </p>
 
-Open [myrecipes](https://myrecipes-pi.vercel.app/), type your email address **(1)** and tap **Send magic link** **(2)**. A moment later there's a link in your inbox. Tap it and you're in, without a password to remember. Open it on the device you want to use the app on, and have a look in your spam folder if it doesn't show up.
+Open [myrecipes](https://myrecipes-pi.vercel.app/), type your email address **(1)** and tap **Email me a link instead** **(2)**. A moment later there's a link in your inbox. Tap it and you're in. After that you can choose a password in **Settings**, under your account, and use that from then on. Open the link on the device you want to use the app on, and have a look in your spam folder if it doesn't show up.
 
 The first time, the app asks for your language and your units, and offers a handful of starter recipes so that it doesn't feel so empty. You can delete those whenever you like.
 

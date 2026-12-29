@@ -746,6 +746,34 @@ function PdfFilterSheet({ recipes, onConfirm, onCancel }) {
   )
 }
 
+function PasswordForm({ userEmail }) {
+  const { t } = useT()
+  const [open, setOpen] = useState(false)
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const save = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    setMessage('')
+    const { error } = await supabase.auth.updateUser({ password })
+    setBusy(false)
+    if (error) return setMessage(`${t('settings.passwordFailed')} ${error.message}`)
+    setPassword('')
+    setOpen(false)
+    setMessage(t('settings.passwordSaved'))
+  }
+  return <>
+    <button className="settings-sign-out" type="button" aria-expanded={open} onClick={() => { setOpen(!open); setMessage('') }}>{t('settings.choosePassword')}</button>
+    {open && <form className="settings-password" onSubmit={save}>
+      <input type="email" value={userEmail || ''} readOnly hidden autoComplete="username" />
+      <input type="password" required minLength={8} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder={t('settings.newPassword')} aria-label={t('settings.newPassword')} />
+      <button type="submit" disabled={busy} style={secondaryBtnStyle}>{t('settings.savePassword')}</button>
+    </form>}
+    {message && <p className="settings-password__message" role="status">{message}</p>}
+  </>
+}
+
 function GeneralSection({ userEmail }) {
   const { t } = useT()
   const online = useOnline()
@@ -756,7 +784,8 @@ function GeneralSection({ userEmail }) {
       <span className="settings-profile__status">{online ? t('settings.statusOnline') : t('settings.statusOffline')} <span aria-hidden="true">›</span></span>
     </summary>
     <div style={{ padding: '0 12px 12px' }}><BirthdayField /></div>
-    <button className="settings-sign-out" type="button" onClick={() => supabase.auth.signOut()}>{t('settings.signOut')}</button>
+    <PasswordForm userEmail={userEmail} />
+    <button className="settings-sign-out" type="button" onClick={() => supabase.auth.signOut({ scope: 'local' })}>{t('settings.signOut')}</button>
   </details>
 }
 

@@ -4,6 +4,13 @@
 
 const RELEASE_NOTES = [
   {
+    version: '1.0.55',
+    date: '2026-12-29',
+    items: {
+      password: { en: 'Sign in with a password. Choose one in Settings, under your account. An email link still works too.', nl: 'Log in met een wachtwoord. Kies er een bij Instellingen, onder je account. Een link per e-mail werkt ook nog.' },
+    },
+  },
+  {
     version: '1.0.54',
     date: '2026-12-28',
     items: {

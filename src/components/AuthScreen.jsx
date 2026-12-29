@@ -1,4 +1,4 @@
-// Sign-in screen: email magic link (Supabase Auth) or "look around" guest mode.
+// Sign-in screen: password or email link (Supabase Auth) or "look around" guest mode.
 // Says so in plain words when the database is asleep or unreachable.
 
 import { useState } from 'react'
@@ -9,20 +9,33 @@ import Scene from './Scene'
 export default function AuthScreen({ onGuest }) {
   const { t } = useT()
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [status, setStatus] = useState(null) // { type: 'error'|'info', text }
   const [loading, setLoading] = useState(false)
 
-  const handleMagicLink = async (e) => {
+  // A sleeping or unreachable Supabase project answers with no status or a 5xx;
+  // say so in plain words instead of showing a raw fetch error.
+  const showError = (error) => setStatus({ type: 'error', text: navigator.onLine && (!error.status || error.status >= 500) ? t('auth.napping') : /invalid login/i.test(error.message) ? t('auth.wrongPassword') : error.message })
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    if (e.nativeEvent.submitter?.value === 'link') return sendLink()
+    if (!password) return setStatus({ type: 'error', text: t('auth.needPassword') })
+    setLoading(true)
+    setStatus(null)
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    setLoading(false)
+    if (error) showError(error)
+  }
+
+  const sendLink = async () => {
     setLoading(true)
     setStatus(null)
     // Send the link back to this app's own address. Supabase only accepts it when the
     // address is in Authentication → URL Configuration; otherwise it uses the Site URL.
     const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } })
     setLoading(false)
-    // A sleeping or unreachable Supabase project answers with no status or a 5xx;
-    // say so in plain words instead of showing a raw fetch error.
-    if (error) setStatus({ type: 'error', text: navigator.onLine && (!error.status || error.status >= 500) ? t('auth.napping') : error.message })
+    if (error) showError(error)
     else setStatus({ type: 'info', text: t('auth.linkSent')(email) })
   }
 
@@ -57,12 +70,23 @@ export default function AuthScreen({ onGuest }) {
             }}>{t('auth.subtitle')}</div>
           </div>
 
-          <form onSubmit={handleMagicLink} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
               <span style={{ fontSize: 12, fontFamily: 'var(--font-mono)', color: 'var(--charcoal-soft)' }}>{t('auth.emailLabel')}</span>
               <input
-                type="email" required value={email} onChange={e => setEmail(e.target.value)}
+                type="email" required autoComplete="username" value={email} onChange={e => setEmail(e.target.value)}
                 placeholder="you@example.com"
+                style={{
+                  padding: '11px 12px', borderRadius: 8, border: '1px solid var(--line)',
+                  background: 'var(--parchment)', color: 'var(--charcoal)',
+                  fontFamily: 'var(--font-body)', fontSize: 15,
+                }}
+              />
+            </label>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              <span style={{ fontSize: 12, fontFamily: 'var(--font-mono)', color: 'var(--charcoal-soft)' }}>{t('auth.passwordLabel')}</span>
+              <input
+                type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)}
                 style={{
                   padding: '11px 12px', borderRadius: 8, border: '1px solid var(--line)',
                   background: 'var(--parchment)', color: 'var(--charcoal)',
@@ -88,8 +112,15 @@ export default function AuthScreen({ onGuest }) {
                 fontWeight: 700, fontSize: 15, opacity: loading ? 0.7 : 1,
               }}
             >
-              {loading ? t('auth.sendingBtn') : t('auth.sendBtn')}
+              {loading ? t('auth.busyBtn') : t('auth.signInBtn')}
             </button>
+            <button
+              type="submit" value="link" disabled={loading}
+              style={{
+                padding: '11px 0', borderRadius: 8, border: '1px solid var(--line)', cursor: loading ? 'default' : 'pointer',
+                background: 'none', color: 'var(--charcoal)', fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: 14,
+              }}
+            >{t('auth.sendBtn')}</button>
 
             <div style={{
               fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--charcoal-soft)',

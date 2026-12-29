@@ -61,7 +61,7 @@ const settings = (tab, more = {}) => ({ url: '/?tab=settings', ...more, do: [`=$
 // `do` lists what to tap (a CSS selector, or "=Text" for a button), or [selector, text to type].
 // `card` shows an open sheet by itself; `marks` numbers what the text talks about.
 export const pictures = {
-  start: { signedOut: true, url: '/', marks: ['input[type=email]', '=Send magic link', '=Continue as guest'] },
+  start: { signedOut: true, url: '/', marks: ['input[type=email]', '=Email me a link instead', '=Continue as guest'] },
   welcome: { url: '/', fresh: true, do: ['=English'] },
   'tab-bar': { url: '/?tab=home', marks: ['nav button:nth-of-type(1)', 'nav button:nth-of-type(2)', 'nav button:nth-of-type(3)', 'nav button:nth-of-type(4)', 'nav button:nth-of-type(5)'] },
   'add-menu': { url: '/?tab=recipes', do: ['=+'] },

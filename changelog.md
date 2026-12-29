@@ -4,6 +4,11 @@ What changed in each release, in plain words. The newest release is first. The s
 lines appear inside the app under Settings → What's new (from `src/lib/releaseNotes.js`).
 Releases before 1.0.44 were not written down, so the history starts here.
 
+## 1.0.55 — 29 December 2026
+
+- **Sign in with a password:** choose one in Settings, under your account. An email link still
+  works too, for the first time or when you forget it.
+
 ## 1.0.54 — 28 December 2026
 
 - **New moving drawings:** a food truck when you sign in, dumplings in a steamer when dinner is

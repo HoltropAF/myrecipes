@@ -42,7 +42,7 @@
 All you need is a browser and an email address.
 
 1. Open **[myrecipes-pi.vercel.app](https://myrecipes-pi.vercel.app/)**
-2. Enter your email, tap **Send magic link**, and tap the link in your inbox
+2. Enter your email, tap **Email me a link instead**, and tap the link in your inbox. After that you can choose a password in **Settings**
 3. Tap **+** to add your first recipe
 
 Don't feel like typing? Tap **Import recipe** and paste a link. Most recipe websites come in with one tap; for videos and Instagram the app hands the work to your own AI chatbot. You always check a preview before it's saved.
