@@ -4,6 +4,13 @@
 
 const RELEASE_NOTES = [
   {
+    version: '1.0.56',
+    date: '2026-12-29',
+    items: {
+      ownCopy: { en: 'This site no longer takes new accounts. New here? Look around as a guest, or make your own free copy with your own database. Existing accounts keep working.', nl: 'Op deze site kun je geen nieuw account meer maken. Nieuw hier? Kijk rond als gast, of maak je eigen gratis exemplaar met je eigen database. Bestaande accounts blijven werken.' },
+    },
+  },
+  {
     version: '1.0.55',
     date: '2026-12-29',
     items: {

@@ -17,6 +17,14 @@ function buildCommit() {
   }
 }
 
+// The author's own site: built from the author's repository, not from someone's copy of it.
+// It takes no new accounts, so nobody's data lands in the author's database.
+function isAuthorsSite() {
+  const { VERCEL_GIT_REPO_OWNER: owner, VERCEL_GIT_REPO_SLUG: slug } = process.env
+  if (owner && slug) return `${owner}/${slug}`.toLowerCase() === 'holtropaf/myrecipes'
+  return process.env.OWNER_BUILD === '1'
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   // Stamped into the bundle so Settings can show which build is running. The
@@ -25,6 +33,7 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(packageInfo.version),
     __BUILD_COMMIT__: JSON.stringify(buildCommit()),
+    __AUTHORS_SITE__: JSON.stringify(isAuthorsSite()),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
   },
   plugins: [

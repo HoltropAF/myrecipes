@@ -13,11 +13,11 @@ This page follows one recipe, a shakshuka, from the moment you save it to the ev
   <br><i>Sign in, choose your language, and find your way with the bar at the bottom</i>
 </p>
 
-Open [myrecipes](https://myrecipes-pi.vercel.app/), type your email address **(1)** and tap **Email me a link instead** **(2)**. A moment later there's a link in your inbox. Tap it and you're in. After that you can choose a password in **Settings**, under your account, and use that from then on. Open the link on the device you want to use the app on, and have a look in your spam folder if it doesn't show up.
+Open your own copy ([this is how you make one](Setup-guide.md)), type your email address **(1)** and tap **Email me a link instead** **(2)**. A moment later there's a link in your inbox. Tap it and you're in. After that you can choose a password in **Settings**, under your account, and use that from then on. Open the link on the device you want to use the app on, and have a look in your spam folder if it doesn't show up.
 
 The first time, the app asks for your language and your units, and offers a handful of starter recipes so that it doesn't feel so empty. You can delete those whenever you like.
 
-Only want to see what it's like? **Continue as guest** **(3)** gives you a full demo cookbook to click through. Nothing you change there is kept, and adding or editing recipes needs a real account.
+Only want to see what it's like? Open [myrecipes](https://myrecipes-pi.vercel.app/) and tap **Continue as guest** **(3)**. It gives you a full demo cookbook to click through. Nothing you change there is kept, and adding or editing recipes needs your own copy.
 
 <details>
 <summary><b>Put it on your home screen</b></summary>
@@ -93,7 +93,7 @@ Only you. Everything you save belongs to your account, and the database itself r
 
 There's one exception to keep in mind. Recipe photos are stored at a long web address that nobody can guess, but anyone you give that address to can open the picture.
 
-The person who runs the app can technically look inside the database, as with any online service. If you'd rather nobody could, the [Setup guide](Setup-guide.md) shows how to run your own copy.
+In your own copy, the database is yours: nobody else runs it, the maker of myrecipes included. If you let other people use your copy, remember that whoever runs a database can technically look inside it.
 
 <details>
 <summary><b>The birthday and the shared dictionary</b></summary>

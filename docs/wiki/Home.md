@@ -13,7 +13,7 @@ myrecipes is for that moment. It keeps the recipes you actually cook, and when y
   <img src="../readme/list.png" align="top" hspace="2" width="22%" alt="The shopping list, sorted by aisle">
 </p>
 
-**[Open myrecipes](https://myrecipes-pi.vercel.app/)**, enter your email and tap the link you receive. That's your own private cookbook. If you'd rather look around first, **Continue as guest** gives you a demo cookbook full of recipes, and nothing you do there is saved.
+**[Open myrecipes](https://myrecipes-pi.vercel.app/)** and choose **Continue as guest** to look around in a demo cookbook full of recipes. Nothing you do there is saved. To keep your own recipes, make your own copy with the [Setup guide](Setup-guide.md): it's free, and it's in your own database.
 
 ## Where to go from here
 
@@ -23,11 +23,13 @@ myrecipes is for that moment. It keeps the recipes you actually cook, and when y
 
 **Something not working?** Look for it in [Troubleshooting](Troubleshooting.md).
 
-**Want one that's really yours?** The [Setup guide](Setup-guide.md) helps you make your own copy, on a free database and free hosting, without writing any code. If you do like code, there's a [Developer guide](Developer-guide.md) too.
+**Want to keep your own?** The [Setup guide](Setup-guide.md) helps you make your own copy, on a free database and free hosting, without writing any code. If you do like code, there's a [Developer guide](Developer-guide.md) too.
 
 ## Questions people ask
 
-**Is it free?** Yes, both the shared app and a copy of your own.
+**Is it free?** Yes. The demo is, and so is a copy of your own.
+
+**Can I make an account on your site?** No, it takes no new accounts. That way your data is only ever with you.
 
 **Who can see my recipes?** Only you. Everything is tied to your account, and the database refuses to hand it to anyone else. [Who can see your data](Using-the-app.md#who-can-see-your-data) has the details.
 
@@ -39,7 +41,7 @@ myrecipes is for that moment. It keeps the recipes you actually cook, and when y
 
 **What if I lose my phone?** Your cookbook lives online. Sign in on the new phone and it's all there.
 
-**What if the shared app is down?** It runs on a free database that can fall asleep when nobody has used it for a week, and until it's woken up nobody can sign in. If you'd rather not depend on that, the [Setup guide](Setup-guide.md) shows how to run your own. Your recipes move along with a backup.
+**What if the app says its database isn't answering?** A free database falls asleep when nobody has used it for a week. The [Setup guide](Setup-guide.md) shows how to wake yours and keep it awake.
 
 **Can I get my recipes out?** Yes, as a complete backup file or as a cookbook to print.
 

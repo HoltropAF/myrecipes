@@ -4,6 +4,11 @@ What changed in each release, in plain words. The newest release is first. The s
 lines appear inside the app under Settings → What's new (from `src/lib/releaseNotes.js`).
 Releases before 1.0.44 were not written down, so the history starts here.
 
+## 1.0.56 — 29 December 2026
+
+- **No new accounts on this site:** new here? Look around as a guest, or make your own free copy
+  with your own database. Existing accounts keep working.
+
 ## 1.0.55 — 29 December 2026
 
 - **Sign in with a password:** choose one in Settings, under your account. An email link still

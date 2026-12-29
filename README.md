@@ -39,23 +39,24 @@
 
 ## Start cooking
 
-All you need is a browser and an email address.
+**Just curious?** Open **[myrecipes-pi.vercel.app](https://myrecipes-pi.vercel.app/)** and tap **Continue as guest** for a demo cookbook. Nothing is saved, and no account is needed.
 
-1. Open **[myrecipes-pi.vercel.app](https://myrecipes-pi.vercel.app/)**
-2. Enter your email, tap **Email me a link instead**, and tap the link in your inbox. After that you can choose a password in **Settings**
+**Want your own cookbook?** Then you make your own copy, on your own free Vercel and Supabase accounts. Your recipes are in your own database, and it keeps running whatever happens to mine. My site takes no new accounts.
+
+1. Follow the [Setup guide](https://github.com/HoltropAF/myrecipes/wiki/Setup-guide). It takes about twenty minutes, with no coding: one button and a few things to copy
+2. Open your own address, enter your email, tap **Email me a link instead**, and tap the link in your inbox. After that you can choose a password in **Settings**
 3. Tap **+** to add your first recipe
 
 Don't feel like typing? Tap **Import recipe** and paste a link. Most recipe websites come in with one tap; for videos and Instagram the app hands the work to your own AI chatbot. You always check a preview before it's saved.
 
-Just curious? Tap **Continue as guest** for a demo cookbook; nothing is saved. To keep the app on your phone, choose **Add to Home screen** from your browser's menu.
+To keep the app on your phone, choose **Add to Home screen** from your browser's menu.
 
-## How much control do you want?
+## Copy or fork?
 
-1. **Just use it.** The [shared app](https://myrecipes-pi.vercel.app/) is looked after for you, from the database to the updates. Sign in and cook.
-2. **Your own copy.** Your own database and web address, so it keeps running whatever happens to the shared app. One click on a Deploy button and about 20 minutes, no coding; you keep your own free database awake.
-3. **Your own fork.** Your own copy that can also pull in updates with one click, and that you can change however you like.
+1. **Your own copy.** The easiest: one click on a Deploy button. You keep your own free database awake.
+2. **Your own fork.** The same, but it can also pull in updates with one click, and you can change it however you like.
 
-The [Setup guide](https://github.com/HoltropAF/myrecipes/wiki/Setup-guide) walks through levels 2 and 3, and a backup from Settings moves your recipes between them. Want to work on the code or help build it? Head to the [Developer guide](https://github.com/HoltropAF/myrecipes/wiki/Developer-guide). myrecipes is open source under the [MIT licence](LICENSE).
+The [Setup guide](https://github.com/HoltropAF/myrecipes/wiki/Setup-guide) walks through both. Want to work on the code or help build it? Head to the [Developer guide](https://github.com/HoltropAF/myrecipes/wiki/Developer-guide). myrecipes is open source under the [MIT licence](LICENSE).
 
 ## Learn more
 

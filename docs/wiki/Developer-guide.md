@@ -29,7 +29,7 @@ A Supabase project can host more than one personal app, and myrecipes is written
 **What is safe.** The app has no "delete my account" or "wipe everything" button and never removes users. A backup reads a fixed list of tables, only your own rows. A restore only adds or updates rows in that same list; it never deletes, and it never goes near other tables or buckets. `supabase-schema.sql` only creates or changes myrecipes' own tables, policies and bucket, and is safe to run again.
 
 **What to be careful with.**
-- **Sign-in is shared.** One login works in every app on the project. Signing out in myrecipes ends that login's sessions everywhere, so the other apps ask you to sign in again too.
+- **Sign-in is shared.** One login works in every app on the project. Signing out only signs you out of myrecipes on that device. A new password can sign you out of the other apps.
 - **Deleting a user** in the Supabase dashboard also deletes their myrecipes data (it is linked to the user), and whatever your other apps keep for that user.
 - **Table names are generic.** Names like `collections`, `user_preferences` and `app_feedback` could already exist in another app. Check before running the schema in a project that is in use, and give the other app's tables a prefix of its own.
 - **Keep storage apart.** Give every app its own bucket. myrecipes never lists or empties other buckets, but your own scripts might.

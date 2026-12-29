@@ -26,7 +26,7 @@ Open the link on the same device and browser where you asked for it. On iPhone, 
 <summary><b>I can't add or edit recipes</b></summary>
 <br>
 
-You're probably in guest mode; a bar at the top says "Exploring as guest". Guest mode is read-only. Go to Settings, tap **Exit guest mode** and sign in with your email.
+You're probably in guest mode; a bar at the top says "Exploring as guest". Guest mode is read-only. Go to Settings, tap **Exit guest mode** and sign in. No account yet? [Make your own copy](Setup-guide.md).
 
 </details>
 
@@ -42,7 +42,7 @@ Pull down to refresh. If you're on a weak connection the app shows the recipes f
 <summary><b>A 💤 bar says the recipe database isn't answering</b></summary>
 <br>
 
-The app can reach the internet but not the database behind it, usually because a free Supabase project has gone to sleep. Your recipes from last time stay visible; tap **Try again** in a minute. On the shared app that's for the maintainer to fix; on your own copy, see below.
+The app can reach the internet but not the database behind it, usually because a free Supabase project has gone to sleep. Your recipes from last time stay visible; tap **Try again** in a minute, or wake the database as described below.
 
 </details>
 

@@ -2,23 +2,18 @@
 
 <p align="center"><img src="images/header-setup.png" width="100%" alt="Setup guide: a kitchen of your own"></p>
 
-You can use myrecipes without setting anything up: open [the shared app](https://myrecipes-pi.vercel.app/), sign in, and cook. But if you'd like your recipes in a database that only you manage, you can make a copy of your own. It takes about twenty minutes, it's free, and you only click, copy and paste.
+To keep your own recipes, you make your own copy of myrecipes. Your recipes are then in a database that only you manage. It takes about twenty minutes, it's free, and you only click, copy and paste. Only want to look around? Open [myrecipes](https://myrecipes-pi.vercel.app/) and choose **Continue as guest**; that needs no account. The site itself takes no new accounts.
 
-There are three ways to use the app. They differ in who looks after what.
+There are two ways to have your own.
 
-| | What you do | What depends on the maintainer |
+| | What you do | Updates |
 |---|---|---|
-| **1. The shared app** | Nothing: open [myrecipes-pi.vercel.app](https://myrecipes-pi.vercel.app/) and sign in with your email | Everything: the app, the database, keeping it awake, updates |
-| **2. Your own copy** | Follow this guide once (about 20 minutes, no coding) and keep your own free database awake | Nothing day to day. New features only reach you if you update your copy |
-| **3. Your own fork** | The same, but you start from a fork on GitHub, so you can pull in updates with one click and change the code | Nothing at all; you decide what changes and when |
+| **Your own copy** | Follow this guide once (about 20 minutes, no coding) and keep your own free database awake | None by themselves |
+| **Your own fork** | The same, but you start from a fork on GitHub | You pull them in with one click, and can change the code |
 
-**Level 1** is for most people. You don't need this page at all: everything is looked after for you. The one catch is that the shared app runs on a free database that can fall asleep when nobody has used it for a week, and then nobody can sign in until the maintainer wakes it.
+**Your own copy** is what the rest of this guide sets up. It has its own database and its own web address, and nobody else can get to your recipes. In return you keep your own free database awake (a five-minute job, described below). If you'd like to be led through it one screen at a time, the app has a [setup wizard](https://myrecipes-pi.vercel.app/setup.html) covering the same ground, in English and Dutch.
 
-**Level 2** is what the rest of this guide sets up. Your copy has its own database and its own web address, so it carries on whatever happens to the shared app, and your recipes are in a database only you manage. In return you keep your own free database awake (a five-minute job, described below). It costs nothing and involves no coding: you click through a few websites and copy two values from one to the other. If you'd like to be led through it one screen at a time, the app has a [setup wizard](https://myrecipes-pi.vercel.app/setup.html) covering the same ground, in English and Dutch.
-
-**Level 3** is level 2 plus updates and changes. See [Your own fork](#your-own-fork) at the end of this page.
-
-Moving between levels is easy: download a **Data backup** in Settings in one place and use **Import a backup** in the other.
+**Your own fork** adds updates and changes. See [Your own fork](#your-own-fork) at the end of this page.
 
 The one thing to arrange first is a free **GitHub** account at [github.com/signup](https://github.com/signup). GitHub keeps your copy of the code, and Vercel needs it to put that copy online. For Supabase and Vercel you can then simply choose **Continue with GitHub**, so there are no extra passwords to remember.
 
@@ -40,9 +35,11 @@ Vercel asks you to sign in with GitHub and makes your own copy of the code. When
 
 Sign-in works by emailing you a link, and Supabase needs to know where that link should lead. In Supabase, open **Authentication → URL Configuration**. Set **Site URL** to your new address, for example `https://myrecipes-xyz.vercel.app`, add the same address followed by `/**` under **Redirect URLs**, and save.
 
-That's it. Open your address, enter your email and tap the link you receive. To put the app on your phone, open the address there and choose **Add to Home screen**.
+That's it. Open your address, enter the email address of your Supabase account (its built-in mail only writes to that one) and tap the link you receive. To put the app on your phone, open the address there and choose **Add to Home screen**. After signing in you can choose a password in **Settings**.
 
-Moving over from the shared app? In the shared app, go to **Settings → Data** and download a **Data backup**. In your own copy, use **Import a backup** on the same screen and choose that file.
+**Close the door behind you.** Your copy lets anyone who finds it make an account. Is it only for you? In Supabase, open **Authentication → Sign In / Providers** and switch off **Allow new users to sign up**, after you have signed in once yourself.
+
+Do you have recipes in another myrecipes already? There, go to **Settings → Data** and download a **Data backup**. In your own copy, use **Import a backup** on the same screen and choose that file.
 
 ## Sharing the project with another app
 

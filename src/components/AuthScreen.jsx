@@ -2,7 +2,7 @@
 // Says so in plain words when the database is asleep or unreachable.
 
 import { useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { supabase, ownSite } from '../lib/supabase'
 import { useT } from '../lib/i18n'
 import Scene from './Scene'
 
@@ -15,7 +15,7 @@ export default function AuthScreen({ onGuest }) {
 
   // A sleeping or unreachable Supabase project answers with no status or a 5xx;
   // say so in plain words instead of showing a raw fetch error.
-  const showError = (error) => setStatus({ type: 'error', text: navigator.onLine && (!error.status || error.status >= 500) ? t('auth.napping') : /invalid login/i.test(error.message) ? t('auth.wrongPassword') : error.message })
+  const showError = (error) => setStatus({ type: 'error', text: navigator.onLine && (!error.status || error.status >= 500) ? t('auth.napping') : /invalid login/i.test(error.message) ? t('auth.wrongPassword') : /signups? not allowed/i.test(error.message) ? t('auth.noAccount') : error.message })
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -33,7 +33,7 @@ export default function AuthScreen({ onGuest }) {
     setStatus(null)
     // Send the link back to this app's own address. Supabase only accepts it when the
     // address is in Authentication → URL Configuration; otherwise it uses the Site URL.
-    const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } })
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin, shouldCreateUser: ownSite } })
     setLoading(false)
     if (error) showError(error)
     else setStatus({ type: 'info', text: t('auth.linkSent')(email) })
@@ -127,6 +127,7 @@ export default function AuthScreen({ onGuest }) {
               textAlign: 'center', marginTop: 2, lineHeight: 1.5,
             }}>
               {t('auth.hint')}
+              {!ownSite && <><br />{t('auth.closed')} <a href="/setup.html" style={{ color: 'var(--tomato-deep)' }}>{t('auth.ownCopy')}</a></>}
             </div>
           </form>
 
