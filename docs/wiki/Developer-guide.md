@@ -37,6 +37,8 @@ A Supabase project can host more than one personal app, and myrecipes is written
 
 ## Under the hood
 
+`src/lib/supabase.js` is the one door to the data. Signed in, it is Supabase. In a cookbook on this device it is `src/lib/deviceStore.js`, which answers the same calls from the browser's IndexedDB, works out the allergen labels and keeps photos inside the recipe. A new kind of database call has to be added there too, with a test in `tests/deviceStore.test.js`.
+
 `src/App.jsx` is the shell. It decides between the sign-in screen, guest mode and your cookbook, loads your recipes and preferences, and switches between the tabs. Each tab is a file in `src/components/views/`, loaded only when you first open it: `AllRecipesView`, `ShoppingListView`, `HomeView`, `MealPrepView`, `StatsView` and `SettingsView`. A single recipe is `RecipeDetail.jsx`, with its tabs in `components/recipe_tabs/`; the add-recipe wizard is `AddRecipeWizard.jsx` with its steps in `components/wizard/`; cooking mode is `CookingMode.jsx`.
 
 Logic without a screen of its own lives in `src/lib/`: parsing pasted ingredients and steps, unit conversion, supermarket aisles, the "what should I cook" suggestion, finding timers in step text, backups and the recipe template. Every file starts with a short comment saying what it does. `src/lib/i18n.js` holds all English and Dutch text; components fetch it with `useT()`. `src/lib/supabase.js` is the one Supabase client everything shares.

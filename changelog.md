@@ -4,6 +4,14 @@ What changed in each release, in plain words. The newest release is first. The s
 lines appear inside the app under Settings → What's new (from `src/lib/releaseNotes.js`).
 Releases before 1.0.44 were not written down, so the history starts here.
 
+## 1.1.0 — 29 December 2026
+
+- **A cookbook without an account:** tap **Use it on this device** on the sign-in screen. It starts
+  empty, works with photos and allergen labels, and stays in that browser. A backup brings it to
+  your own copy later.
+- **Dutch stays Dutch:** the language you choose for a new cookbook is no longer set back to English
+  the next time you open it.
+
 ## 1.0.56 — 29 December 2026
 
 - **No new accounts on this site:** new here? Look around as a guest, or make your own free copy

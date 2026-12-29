@@ -5,7 +5,7 @@
 // the 💤 bar when the database doesn't answer, and the update banner.
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { supabase } from './lib/supabase'
+import { supabase, isOnDevice } from './lib/supabase'
 import { useBackLayer } from './lib/useBackLayer'
 
 const RECIPE_CACHE_PREFIX = 'mr_recipes_v1'
@@ -463,7 +463,7 @@ function AppInner({ setLanguage }) {
     // showing the state it had at the moment it opened forever, since it's
     // already non-null by the time this runs.
     if (recipeId) setSelectedRecipe(current => freshRecipes.find(recipe => recipe.id === recipeId) || current || null)
-    writeCachedRecipes(session?.user?.id, freshRecipes)
+    if (!isOnDevice()) writeCachedRecipes(session?.user?.id, freshRecipes)
     if (Array.isArray(logData)) { setCookCounts(buildCookStats(logData)); setCookDates(logData.map(entry => entry.cooked_date).filter(Boolean)) }
     setRecipesLoaded(true)
     return freshRecipes
@@ -516,6 +516,8 @@ function AppInner({ setLanguage }) {
     supabase.from('user_preferences').select('*').eq('user_id', session.user.id).maybeSingle()
       .then(async ({ data }) => {
         if (!data) {
+          // A new cookbook chooses its own language below; the one-time reset is for older accounts.
+          try { localStorage.setItem(`${ENGLISH_LANGUAGE_RESET_PREFIX}_${session.user.id}`, 'true') } catch { /* storage disabled */ }
           setShowFirstRun(true)
           return
         }

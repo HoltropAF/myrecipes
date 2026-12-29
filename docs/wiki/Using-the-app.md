@@ -7,7 +7,7 @@ This page follows one recipe, a shakshuka, from the moment you save it to the ev
 ## Getting in
 
 <p align="center">
-  <img src="images/start.png" align="top" width="32%" alt="The sign-in card: 1 your email address, 2 Email me a link instead, 3 Continue as guest">
+  <img src="images/start.png" align="top" width="32%" alt="The sign-in card: 1 your email address, 2 Email me a link instead, 3 Use it on this device, 4 Continue as guest">
   <img src="images/welcome.png" align="top" width="32%" alt="The welcome screen, asking for a language">
   <img src="images/tab-bar.png" align="top" width="32%" alt="The bottom bar: 1 Recipes, 2 List, 3 Home, 4 Meal Prep, 5 Settings">
   <br><i>Sign in, choose your language, and find your way with the bar at the bottom</i>
@@ -17,7 +17,18 @@ Open your own copy ([this is how you make one](Setup-guide.md)), type your email
 
 The first time, the app asks for your language and your units, and offers a handful of starter recipes so that it doesn't feel so empty. You can delete those whenever you like.
 
-Only want to see what it's like? Open [myrecipes](https://myrecipes-pi.vercel.app/) and tap **Continue as guest** **(3)**. It gives you a full demo cookbook to click through. Nothing you change there is kept, and adding or editing recipes needs your own copy.
+### Without an account
+
+**Use it on this device** **(3)** opens an empty cookbook of your own, without an email address or a password. It stays in that browser, on that one device, also when you go back to the sign-in screen. Everything works there, photos and allergen labels too. Two things to know:
+
+- **Make a backup now and then**, under **Settings**, **Data**. Clear your browser's data or lose your phone, and that file is the only copy.
+- **On an iPhone, put the app on your home screen first:** Safari can clear a website's storage when you haven't opened it for a week.
+
+Later on, a backup also moves your recipes to [your own copy](Setup-guide.md), where they are on all your devices.
+
+### Just looking
+
+Only want to see what it's like? Open [myrecipes](https://myrecipes-pi.vercel.app/) and tap **Continue as guest** **(4)**. It gives you a full demo cookbook to click through. Nothing you change there is kept, and adding or editing recipes needs a cookbook of your own, on this device or in your own copy.
 
 <details>
 <summary><b>Put it on your home screen</b></summary>
@@ -83,7 +94,7 @@ Under **Restore**, **Import a backup** reads that file back in. It shows what's 
 <summary><b>What's in the backup</b></summary>
 <br>
 
-Your recipes, cook log, shopping list, meal plans, collections, linked recipes and preferences, plus your birthday and the Home lists from this device. Photos stay where they are online: the backup links to them instead of including them.
+Your recipes, cook log, shopping list, meal plans, collections, linked recipes and preferences, plus your birthday and the Home lists from this device. With an account, photos stay where they are online and the backup links to them. In a cookbook on this device, the photos are in the backup itself.
 
 </details>
 
@@ -93,7 +104,7 @@ Only you. Everything you save belongs to your account, and the database itself r
 
 There's one exception to keep in mind. Recipe photos are stored at a long web address that nobody can guess, but anyone you give that address to can open the picture.
 
-In your own copy, the database is yours: nobody else runs it, the maker of myrecipes included. If you let other people use your copy, remember that whoever runs a database can technically look inside it.
+In a cookbook on this device, nothing leaves your browser. In your own copy, the database is yours: nobody else runs it, the maker of myrecipes included. If you let other people use your copy, remember that whoever runs a database can technically look inside it.
 
 <details>
 <summary><b>The birthday and the shared dictionary</b></summary>

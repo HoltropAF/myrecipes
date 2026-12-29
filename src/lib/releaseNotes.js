@@ -4,6 +4,14 @@
 
 const RELEASE_NOTES = [
   {
+    version: '1.1.0',
+    date: '2026-12-29',
+    items: {
+      onDevice: { en: 'A cookbook without an account: tap Use it on this device on the sign-in screen. It stays in that browser, photos too, and a backup brings it to your own copy later.', nl: 'Een kookboek zonder account: tik op het inlogscherm op Gebruik het op dit apparaat. Het blijft in die browser, ook je foto’s, en met een back-up neem je het later mee naar je eigen exemplaar.' },
+      language: { en: 'The language you choose for a new cookbook stays the way you chose it.', nl: 'De taal die je voor een nieuw kookboek kiest, blijft voortaan staan.' },
+    },
+  },
+  {
     version: '1.0.56',
     date: '2026-12-29',
     items: {

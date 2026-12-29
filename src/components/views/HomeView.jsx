@@ -7,7 +7,7 @@ import DecideCard from '../DecideCard'
 import RecipeNotebook from './RecipeNotebook'
 import WhatCanIMake from '../WhatCanIMake'
 import { useT } from '../../lib/i18n'
-import { supabase } from '../../lib/supabase'
+import { supabase, isOnDevice } from '../../lib/supabase'
 import { useBackLayer } from '../../lib/useBackLayer'
 import { readNotebook, saveNotebook } from '../../lib/notebookPreferences'
 import './home-view.css'
@@ -51,7 +51,7 @@ export default function HomeView({ recipes, cookStats, onSelectRecipe, onAddReci
             </>}
             <HomeRow icon={<FridgeIcon />} label={t('whatCanIMake.homeLabel', 'What can I make?')} onClick={() => fromTools(() => setFridgeOpen(true))} />
             <HomeRow icon={<StatsIcon />} label={t('home.stats', 'Kitchen stats')} onClick={() => fromTools(onOpenStats)} />
-            {!isGuest && <HomeRow icon={<ReportIcon />} label={t('inline.report_something')} onClick={() => fromTools(() => setReportOpen(true))} />}
+            {!isGuest && !isOnDevice() && <HomeRow icon={<ReportIcon />} label={t('inline.report_something')} onClick={() => fromTools(() => setReportOpen(true))} />}
           </div>
         </div>, document.body
       )}

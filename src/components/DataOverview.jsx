@@ -5,6 +5,7 @@
 import { useState } from 'react'
 import ConfirmDialog from './ConfirmDialog'
 import { useT } from '../lib/i18n'
+import { isOnDevice } from '../lib/supabase'
 import { readNotebook } from '../lib/notebookPreferences'
 import { loadBirthday, clearBirthday } from '../lib/birthday'
 import { getTimersSnapshot, timerActions } from '../lib/timerStore'
@@ -37,12 +38,14 @@ export default function DataOverview({ recipes = [], scope }) {
         <div><b>{recipes.filter(recipe => recipe.photo_url).length}</b><span>{t('fun.data.photos')}</span></div>
         <div><b>{listItems}</b><span>{t('fun.data.listItems')}</span></div>
       </div>
-      <h3>{t('fun.data.inAccount')}</h3>
-      <p>{t('fun.data.inAccountText')}</p>
-      <h3>{t('fun.data.onDevice')}</h3>
-      <p>{t('fun.data.onDeviceText')(loadBirthday() !== null, timers)}</p>
-      <p className="mr-data__note">{t('fun.data.neverCloud')}</p>
-      <button type="button" className="mr-data__clear" onClick={() => setConfirm(true)}>{t('fun.data.clearDevice')}</button>
+      {isOnDevice() ? <p>{t('fun.data.allOnDevice')}</p> : <>
+        <h3>{t('fun.data.inAccount')}</h3>
+        <p>{t('fun.data.inAccountText')}</p>
+        <h3>{t('fun.data.onDevice')}</h3>
+        <p>{t('fun.data.onDeviceText')(loadBirthday() !== null, timers)}</p>
+        <p className="mr-data__note">{t('fun.data.neverCloud')}</p>
+        <button type="button" className="mr-data__clear" onClick={() => setConfirm(true)}>{t('fun.data.clearDevice')}</button>
+      </>}
       {confirm && (
         <ConfirmDialog title={t('fun.data.clearTitle')} body={t('fun.data.clearBody')} confirmLabel={t('fun.data.clearConfirm')} cancelLabel={t('fun.dialogs.cancel')} danger
           onConfirm={clearDevice} onCancel={() => setConfirm(false)} />

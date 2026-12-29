@@ -2,7 +2,7 @@
 // Says so in plain words when the database is asleep or unreachable.
 
 import { useState } from 'react'
-import { supabase, ownSite } from '../lib/supabase'
+import { supabase, ownSite, openOnDevice, hasDeviceCookbook } from '../lib/supabase'
 import { useT } from '../lib/i18n'
 import Scene from './Scene'
 
@@ -137,6 +137,20 @@ export default function AuthScreen({ onGuest }) {
                 <div style={{ flex: 1, height: 1, background: 'var(--line)' }} />
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--charcoal-soft)' }}>{t('auth.or')}</span>
                 <div style={{ flex: 1, height: 1, background: 'var(--line)' }} />
+              </div>
+              <button
+                onClick={openOnDevice}
+                style={{
+                  width: '100%', padding: '11px 0', borderRadius: 8, border: '1px solid var(--line)',
+                  background: 'none', color: 'var(--charcoal)', fontFamily: 'var(--font-body)',
+                  fontWeight: 600, fontSize: 14, cursor: 'pointer',
+                }}
+              >{hasDeviceCookbook() ? t('auth.deviceOpenBtn') : t('auth.deviceBtn')}</button>
+              <div style={{
+                fontSize: 10, fontFamily: 'var(--font-mono)', color: 'var(--charcoal-soft)',
+                textAlign: 'center', margin: '8px 0 14px', lineHeight: 1.5,
+              }}>
+                {t('auth.deviceHint')}
               </div>
               <button
                 onClick={onGuest}

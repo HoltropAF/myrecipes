@@ -39,13 +39,17 @@
 
 ## Start cooking
 
-**Just curious?** Open **[myrecipes-pi.vercel.app](https://myrecipes-pi.vercel.app/)** and tap **Continue as guest** for a demo cookbook. Nothing is saved, and no account is needed.
+There are three ways to use myrecipes, and all of them are free.
 
-**Want your own cookbook?** Then you make your own copy, on your own free Vercel and Supabase accounts. Your recipes are in your own database, and it keeps running whatever happens to mine. My site takes no new accounts.
+| | What you get | Where your recipes are |
+| --- | --- | --- |
+| **Continue as guest** | A demo cookbook, to look around in | Example recipes; nothing is saved |
+| **On this device** | An empty cookbook of your own, right away. No email, no account | Only in that browser, on that one device |
+| **Your own copy** | The same on all your devices, with your own web address | In your own [Supabase](https://supabase.com) database, which only you manage |
 
-1. Follow the [Setup guide](https://github.com/HoltropAF/myrecipes/wiki/Setup-guide). It takes about twenty minutes, with no coding: one button and a few things to copy
-2. Open your own address, enter your email, tap **Email me a link instead**, and tap the link in your inbox. After that you can choose a password in **Settings**
-3. Tap **+** to add your first recipe
+**The first two** are at **[myrecipes-pi.vercel.app](https://myrecipes-pi.vercel.app/)**: tap **Continue as guest** or **Use it on this device**. Then tap **+** to add your first recipe. Everything works, photos and allergen labels too.
+
+**Your own copy** takes about twenty minutes and no coding: one button and a few things to copy. The [Setup guide](https://github.com/HoltropAF/myrecipes/wiki/Setup-guide) walks you through it. Did you start on one device? A backup brings your recipes along. My site takes no new accounts, so your recipes are only ever with you.
 
 Don't feel like typing? Tap **Import recipe** and paste a link. Most recipe websites come in with one tap; for videos and Instagram the app hands the work to your own AI chatbot. You always check a preview before it's saved.
 

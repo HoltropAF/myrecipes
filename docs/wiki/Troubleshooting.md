@@ -7,6 +7,14 @@ Something not doing what you expected? Tap the sentence that sounds like your pr
 ## In the app
 
 <details>
+<summary><b>My cookbook on this device is empty or gone</b></summary>
+<br>
+
+It lives in one browser, at one web address. Open the app in the same browser as before (a private window, or the app inside Instagram, counts as another one) and tap **Open my cookbook on this device**. If the browser's data was cleared, your recipes went with it, and a backup is the way to get them back: **Settings**, **Data**, restore.
+
+</details>
+
+<details>
 <summary><b>The sign-in email doesn't arrive</b></summary>
 <br>
 
@@ -26,7 +34,7 @@ Open the link on the same device and browser where you asked for it. On iPhone, 
 <summary><b>I can't add or edit recipes</b></summary>
 <br>
 
-You're probably in guest mode; a bar at the top says "Exploring as guest". Guest mode is read-only. Go to Settings, tap **Exit guest mode** and sign in. No account yet? [Make your own copy](Setup-guide.md).
+You're probably in guest mode; a bar at the top says "Exploring as guest". Guest mode is read-only. Go to Settings, tap **Exit guest mode** and choose **Use it on this device**, or sign in to your own copy.
 
 </details>
 

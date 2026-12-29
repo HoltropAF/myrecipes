@@ -13,7 +13,7 @@ myrecipes is for that moment. It keeps the recipes you actually cook, and when y
   <img src="../readme/list.png" align="top" hspace="2" width="22%" alt="The shopping list, sorted by aisle">
 </p>
 
-**[Open myrecipes](https://myrecipes-pi.vercel.app/)** and choose **Continue as guest** to look around in a demo cookbook full of recipes. Nothing you do there is saved. To keep your own recipes, make your own copy with the [Setup guide](Setup-guide.md): it's free, and it's in your own database.
+**[Open myrecipes](https://myrecipes-pi.vercel.app/)** and choose **Continue as guest** to look around in a demo cookbook full of recipes. Nothing you do there is saved. To keep your own recipes, tap **Use it on this device**: no email, no account. Want them on all your devices? Make your own free copy with the [Setup guide](Setup-guide.md).
 
 ## Where to go from here
 
@@ -27,7 +27,7 @@ myrecipes is for that moment. It keeps the recipes you actually cook, and when y
 
 ## Questions people ask
 
-**Is it free?** Yes. The demo is, and so is a copy of your own.
+**Is it free?** Yes, all of it: the demo, a cookbook on your device and a copy of your own.
 
 **Can I make an account on your site?** No, it takes no new accounts. That way your data is only ever with you.
 
@@ -39,7 +39,7 @@ myrecipes is for that moment. It keeps the recipes you actually cook, and when y
 
 **Is there anything fun in it?** A little. There's confetti when you reach a milestone, a cooking streak, and snow in December. You can switch off every bit of it in Settings, and nothing moves if your device asks for reduced motion.
 
-**What if I lose my phone?** Your cookbook lives online. Sign in on the new phone and it's all there.
+**What if I lose my phone?** With your own copy, your cookbook lives online: sign in on the new phone and it's all there. A cookbook on this device is only on that phone, so [make a backup](Using-the-app.md) now and then.
 
 **What if the app says its database isn't answering?** A free database falls asleep when nobody has used it for a week. The [Setup guide](Setup-guide.md) shows how to wake yours and keep it awake.
 

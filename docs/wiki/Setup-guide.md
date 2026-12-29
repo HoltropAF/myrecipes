@@ -2,7 +2,9 @@
 
 <p align="center"><img src="images/header-setup.png" width="100%" alt="Setup guide: a kitchen of your own"></p>
 
-To keep your own recipes, you make your own copy of myrecipes. Your recipes are then in a database that only you manage. It takes about twenty minutes, it's free, and you only click, copy and paste. Only want to look around? Open [myrecipes](https://myrecipes-pi.vercel.app/) and choose **Continue as guest**; that needs no account. The site itself takes no new accounts.
+With your own copy of myrecipes, your recipes are in a database that only you manage, and on all your devices. It takes about twenty minutes, it's free, and you only click, copy and paste. Only want to look around? Open [myrecipes](https://myrecipes-pi.vercel.app/) and choose **Continue as guest**; that needs no account.
+
+Is one device enough? Then you don't need this page: tap **Use it on this device** on the sign-in screen and start. You can still make your own copy later and bring your cookbook along with a backup.
 
 There are two ways to have your own.
 

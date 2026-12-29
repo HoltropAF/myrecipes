@@ -4,7 +4,7 @@
 import NotebookSettings from './NotebookSettings'
 import HomeButtonIcon from '../HomeButtonIcon'
 import { useMemo, useState, useEffect, useRef, useId } from 'react'
-import { supabase } from '../../lib/supabase'
+import { supabase, isOnDevice } from '../../lib/supabase'
 import { exportFullBackup, exportCookbookPDF } from '../../lib/exportUtils'
 import { parseBackup, summariseAgainst, importBackup, ImportError, IMPORT_TABLES } from '../../lib/importUtils'
 import { loadDictionary, canEditDictionary, saveWordTags, addWord, removeWord } from '../../lib/dictionary'
@@ -230,7 +230,7 @@ export default function SettingsView({
             </SettingsGroup>
             <SettingsGroup title={t('settings.keepCopyLabel')} open={['settings.fullBackup', 'settings.printableCookbook'].includes(searchMatch)}>
               <div className="settings-backup-card" style={cardStyle}>
-                <div><RowLabel>{t('settings.fullBackup')}</RowLabel><div style={hintStyle}>{t('settings.fullBackupDesc')}</div></div>
+                <div><RowLabel>{t('settings.fullBackup')}</RowLabel><div style={hintStyle}>{t(isOnDevice() ? 'settings.fullBackupDescDevice' : 'settings.fullBackupDesc')}</div></div>
                 <button onClick={handleExportBackup} disabled={exporting} style={secondaryBtnStyle}>
                 {exporting ? t('settings.exporting') : t('settings.downloadJson')}
                 </button>
@@ -780,12 +780,12 @@ function GeneralSection({ userEmail }) {
   return <details className="settings-profile">
     <summary className="settings-account-card">
       <span className="settings-account-card__avatar" aria-hidden="true">{userEmail?.slice(0, 1).toUpperCase() || 'A'}</span>
-      <span><b>{t('settings.cookbookAccount')}</b><small>{userEmail || t('settings.signedIn')}</small></span>
-      <span className="settings-profile__status">{online ? t('settings.statusOnline') : t('settings.statusOffline')} <span aria-hidden="true">›</span></span>
+      <span><b>{t('settings.cookbookAccount')}</b><small>{isOnDevice() ? t('settings.onDevice') : userEmail || t('settings.signedIn')}</small></span>
+      <span className="settings-profile__status">{!isOnDevice() && (online ? t('settings.statusOnline') : t('settings.statusOffline'))} <span aria-hidden="true">›</span></span>
     </summary>
     <div style={{ padding: '0 12px 12px' }}><BirthdayField /></div>
-    <PasswordForm userEmail={userEmail} />
-    <button className="settings-sign-out" type="button" onClick={() => supabase.auth.signOut({ scope: 'local' })}>{t('settings.signOut')}</button>
+    {isOnDevice() ? <p className="settings-password__message">{t('settings.onDeviceTip')}</p> : <PasswordForm userEmail={userEmail} />}
+    <button className="settings-sign-out" type="button" onClick={() => supabase.auth.signOut({ scope: 'local' })}>{isOnDevice() ? t('settings.leaveDevice') : t('settings.signOut')}</button>
   </details>
 }
 
